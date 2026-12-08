@@ -22,6 +22,13 @@ const RESIDENCY_STATUSES = [
   "Chuyển đi",
 ];
 
+function getResidencyTone(status) {
+  if (status === "Thường trú") return "positive";
+  if (status === "Tạm trú" || status === "Chuyển đến") return "info";
+  if (status === "Tạm vắng") return "warning";
+  return "neutral";
+}
+
 function formatDateVN(isoDate) {
   if (!isoDate) return "—";
   const parts = String(isoDate).slice(0, 10).split("-");
@@ -633,14 +640,54 @@ export default function ResidentsPage() {
   if (activeSearch) {
     exportScopeParts.push(`tìm "${activeSearch}"`);
   }
+  const permanentCount = residents.filter(
+    (r) => r.currentStatus === "Thường trú",
+  ).length;
+  const temporaryCount = residents.filter(
+    (r) => r.currentStatus === "Tạm trú" || r.currentStatus === "Tạm vắng",
+  ).length;
+  const distinctRoomCount = new Set(
+    residents.map((r) => r.roomNumber).filter(Boolean),
+  ).size;
 
   return (
     <section>
-      <h1>Hộ và nhân khẩu</h1>
-      <p className="hint">
-        Tra cứu nhanh theo số phòng, họ tên hoặc trạng thái cư trú. Bấm{" "}
-        <strong>+ Thêm cư dân</strong> khi cần nhập chủ hộ hoặc thành viên mới.
-      </p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Hộ và nhân khẩu</h1>
+          <p className="page-subtitle">
+            Tra cứu theo số phòng, họ tên hoặc trạng thái cư trú và ghi nhận biến động theo ngày hiệu lực.
+          </p>
+        </div>
+        <div className="page-actions">
+          <button
+            type="button"
+            disabled={!canEdit || addingResident}
+            onClick={toggleAddForm}
+          >
+            {showAddForm ? "Ẩn biểu mẫu" : "Thêm cư dân"}
+          </button>
+        </div>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <span className="kpi-label">Nhân khẩu hiển thị</span>
+          <strong className="kpi-value">{residents.length}</strong>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Thường trú</span>
+          <strong className="kpi-value">{permanentCount}</strong>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Tạm trú / Tạm vắng</span>
+          <strong className="kpi-value">{temporaryCount}</strong>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Số phòng trong danh sách</span>
+          <strong className="kpi-value">{distinctRoomCount}</strong>
+        </div>
+      </div>
 
       {error && (
         <p className="error" role="alert">
@@ -653,94 +700,119 @@ export default function ResidentsPage() {
         </p>
       )}
 
-      <form className="search-form" onSubmit={onSearch}>
-        <label>
-          Tìm theo số phòng hoặc họ tên
-          <input
-            value={searchInput}
-            onChange={(event) =>
-              setSearchDraft({
-                syncedSearch: activeSearch,
-                value: event.target.value,
-              })
-            }
-            placeholder="Nhập số phòng (vd: 050) hoặc họ tên cần tìm"
-          />
-        </label>
-        <label>
-          Trạng thái cư trú
-          <select
-            value={activeStatus}
-            onChange={(event) => onStatusFilterChange(event.target.value)}
-            disabled={loading}
-          >
-            <option value="">Tất cả trạng thái</option>
-            {RESIDENCY_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" disabled={loading}>
-          {loading ? "Đang tìm…" : "Tìm"}
-        </button>
-        {(activeSearch || activeApartmentId || activeStatus) && (
+      {activeApartmentId && (
+        <div
+          className="confirm-box"
+          role="status"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "var(--space-3)",
+            flexWrap: "wrap",
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+            <span>Đang lọc riêng các nhân khẩu của</span>
+            <span className="room-badge">
+              {activeRoomLabel || activeApartmentId}
+            </span>
+          </span>
           <button
             type="button"
-            className="link"
-            disabled={loading}
-            onClick={clearAllFilters}
+            className="secondary"
+            onClick={clearApartmentFilter}
           >
-            Xóa lọc
-          </button>
-        )}
-        <button
-          type="button"
-          disabled={!canEdit || addingResident}
-          onClick={toggleAddForm}
-        >
-          {showAddForm ? "Ẩn form thêm" : "+ Thêm cư dân"}
-        </button>
-      </form>
-
-      {activeApartmentId && (
-        <p className="ok" role="status">
-          Đang lọc riêng các nhân khẩu của{" "}
-          <strong>Phòng {activeRoomLabel || activeApartmentId}</strong>.{" "}
-          <button type="button" className="link" onClick={clearApartmentFilter}>
             Xem tất cả các phòng
           </button>
-        </p>
+        </div>
       )}
 
-      <form className="search-form" onSubmit={onExport}>
-        <label>
-          Trạng thái xuất Excel{" "}
-          {exportScopeParts.length > 0
-            ? `(đồng bộ lọc: ${exportScopeParts.join(" · ")})`
-            : "(toàn bộ danh sách)"}
-          <select
-            value={exportStatus}
-            onChange={(event) =>
-              setExportDraft({
-                syncedStatus: activeStatus,
-                value: event.target.value,
-              })
-            }
-            disabled={exporting}
+      <div className="surface-card" style={{ marginBottom: "var(--space-5)" }}>
+        <form className="filter-bar" onSubmit={onSearch}>
+          <label style={{ flex: 1, minWidth: 220 }}>
+            Tìm theo số phòng hoặc họ tên
+            <input
+              value={searchInput}
+              onChange={(event) =>
+                setSearchDraft({
+                  syncedSearch: activeSearch,
+                  value: event.target.value,
+                })
+              }
+              placeholder="Nhập số phòng (vd: 050) hoặc họ tên cần tìm"
+            />
+          </label>
+          <label>
+            Trạng thái cư trú
+            <select
+              value={activeStatus}
+              onChange={(event) => onStatusFilterChange(event.target.value)}
+              disabled={loading}
+            >
+              <option value="">Tất cả trạng thái</option>
+              {RESIDENCY_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={loading}>
+            {loading ? "Đang tìm…" : "Tìm"}
+          </button>
+          {(activeSearch || activeApartmentId || activeStatus) && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={loading}
+              onClick={clearAllFilters}
+            >
+              Xóa lọc
+            </button>
+          )}
+        </form>
+
+        <form
+          className="toolbar"
+          onSubmit={onExport}
+          style={{
+            marginBottom: 0,
+            paddingTop: "var(--space-3)",
+            borderTop: "1px solid var(--border-hairline)",
+          }}
+        >
+          <label style={{ minWidth: 240 }}>
+            Xuất Excel theo trạng thái{" "}
+            {exportScopeParts.length > 0
+              ? `(${exportScopeParts.join(" · ")})`
+              : "(toàn bộ danh sách)"}
+            <select
+              value={exportStatus}
+              onChange={(event) =>
+                setExportDraft({
+                  syncedStatus: activeStatus,
+                  value: event.target.value,
+                })
+              }
+              disabled={exporting}
+            >
+              {RESIDENCY_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="secondary"
+            disabled={exporting || busy || loading}
           >
-            {RESIDENCY_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" disabled={exporting || busy || loading}>
-          {exporting ? "Đang xuất…" : "Xuất Excel"}
-        </button>
-      </form>
+            {exporting ? "Đang xuất…" : "Xuất Excel"}
+          </button>
+        </form>
+      </div>
 
       {showAddForm && (
         <>
@@ -800,9 +872,12 @@ export default function ResidentsPage() {
       {pendingHeadResident && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal-card">
-            <h2>
-              Xác nhận đổi Chủ hộ (Phòng {pendingHeadResident.roomNumber})
-            </h2>
+            <div className="modal-heading">
+              <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                <h2 style={{ margin: 0 }}>Xác nhận đổi Chủ hộ</h2>
+                <span className="room-badge">{pendingHeadResident.roomNumber}</span>
+              </div>
+            </div>
             <p>
               Chủ hộ hiện tại: <strong>{currentHeadName}</strong>
               {" → "}
@@ -814,13 +889,13 @@ export default function ResidentsPage() {
               bấm Sửa trên các thành viên trong hộ để cập nhật lại quan hệ với
               chủ hộ mới nếu cần.
             </p>
-            <div className="row-actions">
+            <div className="row-actions" style={{ marginTop: "var(--space-5)" }}>
               <button type="button" disabled={busy} onClick={onConfirmMakeHead}>
                 {busy ? "Đang lưu…" : "Xác nhận đổi Chủ hộ"}
               </button>
               <button
                 type="button"
-                className="link"
+                className="secondary"
                 onClick={() => setConfirmHeadPayload(null)}
               >
                 Hủy
@@ -845,25 +920,32 @@ export default function ResidentsPage() {
         />
       )}
 
-      <h2>
+      <h2 style={{ marginBottom: "var(--space-3)" }}>
         Danh sách nhân khẩu ({residents.length})
         {activeSearch ? ` · Tìm: "${activeSearch}"` : ""}
         {activeRoomLabel ? ` · Phòng: ${activeRoomLabel}` : ""}
         {activeStatus ? ` · Trạng thái: ${activeStatus}` : ""}
       </h2>
       {loading ? (
-        <p className="muted">Đang tải danh sách…</p>
+        <div className="empty-state">
+          <p className="muted">Đang tải danh sách…</p>
+        </div>
       ) : residents.length === 0 ? (
-        <p className="muted">Không tìm thấy hộ hoặc nhân khẩu phù hợp.</p>
+        <div className="empty-state">
+          <p style={{ margin: 0 }}>Không tìm thấy hộ hoặc nhân khẩu phù hợp.</p>
+        </div>
       ) : (
         <div className="table-scroll">
           <table>
             <thead>
               <tr>
-                <th style={{ width: "80px" }}>Phòng</th>
-                <th>Họ và tên & Hồ sơ</th>
+                <th style={{ width: "88px" }}>Phòng</th>
+                <th>Họ và tên &amp; Hồ sơ</th>
                 <th style={{ width: "130px" }}>Quan hệ</th>
-                <th style={{ width: "180px" }}>Trạng thái cư trú</th>
+                <th className="num-col" style={{ width: "136px" }}>
+                  CCCD / Ngày sinh
+                </th>
+                <th style={{ width: "196px" }}>Trạng thái cư trú</th>
                 <th style={{ width: "260px" }}>Thao tác</th>
               </tr>
             </thead>
@@ -871,7 +953,7 @@ export default function ResidentsPage() {
               {residents.map((resident) => (
                 <tr key={resident.id}>
                   <td>
-                    <strong>{resident.roomNumber}</strong>
+                    <span className="room-badge">{resident.roomNumber}</span>
                   </td>
                   <td>
                     {editingResidentId === resident.id ? (
@@ -897,24 +979,17 @@ export default function ResidentsPage() {
                       <>
                         <strong>{resident.fullName}</strong>
                         <details>
-                          <summary className="hint">
-                            Chi tiết & Lịch sử (
-                            {resident.residencyHistory.length})
+                          <summary className="hint" style={{ cursor: "pointer" }}>
+                            Lịch sử cư trú ({(resident.residencyHistory || []).length})
                           </summary>
                           <p className="hint" style={{ margin: "0.25rem 0" }}>
-                            Ngày sinh:{" "}
-                            <strong>{formatDateVN(resident.birthDate)}</strong>
-                            {" · "}
-                            CCCD: <strong>{resident.cccd || "Chưa cấp"}</strong>
                             {resident.householdHeadName && (
                               <>
-                                {" · "}
-                                Chủ hộ:{" "}
-                                <strong>{resident.householdHeadName}</strong>
+                                Chủ hộ: <strong>{resident.householdHeadName}</strong>
                               </>
                             )}
                           </p>
-                          {resident.residencyHistory.length === 0 ? (
+                          {(resident.residencyHistory || []).length === 0 ? (
                             <p className="muted" style={{ margin: "0.2rem 0" }}>
                               Chưa có lịch sử biến động cư trú.
                             </p>
@@ -923,10 +998,12 @@ export default function ResidentsPage() {
                               className="history-list"
                               style={{ margin: "0.25rem 0" }}
                             >
-                              {resident.residencyHistory.map((item) => (
+                              {(resident.residencyHistory || []).map((item) => (
                                 <li key={item.id}>
                                   {item.status}:{" "}
-                                  {formatRangeVN(item.startDate, item.endDate)}
+                                  <span className="mono">
+                                    {formatRangeVN(item.startDate, item.endDate)}
+                                  </span>
                                 </li>
                               ))}
                             </ul>
@@ -947,20 +1024,33 @@ export default function ResidentsPage() {
                           </option>
                         ))}
                       </select>
+                    ) : resident.relationship === "Chủ hộ" ? (
+                      <span className="status-badge tone-info">
+                        <span className="status-dot" aria-hidden="true" />
+                        <span>Chủ hộ</span>
+                      </span>
                     ) : (
                       resident.relationship
                     )}
                   </td>
+                  <td className="num-col">
+                    <div>{resident.cccd || "Chưa cấp"}</div>
+                    <div className="hint">{formatDateVN(resident.birthDate)}</div>
+                  </td>
                   <td>
-                    <strong>{resident.currentStatus}</strong>
+                    <span
+                      className={`status-badge tone-${getResidencyTone(resident.currentStatus)}`}
+                    >
+                      <span className="status-dot" aria-hidden="true" />
+                      <span>{resident.currentStatus}</span>
+                    </span>
                     {resident.statusStartDate && (
-                      <span className="muted">
-                        <br />
+                      <div className="hint mono" style={{ marginTop: 4 }}>
                         {formatRangeVN(
                           resident.statusStartDate,
                           resident.statusEndDate,
                         )}
-                      </span>
+                      </div>
                     )}
                   </td>
                   <td>
@@ -975,7 +1065,7 @@ export default function ResidentsPage() {
                         </button>
                         <button
                           type="button"
-                          className="link"
+                          className="secondary"
                           onClick={() => setEditingResidentId(null)}
                         >
                           Hủy
@@ -995,7 +1085,7 @@ export default function ResidentsPage() {
                         </button>
                         <button
                           type="button"
-                          className="link"
+                          className="secondary"
                           onClick={() => setConfirmDeleteId(null)}
                         >
                           Hủy

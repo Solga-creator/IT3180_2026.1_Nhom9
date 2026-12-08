@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { api, setToken } from "../services/api.js";
 import { useAuth } from "../contexts/useAuth.js";
+import { Icon } from "../components/ui/Icons.jsx";
+import { StatusBadge } from "../components/ui/StatusBadge.jsx";
+import { PasswordInput } from "../components/ui/PasswordInput.jsx";
 
 export default function ProfilePage() {
-  const {
-    user,
-    updateUser,
-  } = useAuth();
+  const { user, updateUser } = useAuth();
   const [fullName, setFullName] = useState(user.fullName || "");
   const [phone, setPhone] = useState(user.phone || "");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -77,82 +77,125 @@ export default function ProfilePage() {
     }
   }
 
+  const isResident = user.role === "RESIDENT";
+
   return (
     <section>
-      <h1>{user.role === "RESIDENT" ? "Đổi mật khẩu" : "Hồ sơ cá nhân"}</h1>
-      <p className="muted">
-        Tài khoản: <strong>{user.username}</strong>
-      </p>
-      {user.role !== "RESIDENT" && (
-      <form className="form" onSubmit={saveProfile}>
-        <h2>Thông tin cá nhân</h2>
-        <label>
-          Họ và tên
-          <input
-            required
-            minLength={2}
-            maxLength={120}
-            value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
-          />
-        </label>
-        <label>
-          Số điện thoại
-          <input
-            type="tel"
-            maxLength={30}
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-          />
-        </label>
-        {profileError && <p className="error">{profileError}</p>}
-        {profileMessage && <p className="ok">{profileMessage}</p>}
-        <button disabled={savingProfile}>
-          {savingProfile ? "Đang lưu…" : "Lưu hồ sơ"}
-        </button>
-      </form>
-      )}
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">
+            {isResident ? "Đổi mật khẩu" : "Hồ sơ cá nhân"}
+          </h1>
+          <p className="page-subtitle" style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+            <span>Tài khoản:</span>
+            <strong className="mono">{user.username}</strong>
+            <StatusBadge status={user.role} />
+          </p>
+        </div>
+      </div>
 
-      <form className="form" onSubmit={changePassword}>
-        <h2>Đổi mật khẩu</h2>
-        <label>
-          Mật khẩu hiện tại
-          <input
-            type="password"
-            required
-            autoComplete="current-password"
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-          />
-        </label>
-        <label>
-          Mật khẩu mới
-          <input
-            type="password"
-            required
-            minLength={6}
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-          />
-        </label>
-        <label>
-          Nhập lại mật khẩu mới
-          <input
-            type="password"
-            required
-            minLength={6}
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-          />
-        </label>
-        {passwordError && <p className="error">{passwordError}</p>}
-        {passwordMessage && <p className="ok">{passwordMessage}</p>}
-        <button disabled={savingPassword}>
-          {savingPassword ? "Đang đổi…" : "Đổi mật khẩu"}
-        </button>
-      </form>
+      <div className={isResident ? "" : "two-col"}>
+        {!isResident && (
+          <form className="surface-card" onSubmit={saveProfile}>
+            <h2>Thông tin liên hệ</h2>
+            <p className="hint">
+              Cập nhật họ tên hiển thị và số điện thoại liên hệ của thành viên Ban quản trị.
+            </p>
+            <label>
+              Họ và tên
+              <input
+                required
+                minLength={2}
+                maxLength={120}
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+              />
+            </label>
+            <label>
+              Số điện thoại
+              <input
+                type="tel"
+                maxLength={30}
+                placeholder="Ví dụ: 0912345678"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+              />
+            </label>
+            {profileError && (
+              <p className="error" role="alert">
+                {profileError}
+              </p>
+            )}
+            {profileMessage && (
+              <p className="ok" role="status">
+                {profileMessage}
+              </p>
+            )}
+            <div className="row-actions" style={{ marginTop: "var(--space-4)" }}>
+              <button type="submit" disabled={savingProfile}>
+                <Icon name="check" size={16} />
+                {savingProfile ? "Đang lưu…" : "Lưu hồ sơ"}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <form
+          className="surface-card"
+          onSubmit={changePassword}
+          style={isResident ? { maxWidth: 520 } : undefined}
+        >
+          <h2>Đổi mật khẩu</h2>
+          <p className="hint">
+            Mật khẩu mới cần tối thiểu 6 ký tự. Sau khi đổi, phiên đăng nhập hiện tại sẽ được làm mới.
+          </p>
+          <label>
+            Mật khẩu hiện tại
+            <PasswordInput
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+            />
+          </label>
+          <label>
+            Mật khẩu mới
+            <PasswordInput
+              required
+              minLength={6}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+            />
+          </label>
+          <label>
+            Nhập lại mật khẩu mới
+            <PasswordInput
+              required
+              minLength={6}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+            />
+          </label>
+          {passwordError && (
+            <p className="error" role="alert">
+              {passwordError}
+            </p>
+          )}
+          {passwordMessage && (
+            <p className="ok" role="status">
+              {passwordMessage}
+            </p>
+          )}
+          <div className="row-actions" style={{ marginTop: "var(--space-4)" }}>
+            <button type="submit" disabled={savingPassword}>
+              <Icon name="key" size={16} />
+              {savingPassword ? "Đang đổi…" : "Đổi mật khẩu"}
+            </button>
+          </div>
+        </form>
+      </div>
     </section>
   );
 }

@@ -55,3 +55,55 @@ export function currentPeriodCode() {
 export function todayIsoDate() {
   return getBusinessDate();
 }
+
+const STATUS_MAP = {
+  // Residency statuses
+  "Thường trú": { label: "Thường trú", tone: "positive" },
+  THUONG_TRU: { label: "Thường trú", tone: "positive" },
+  "Tạm trú": { label: "Tạm trú", tone: "info" },
+  TAM_TRU: { label: "Tạm trú", tone: "info" },
+  "Tạm vắng": { label: "Tạm vắng", tone: "warning" },
+  TAM_VANG: { label: "Tạm vắng", tone: "warning" },
+  "Chuyển đi": { label: "Chuyển đi", tone: "neutral" },
+  CHUYEN_DI: { label: "Chuyển đi", tone: "neutral" },
+
+  // Bill statuses
+  PAID: { label: "Đã nộp đủ", tone: "positive" },
+  PARTIAL: { label: "Nộp một phần", tone: "warning" },
+  UNPAID: { label: "Chưa nộp", tone: "danger" },
+  ISSUED: { label: "Đã phát hành", tone: "info" },
+  CANCELLED: { label: "Đã hủy", tone: "neutral" },
+
+  // Payment & contribution statuses
+  VALID: { label: "Hợp lệ", tone: "positive" },
+  VOIDED: { label: "Đã hủy", tone: "danger" },
+
+  // Campaign statuses
+  OPEN: { label: "Đang mở", tone: "positive" },
+  CLOSED: { label: "Đã đóng", tone: "neutral" },
+
+  // Account statuses
+  ACTIVE: { label: "Đang hoạt động", tone: "positive" },
+  PENDING: { label: "Chờ kích hoạt", tone: "warning" },
+  INACTIVE: { label: "Ngừng hoạt động", tone: "danger" },
+  LOCKED: { label: "Đã khóa", tone: "danger" },
+
+  // Roles
+  ADMIN: { label: "Quản trị", tone: "info" },
+  ACCOUNTANT: { label: "Kế toán BQT", tone: "info" },
+  TREASURER: { label: "Thủ quỹ BQT", tone: "positive" },
+  BQT: { label: "Thành viên BQT", tone: "neutral" },
+  RESIDENT: { label: "Cư dân", tone: "neutral" },
+
+  // Occupancy
+  OCCUPIED: { label: "Đang ở", tone: "positive" },
+  VACANT: { label: "Trống", tone: "neutral" },
+};
+
+export function getStatusMeta(status) {
+  if (status === null || status === undefined || status === "") {
+    return { label: "—", tone: "neutral" };
+  }
+  const key = String(status);
+  return STATUS_MAP[key] || { label: key, tone: "neutral" };
+}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "../../services/api.js";
 import {
@@ -7,13 +7,20 @@ import {
   formatPaymentMethod,
 } from "../../utils/format.js";
 import {
+  defaultIntentStorage,
   readIntent,
+  saveIntent,
+  clearIntent,
+  shouldClearPendingIntent,
   pendingKey,
   createIntent,
   integerAmount,
   paymentAllocation,
 } from "../../services/billingRequests.mjs";
 import { useAuth } from "../../contexts/useAuth.js";
+import { Icon } from "../ui/Icons.jsx";
+import { RoomBadge } from "../ui/RoomBadge.jsx";
+import { StatusBadge } from "../ui/StatusBadge.jsx";
 
 export function Feedback({ error, message }) {
   return (
@@ -31,23 +38,26 @@ export function Feedback({ error, message }) {
     </>
   );
 }
+
 export function Pager({ pagination, onPage }) {
   if (!pagination || pagination.totalPages < 2) return null;
   return (
-    <div className="row-actions no-print">
+    <div className="row-actions no-print" style={{ marginTop: "var(--space-4)" }}>
       <button
         type="button"
+        className="secondary"
         disabled={pagination.page <= 1}
         onClick={() => onPage(pagination.page - 1)}
       >
         Trước
       </button>
-      <span>
+      <span className="muted mono" style={{ fontSize: "0.86rem" }}>
         Trang {pagination.page}/{pagination.totalPages} ·{" "}
         {pagination.totalItems} bản ghi
       </span>
       <button
         type="button"
+        className="secondary"
         disabled={pagination.page >= pagination.totalPages}
         onClick={() => onPage(pagination.page + 1)}
       >
@@ -56,6 +66,7 @@ export function Pager({ pagination, onPage }) {
     </div>
   );
 }
+
 export function Modal({ title, onClose, busy = false, children }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
@@ -87,7 +98,8 @@ export function Modal({ title, onClose, busy = false, children }) {
           disabled={busy}
           aria-label="Đóng hộp thoại"
         >
-          Đóng
+          <Icon name="close" size={16} />
+          <span>Đóng</span>
         </button>
       </div>
       {children}
@@ -95,140 +107,196 @@ export function Modal({ title, onClose, busy = false, children }) {
     document.body,
   );
 }
+
 export function DocumentView({ document: doc }) {
-  const pay = doc.payment,
-    contribution = doc.contribution,
-    bill = doc.bill,
-    record = pay || contribution || bill,
-    voided =
-      doc.voided ||
-      doc.cancelled ||
-      record?.status === "VOIDED" ||
-      bill?.lifecycleStatus === "CANCELLED";
+  const pay = doc.payment;
+  const contribution = doc.contribution;
+  const bill = doc.bill;
+  const record = pay || contribution || bill;
+  const voided =
+    doc.voided ||
+    doc.cancelled ||
+    record?.status === "VOIDED" ||
+    bill?.lifecycleStatus === "CANCELLED";
+  const voucherCode =
+    record?.receiptNumber || (bill ? `TB-${bill.period}-${bill.id}` : "—");
+  const docTitle = pay
+    ? "Biên lai thu phí bắt buộc"
+    : contribution
+      ? "Biên nhận đóng góp tự nguyện"
+      : "Giấy báo phí dịch vụ & quản lý";
+
   return (
-    <article className="printable-doc">
-      <h2>
-        {pay
-          ? "BIÊN LAI THU PHÍ"
-          : contribution
-            ? "BIÊN NHẬN ĐÓNG GÓP"
-            : "GIẤY BÁO PHÍ"}
-      </h2>
-      {voided && <p className="void-stamp">ĐÃ HỦY</p>}
-      <p>
-        <strong>
-          {record?.receiptNumber || (bill && `TB-${bill.period}-${bill.id}`)}
-        </strong>
-      </p>
+    <article className="printable-doc" style={{ marginBottom: "var(--space-4)" }}>
+      <header className="doc-header">
+        <p className="muted" style={{ marginBottom: "var(--space-1)", fontSize: "0.85rem" }}>
+          Ban Quản trị Chung cư BlueMoon
+        </p>
+        <h2 style={{ marginBottom: "var(--space-1)" }}>{docTitle}</h2>
+        <div
+          className="row-actions"
+          style={{ justifyContent: "center", marginTop: "var(--space-2)" }}
+        >
+          <span className="mono" style={{ fontSize: "0.9rem" }}>
+            Mã chứng từ: {voucherCode}
+          </span>
+          {voided ? (
+            <StatusBadge status="VOIDED" label="Đã hủy" />
+          ) : (
+            <StatusBadge status="VALID" label="Hợp lệ" />
+          )}
+        </div>
+      </header>
+
+      {voided && <p className="void-stamp">Đã hủy chứng từ</p>}
+
       <div className="doc-meta">
         <div>
-          Căn hộ: <strong>{record?.roomNumberSnapshot}</strong>
+          <span className="muted">Căn hộ: </span>
+          <RoomBadge roomNumber={record?.roomNumberSnapshot} />
         </div>
         <div>
-          {pay || contribution ? "Người nộp" : "Chủ hộ"}:{" "}
-          <strong>{record?.payerNameSnapshot}</strong>
+          <span className="muted">
+            {pay || contribution ? "Người nộp: " : "Chủ hộ: "}
+          </span>
+          <strong>{record?.payerNameSnapshot || "—"}</strong>
         </div>
         {bill && (
           <div>
-            Kỳ: <strong>{bill.period}</strong>
+            <span className="muted">Kỳ thu: </span>
+            <strong className="mono">{bill.period}</strong>
           </div>
         )}
         {contribution && (
           <div>
-            Đợt: {contribution.campaignNameSnapshot} ·{" "}
-            {contribution.fundCodeSnapshot}
+            <span className="muted">Đợt vận động: </span>
+            <strong>{contribution.campaignNameSnapshot}</strong>{" "}
+            <span className="mono muted">({contribution.fundCodeSnapshot})</span>
+          </div>
+        )}
+        {(pay || contribution) && (
+          <div>
+            <span className="muted">Hình thức: </span>
+            <strong>{formatPaymentMethod(record.paymentMethod)}</strong>
+          </div>
+        )}
+        {(pay || contribution) && (
+          <div>
+            <span className="muted">Thời gian ghi nhận: </span>
+            <span className="mono">
+              {formatDateTime(pay?.paidAt || contribution?.contributedAt)}
+            </span>
           </div>
         )}
       </div>
+
       {bill && !pay && (
-        <table>
-          <thead>
-            <tr>
-              <th>Khoản phí</th>
-              <th>Diện tích</th>
-              <th>Đơn giá</th>
-              <th>Thành tiền</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Dịch vụ</td>
-              <td>{bill.areaSnapshot} m²</td>
-              <td>{formatVnd(bill.serviceUnitPrice)}</td>
-              <td>{formatVnd(bill.serviceFee)}</td>
-            </tr>
-            <tr>
-              <td>Quản lý</td>
-              <td>{bill.areaSnapshot} m²</td>
-              <td>{formatVnd(bill.managementUnitPrice)}</td>
-              <td>{formatVnd(bill.managementFee)}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div className="table-scroll" style={{ marginBottom: "var(--space-4)" }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Khoản phí</th>
+                <th className="num-col">Diện tích</th>
+                <th className="num-col">Đơn giá</th>
+                <th className="num-col">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Phí dịch vụ</td>
+                <td className="num-col">{bill.areaSnapshot} m²</td>
+                <td className="num-col">{formatVnd(bill.serviceUnitPrice)}</td>
+                <td className="num-col">{formatVnd(bill.serviceFee)}</td>
+              </tr>
+              <tr>
+                <td>Phí quản lý</td>
+                <td className="num-col">{bill.areaSnapshot} m²</td>
+                <td className="num-col">
+                  {formatVnd(bill.managementUnitPrice)}
+                </td>
+                <td className="num-col">{formatVnd(bill.managementFee)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       )}
+
       <p className="doc-total">
         {pay || contribution ? "Số tiền đã ghi nhận" : "Tổng phải thu"}:{" "}
-        <strong>{formatVnd(record?.amount ?? bill?.totalDue)}</strong>
+        <span>{formatVnd(record?.amount ?? bill?.totalDue)}</span>
       </p>
+
       {pay && (
-        <p>
-          Dịch vụ: {formatVnd(pay.servicePaidAmount)} · Quản lý:{" "}
+        <p className="muted mono" style={{ fontSize: "0.88rem" }}>
+          Phân bổ dịch vụ: {formatVnd(pay.servicePaidAmount)} · Quản lý:{" "}
           {formatVnd(pay.managementPaidAmount)}
         </p>
       )}
-      {(pay || contribution) && (
-        <p>
-          {formatPaymentMethod(record.paymentMethod)} ·{" "}
-          {formatDateTime(pay?.paidAt || contribution?.contributedAt)}
-        </p>
-      )}
+
       {bill && (
-        <p>
+        <p className="muted mono" style={{ fontSize: "0.88rem" }}>
           Đã nộp: {formatVnd(bill.totalPaid)} · Còn nợ:{" "}
           {formatVnd(bill.debtAmount)}
         </p>
       )}
+
       {!pay && !contribution && doc.priorPeriodsDebt !== undefined && (
-        <p>
-          Nợ các kỳ trước tại lúc tra cứu: {formatVnd(doc.priorPeriodsDebt)} ·
-          Tổng nợ: {formatVnd(doc.totalAccumulatedDebt)}
+        <p className="muted mono" style={{ fontSize: "0.88rem" }}>
+          Nợ các kỳ trước tại thời điểm tra cứu:{" "}
+          {formatVnd(doc.priorPeriodsDebt)} · Tổng nợ lũy kế:{" "}
+          {formatVnd(doc.totalAccumulatedDebt)}
         </p>
       )}
-      {voided && <p>Lý do: {record?.voidReason || bill?.cancelReason}</p>}
+
+      {voided && (
+        <p className="error" style={{ marginTop: "var(--space-3)", marginBottom: 0 }}>
+          Lý do hủy: {record?.voidReason || bill?.cancelReason || "Không ghi nhận"}
+        </p>
+      )}
     </article>
   );
 }
+
 export function PrintDialog({ documents, onClose }) {
   return (
     <Modal title="Chứng từ" onClose={onClose}>
       {documents.map((doc, i) => (
         <DocumentView key={i} document={doc} />
       ))}
-      <button type="button" className="no-print" onClick={() => window.print()}>
-        In / Lưu PDF
-      </button>
+      <div className="row-actions no-print" style={{ marginTop: "var(--space-4)" }}>
+        <button type="button" onClick={() => window.print()}>
+          <Icon name="printer" size={16} />
+          <span>In / Lưu PDF</span>
+        </button>
+      </div>
     </Modal>
   );
 }
+
 export function Totals({ totals }) {
   return (
     <div className="kpi-grid">
       <div className="kpi-card">
-        Phải thu<strong>{formatVnd(totals?.totalDue)}</strong>
+        <span className="kpi-label">Phải thu</span>
+        <span className="kpi-value">{formatVnd(totals?.totalDue)}</span>
       </div>
       <div className="kpi-card">
-        Đã thu<strong>{formatVnd(totals?.totalPaid)}</strong>
+        <span className="kpi-label">Đã thu</span>
+        <span className="kpi-value">{formatVnd(totals?.totalPaid)}</span>
       </div>
       <div className="kpi-card">
-        Nợ kỳ này
-        <strong>
+        <span className="kpi-label">Nợ kỳ này</span>
+        <span className="kpi-value">
           {formatVnd(totals?.currentPeriodDebt ?? totals?.debtAmount)}
-        </strong>
+        </span>
       </div>
       {totals?.priorPeriodsDebt !== undefined && (
         <div className="kpi-card">
-          Nợ kỳ trước<strong>{formatVnd(totals.priorPeriodsDebt)}</strong>
-          <small>Tổng nợ: {formatVnd(totals.totalAccumulatedDebt)}</small>
+          <span className="kpi-label">Nợ kỳ trước</span>
+          <span className="kpi-value">{formatVnd(totals.priorPeriodsDebt)}</span>
+          <small className="mono">
+            Tổng nợ: {formatVnd(totals.totalAccumulatedDebt)}
+          </small>
         </div>
       )}
     </div>
@@ -236,26 +304,29 @@ export function Totals({ totals }) {
 }
 
 export function CollectionForm({ bill, onSaved, preferences }) {
-  const { user } = useAuth(),
-    storageKey = pendingKey(user.id, "payment");
-  const [intent, setIntent] = useState(() =>
-      readIntent(sessionStorage, storageKey),
-    ),
-    [amount, setAmount] = useState(
-      String(intent?.payload.amount ?? bill.debtAmount),
-    ),
-    [payer, setPayer] = useState(
-      intent?.payload.payerName ??
-        preferences?.payerName ??
-        bill.payerNameSnapshot,
-    ),
-    [method, setMethod] = useState(
-      intent?.payload.paymentMethod ?? preferences?.paymentMethod ?? "CASH",
-    ),
-    [note, setNote] = useState(intent?.payload.note ?? ""),
-    [confirm, setConfirm] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const { user, logout } = useAuth();
+  const storage = useMemo(() => defaultIntentStorage(), []);
+  const storageKey = pendingKey(user.id, "payment");
+
+  const [intent, setIntent] = useState(() => readIntent(storage, storageKey));
+  const [amount, setAmount] = useState(
+    String(intent?.payload.amount ?? bill.debtAmount),
+  );
+  const [payer, setPayer] = useState(
+    intent?.payload.payerName ??
+      preferences?.payerName ??
+      bill.payerNameSnapshot,
+  );
+  const [method, setMethod] = useState(
+    intent?.payload.paymentMethod ?? preferences?.paymentMethod ?? "CASH",
+  );
+  const [note, setNote] = useState(intent?.payload.note ?? "");
+  const [confirm, setConfirm] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
   const pendingOtherBill = intent && intent.payload.billId !== bill.id;
   let allocation = { service: 0, management: 0 };
   try {
@@ -267,12 +338,24 @@ export function CollectionForm({ bill, onSaved, preferences }) {
     /* Validation is displayed on submit. */
   }
   const locked = busy || Boolean(intent);
+
+  function discardPendingIntent() {
+    clearIntent(storage, storageKey);
+    setIntent(null);
+    setConfirm(false);
+    setConfirmDiscard(false);
+    setSessionExpired(false);
+    setError("");
+  }
+
   async function submit() {
     setError("");
+    setSessionExpired(false);
+    setConfirmDiscard(false);
     setBusy(true);
     let next = intent;
     try {
-      if (!next)
+      if (!next) {
         next = createIntent({
           billId: bill.id,
           amount: integerAmount(amount),
@@ -280,45 +363,115 @@ export function CollectionForm({ bill, onSaved, preferences }) {
           paymentMethod: method,
           note: note.trim(),
         });
-      sessionStorage.setItem(storageKey, JSON.stringify(next));
+      }
+      saveIntent(storage, storageKey, next);
       setIntent(next);
       const data = await api("/api/payments", {
         method: "POST",
         body: JSON.stringify(next.payload),
       });
-      sessionStorage.removeItem(storageKey);
+      clearIntent(storage, storageKey);
       setIntent(null);
       setConfirm(false);
+      setConfirmDiscard(false);
       setAmount(String(data.bill.debtAmount));
       await onSaved(data);
     } catch (err) {
-      setError(err.message);
-      if (err.status >= 400 && err.status < 500) {
-        sessionStorage.removeItem(storageKey);
+      if (shouldClearPendingIntent(err.status)) {
+        clearIntent(storage, storageKey);
         setIntent(null);
         setConfirm(false);
+        setError(err.message);
+      } else if (err.status === 401) {
+        setSessionExpired(true);
+        setError(
+          "Phiên đăng nhập đã hết hạn. Mã yêu cầu thu tiền đang chờ đã được giữ nguyên an toàn để bạn đăng nhập lại và thử lại mà không bị ghi nhận trùng.",
+        );
+      } else {
+        setError(err.message);
       }
     } finally {
       setBusy(false);
     }
   }
-  if (pendingOtherBill)
+
+  function renderPendingActions(primaryLabel) {
     return (
-      <div className="confirm-box">
-        <Feedback error={error} />
-        <p>
-          Còn yêu cầu thu {formatVnd(intent.payload.amount)} cho hóa đơn #
-          {intent.payload.billId} đang chờ kết quả. Hoàn tất yêu cầu đó trước
-          khi thu hóa đơn này.
-        </p>
-        <button type="button" disabled={busy} onClick={submit}>
-          Xác minh lại yêu cầu đang chờ
-        </button>
+      <div style={{ display: "grid", gap: "var(--space-3)" }}>
+        <div className="row-actions">
+          <button type="button" disabled={busy} onClick={submit}>
+            {busy ? "Đang xác minh…" : primaryLabel}
+          </button>
+          {sessionExpired && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => logout()}
+            >
+              Đăng nhập lại
+            </button>
+          )}
+          {!sessionExpired && !confirmDiscard && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => setConfirmDiscard(true)}
+            >
+              Hủy yêu cầu treo (sau khi đã đối soát lịch sử)
+            </button>
+          )}
+        </div>
+        {!sessionExpired && confirmDiscard && (
+          <div className="warning-box" style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: "var(--space-2)" }}>
+              Chỉ hủy yêu cầu treo sau khi bạn đã kiểm tra lịch sử thu và chắc
+              chắn giao dịch trước chưa được ghi nhận hoặc hóa đơn đã bị hủy.
+            </p>
+            <div className="row-actions">
+              <button
+                type="button"
+                className="danger"
+                disabled={busy}
+                onClick={discardPendingIntent}
+              >
+                Xác nhận hủy yêu cầu treo
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => setConfirmDiscard(false)}
+              >
+                Giữ lại để thử lại
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
+  }
+
+  if (pendingOtherBill) {
+    return (
+      <div className="warning-box" style={{ marginTop: "var(--space-4)" }}>
+        <Feedback error={error} />
+        <p>
+          Còn yêu cầu thu{" "}
+          <strong className="mono">{formatVnd(intent.payload.amount)}</strong>{" "}
+          cho hóa đơn <strong className="mono">#{intent.payload.billId}</strong>{" "}
+          đang chờ xác định kết quả. Hoàn tất yêu cầu đó trước khi thu hóa đơn
+          này.
+        </p>
+        {renderPendingActions("Xác minh lại yêu cầu đang chờ")}
+      </div>
+    );
+  }
+
   return (
     <form
-      className="form financial-form"
+      className="surface-card financial-form"
       onSubmit={(event) => {
         event.preventDefault();
         try {
@@ -330,17 +483,30 @@ export function CollectionForm({ bill, onSaved, preferences }) {
         }
       }}
     >
-      <h3>
-        Thu phí · Căn {bill.roomNumberSnapshot} · {bill.period}
-      </h3>
+      <div
+        className="row-actions"
+        style={{ justifyContent: "space-between", marginBottom: "var(--space-3)" }}
+      >
+        <h3 style={{ margin: 0 }}>Ghi nhận thu phí</h3>
+        <div className="row-actions">
+          <RoomBadge roomNumber={bill.roomNumberSnapshot} />
+          <span className="mono muted" style={{ fontSize: "0.86rem" }}>
+            {bill.period}
+          </span>
+        </div>
+      </div>
+
       <Feedback error={error} />
+
       {intent && (
-        <p role="status">
-          Có yêu cầu thu đang chờ xác định kết quả cho hóa đơn #
-          {intent.payload.billId}, số tiền {formatVnd(intent.payload.amount)}.
-          Thử lại sẽ dùng đúng mã cũ.
-        </p>
+        <div className="warning-box" role="status">
+          Có yêu cầu thu đang chờ xác định kết quả cho hóa đơn{" "}
+          <strong className="mono">#{intent.payload.billId}</strong>, số tiền{" "}
+          <strong className="mono">{formatVnd(intent.payload.amount)}</strong>.
+          Thử lại sẽ dùng đúng mã cũ để tránh ghi nhận trùng.
+        </div>
       )}
+
       <fieldset disabled={locked}>
         <label>
           Số tiền (đ)
@@ -392,32 +558,35 @@ export function CollectionForm({ bill, onSaved, preferences }) {
           />
         </label>
       </fieldset>
-      <p>
-        Dịch vụ {formatVnd(allocation.service)} · Quản lý{" "}
+
+      <p className="muted mono" style={{ fontSize: "0.86rem", marginTop: "var(--space-3)" }}>
+        Phân bổ dự kiến: Dịch vụ {formatVnd(allocation.service)} · Quản lý{" "}
         {formatVnd(allocation.management)}
       </p>
+
       {intent ? (
-        <button type="button" disabled={busy} onClick={submit}>
-          {busy ? "Đang xác minh…" : "Thử lại đúng yêu cầu đang chờ"}
-        </button>
+        renderPendingActions("Thử lại đúng yêu cầu đang chờ")
       ) : confirm ? (
-        <div className="confirm-box">
+        <div className="confirm-box" style={{ marginBottom: 0 }}>
           <p>
-            Xác nhận thu <strong>{formatVnd(amount)}</strong> cho căn{" "}
-            <strong>{bill.roomNumberSnapshot}</strong>, kỳ{" "}
-            <strong>{bill.period}</strong> bằng {formatPaymentMethod(method)}?
+            Xác nhận thu <strong className="mono">{formatVnd(amount)}</strong>{" "}
+            cho căn <strong>{bill.roomNumberSnapshot}</strong>, kỳ{" "}
+            <strong className="mono">{bill.period}</strong> bằng{" "}
+            {formatPaymentMethod(method)}?
           </p>
-          <button type="button" disabled={busy} onClick={submit}>
-            Xác nhận thu
-          </button>
-          <button
-            type="button"
-            className="link"
-            disabled={busy}
-            onClick={() => setConfirm(false)}
-          >
-            Sửa lại
-          </button>
+          <div className="row-actions">
+            <button type="button" disabled={busy} onClick={submit}>
+              Xác nhận thu
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => setConfirm(false)}
+            >
+              Sửa lại
+            </button>
+          </div>
         </div>
       ) : (
         <button

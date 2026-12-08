@@ -1,5 +1,5 @@
 import { useFinancialQuery } from "../hooks/useFinancialQuery.js";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
@@ -8,7 +8,11 @@ import {
   formatVnd,
   formatDateTime,
 } from "../utils/format.js";
-import { readIntent, pendingKey } from "../services/billingRequests.mjs";
+import {
+  defaultIntentStorage,
+  readIntent,
+  pendingKey,
+} from "../services/billingRequests.mjs";
 import {
   Feedback,
   Pager,
@@ -16,100 +20,142 @@ import {
 } from "../components/billing/FinancialUI.jsx";
 import BillPanel, { VoidDialog } from "../components/billing/BillPanel.jsx";
 import ContributionForm from "../components/billing/ContributionForm.jsx";
+import { RoomBadge } from "../components/ui/RoomBadge.jsx";
+import { StatusBadge } from "../components/ui/StatusBadge.jsx";
+
 export default function PaymentsAndContributionsPage() {
-  const { user } = useAuth(),
-    canContribute = ["ADMIN", "BQT", "TREASURER"].includes(user.role),
-    [params, setParams] = useSearchParams(),
-    p = params.get("period") || currentPeriodCode();
-  const [page, setPage] = useState(1),
-    [contributionPage, setContributionPage] = useState(1),
-    [refresh, setRefresh] = useState(0),
-    [active, setActive] = useState(null),
-    [documents, setDocuments] = useState(null),
-    [voiding, setVoiding] = useState(null),
-    [error, setError] = useState("");
+  const { user } = useAuth();
+  const canContribute = ["ADMIN", "BQT", "TREASURER"].includes(user.role);
+  const [params, setParams] = useSearchParams();
+  const p = params.get("period") || currentPeriodCode();
+
+  const [page, setPage] = useState(1);
+  const [contributionPage, setContributionPage] = useState(1);
+  const [refresh, setRefresh] = useState(0);
+  const [active, setActive] = useState(null);
+  const [documents, setDocuments] = useState(null);
+  const [voiding, setVoiding] = useState(null);
+  const [error, setError] = useState("");
+
   const bills = useFinancialQuery(
-      `/api/billing-periods/${p}/bills?unpaidOnly=true&page=${page}`,
-      refresh,
-    ),
-    campaigns = useFinancialQuery("/api/campaigns?pageSize=100", refresh),
-    apartments = useFinancialQuery("/api/apartments"),
-    contributions = useFinancialQuery(
-      `/api/contributions?page=${contributionPage}`,
-      refresh,
-    ),
-    pending = readIntent(sessionStorage, pendingKey(user.id, "payment"));
+    `/api/billing-periods/${p}/bills?unpaidOnly=true&page=${page}`,
+    refresh,
+  );
+  const apartments = useFinancialQuery("/api/apartments");
+  const contributions = useFinancialQuery(
+    `/api/contributions?page=${contributionPage}`,
+    refresh,
+  );
+
+  const storage = useMemo(() => defaultIntentStorage(), []);
+  const pending = readIntent(storage, pendingKey(user.id, "payment"));
+
   return (
     <section>
-      <h1>Thu phí & Đóng góp</h1>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Thu phí & Đóng góp</h1>
+          <p className="page-subtitle">
+            Ghi nhận thu phí bắt buộc theo kỳ và các khoản ủng hộ quỹ tự nguyện.
+          </p>
+        </div>
+      </div>
+
       <Feedback
         error={
-          error ||
-          bills.error ||
-          campaigns.error ||
-          apartments.error ||
-          contributions.error
+          error || bills.error || apartments.error || contributions.error
         }
       />
+
       <h2>Thu phí bắt buộc</h2>
+
       {pending && (
-        <p role="status">
-          Có yêu cầu thu {formatVnd(pending.payload.amount)} đang chờ xác định
-          kết quả.{" "}
-          <button
-            onClick={async () => {
-              try {
-                setActive(
-                  (await api(`/api/bills/${pending.payload.billId}/notice`))
-                    .notice.bill,
-                );
-              } catch (err) {
-                setError(err.message);
+        <div className="warning-box" role="status">
+          <div
+            className="row-actions"
+            style={{ justifyContent: "space-between" }}
+          >
+            <span>
+              Có yêu cầu thu{" "}
+              <strong className="mono">
+                {formatVnd(pending.payload.amount)}
+              </strong>{" "}
+              cho hóa đơn{" "}
+              <strong className="mono">#{pending.payload.billId}</strong> đang
+              chờ xác định kết quả.
+            </span>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  setActive(
+                    (await api(`/api/bills/${pending.payload.billId}/notice`))
+                      .notice.bill,
+                  );
+                } catch (err) {
+                  setError(err.message);
+                }
+              }}
+            >
+              Tiếp tục đúng yêu cầu đang chờ
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="filter-bar">
+        <label>
+          Kỳ thu
+          <input
+            type="month"
+            value={p}
+            onChange={(e) => {
+              if (e.target.value) {
+                setPage(1);
+                setParams({ period: e.target.value });
               }
             }}
-          >
-            Tiếp tục đúng yêu cầu đang chờ
-          </button>
-        </p>
-      )}
-      <label>
-        Kỳ thu
-        <input
-          type="month"
-          value={p}
-          onChange={(e) => {
-            if (e.target.value) {
-              setPage(1);
-              setParams({ period: e.target.value });
-            }
-          }}
-        />
-      </label>
+          />
+        </label>
+      </div>
+
       {bills.loading ? (
-        <p>Đang tải…</p>
+        <p className="muted">Đang tải hóa đơn còn nợ…</p>
+      ) : !bills.data?.items.length ? (
+        <div className="empty-state" style={{ marginBottom: "var(--space-6)" }}>
+          Không có hóa đơn còn nợ trong kỳ {p}.
+        </div>
       ) : (
         <>
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Phòng</th>
+                  <th>Phòng / Chủ hộ</th>
                   <th>Kỳ</th>
-                  <th>Còn nợ</th>
+                  <th className="num-col">Còn nợ</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
-                {bills.data?.items.map((b) => (
+                {bills.data.items.map((b) => (
                   <tr key={b.id}>
                     <td>
-                      {b.roomNumberSnapshot}
-                      <small>{b.payerNameSnapshot}</small>
+                      <div className="row-actions">
+                        <RoomBadge roomNumber={b.roomNumberSnapshot} />
+                        <span>{b.payerNameSnapshot}</span>
+                      </div>
                     </td>
-                    <td>{b.period}</td>
-                    <td>{formatVnd(b.debtAmount)}</td>
+                    <td className="mono">{b.period}</td>
+                    <td className="num-col">
+                      <strong>{formatVnd(b.debtAmount)}</strong>
+                    </td>
                     <td>
-                      <button onClick={() => setActive(b)}>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => setActive(b)}
+                      >
                         Chi tiết / Thu tiền
                       </button>
                     </td>
@@ -118,82 +164,106 @@ export default function PaymentsAndContributionsPage() {
               </tbody>
             </table>
           </div>
-          {!bills.data?.items.length && (
-            <p>Không có hóa đơn còn nợ trong kỳ.</p>
-          )}
           <Pager pagination={bills.data?.pagination} onPage={setPage} />
         </>
       )}
-      {canContribute && !campaigns.loading && !apartments.loading && (
-        <ContributionForm
-          campaigns={campaigns.data?.items || []}
-          apartments={apartments.data?.apartments || []}
-          onSaved={(data) => {
-            setRefresh((v) => v + 1);
-            setDocuments([
-              {
-                contribution: data.contribution,
-                voided: data.contribution.status === "VOIDED",
-              },
-            ]);
-          }}
-        />
+
+      {canContribute && !apartments.loading && (
+        <div style={{ marginTop: "var(--space-6)" }}>
+          <ContributionForm
+            apartments={apartments.data?.apartments || []}
+            refresh={refresh}
+            onSaved={(data) => {
+              setRefresh((v) => v + 1);
+              setDocuments([
+                {
+                  contribution: data.contribution,
+                  voided: data.contribution.status === "VOIDED",
+                },
+              ]);
+            }}
+          />
+        </div>
       )}
-      <h2>Lịch sử đóng góp</h2>
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Phòng / Người nộp</th>
-              <th>Đợt</th>
-              <th>Số tiền</th>
-              <th>Thời gian</th>
-              <th>Trạng thái</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {contributions.data?.items.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  {c.roomNumberSnapshot}
-                  <small>{c.payerNameSnapshot}</small>
-                </td>
-                <td>{c.campaignNameSnapshot}</td>
-                <td>{formatVnd(c.amount)}</td>
-                <td>{formatDateTime(c.contributedAt)}</td>
-                <td>{c.status === "VOIDED" ? "ĐÃ HỦY" : "Hợp lệ"}</td>
-                <td>
-                  <button
-                    className="link"
-                    onClick={async () => {
-                      try {
-                        setDocuments([
-                          (await api(`/api/contributions/${c.id}/receipt`))
-                            .receipt,
-                        ]);
-                      } catch (err) {
-                        setError(err.message);
-                      }
-                    }}
-                  >
-                    In lại
-                  </button>
-                  {canContribute && c.status === "VALID" && (
-                    <button className="link" onClick={() => setVoiding(c)}>
-                      Hủy
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <Pager
-        pagination={contributions.data?.pagination}
-        onPage={setContributionPage}
-      />
+
+      <h2 style={{ marginTop: "var(--space-6)" }}>Lịch sử đóng góp</h2>
+      {contributions.loading ? (
+        <p className="muted">Đang tải lịch sử đóng góp…</p>
+      ) : !contributions.data?.items.length ? (
+        <div className="empty-state">Chưa có khoản đóng góp nào được ghi nhận.</div>
+      ) : (
+        <>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phòng / Người nộp</th>
+                  <th>Đợt vận động</th>
+                  <th className="num-col">Số tiền</th>
+                  <th>Thời gian</th>
+                  <th>Trạng thái</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {contributions.data.items.map((c) => (
+                  <tr key={c.id}>
+                    <td>
+                      <div className="row-actions">
+                        <RoomBadge roomNumber={c.roomNumberSnapshot} />
+                        <span>{c.payerNameSnapshot}</span>
+                      </div>
+                    </td>
+                    <td>{c.campaignNameSnapshot}</td>
+                    <td className="num-col">{formatVnd(c.amount)}</td>
+                    <td className="mono">{formatDateTime(c.contributedAt)}</td>
+                    <td>
+                      <StatusBadge status={c.status} />
+                    </td>
+                    <td>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={async () => {
+                            try {
+                              setDocuments([
+                                (
+                                  await api(
+                                    `/api/contributions/${c.id}/receipt`,
+                                  )
+                                ).receipt,
+                              ]);
+                            } catch (err) {
+                              setError(err.message);
+                            }
+                          }}
+                        >
+                          In lại
+                        </button>
+                        {canContribute && c.status === "VALID" && (
+                          <button
+                            type="button"
+                            className="link"
+                            onClick={() => setVoiding(c)}
+                          >
+                            Hủy
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager
+            pagination={contributions.data?.pagination}
+            onPage={setContributionPage}
+          />
+        </>
+      )}
+
       {active && (
         <BillPanel
           bill={active}

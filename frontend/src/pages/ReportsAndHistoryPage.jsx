@@ -1,5 +1,6 @@
 import { useFinancialQuery } from "../hooks/useFinancialQuery.js";
-import { useState } from "react";
+import { useDebouncedValue } from "../hooks/useDebouncedValue.js";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../services/api.js";
 import {
@@ -14,35 +15,59 @@ import {
   Pager,
   PrintDialog,
 } from "../components/billing/FinancialUI.jsx";
+import { Icon } from "../components/ui/Icons.jsx";
+import { RoomBadge } from "../components/ui/RoomBadge.jsx";
+import { StatusBadge } from "../components/ui/StatusBadge.jsx";
+
 export default function ReportsAndHistoryPage() {
-  const [params, setParams] = useSearchParams(),
-    mode = params.get("mode") || "period",
-    value =
-      params.get(mode === "period" ? "period" : "month") || currentPeriodCode(),
-    apartmentId = params.get("apartmentId") || "",
-    search = params.get("search") || "",
-    status = params.get("status") || "";
-  const [page, setPage] = useState(1),
-    [documents, setDocuments] = useState(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [selectedBill, setSelectedBill] = useState(null),
-    [refresh, setRefresh] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const mode = params.get("mode") || "period";
+  const value =
+    params.get(mode === "period" ? "period" : "month") || currentPeriodCode();
+  const apartmentId = params.get("apartmentId") || "";
+  const search = params.get("search") || "";
+  const status = params.get("status") || "";
+
+  const [searchDraft, setSearchDraft] = useState(search);
+  const debouncedSearch = useDebouncedValue(searchDraft, 250);
+
+  const [page, setPage] = useState(1);
+  const [documents, setDocuments] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [selectedBill, setSelectedBill] = useState(null);
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    if (debouncedSearch === search) return;
+    const next = new URLSearchParams(params);
+    if (debouncedSearch) next.set("search", debouncedSearch);
+    else next.delete("search");
+    setParams(next, { replace: true });
+  }, [debouncedSearch, search, params, setParams]);
+
   const query = buildQuery({
-      mode,
-      [mode === "period" ? "period" : "month"]: value,
-      apartmentId,
-      search,
-      status,
-    }),
-    summary = useFinancialQuery("/api/reports/collections?" + query, refresh),
-    apartments = useFinancialQuery("/api/apartments"),
-    history = useFinancialQuery(
-      apartmentId
-        ? `/api/apartments/${apartmentId}/payments?page=${page}`
-        : "/api/contributions?page=1",
-      refresh,
-    );
+    mode,
+    [mode === "period" ? "period" : "month"]: value,
+    apartmentId,
+    search: debouncedSearch,
+    status,
+  });
+
+  const summary = useFinancialQuery(
+    "/api/reports/collections?" + query,
+    refresh,
+  );
+  const apartments = useFinancialQuery("/api/apartments");
+  const history = useFinancialQuery(
+    apartmentId ? `/api/apartments/${apartmentId}/payments?page=${page}` : null,
+    refresh,
+  );
+
+  const selectedApartment = apartments.data?.apartments?.find(
+    (a) => String(a.id) === String(apartmentId),
+  );
+
   function change(values) {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(values)) {
@@ -55,20 +80,23 @@ export default function ReportsAndHistoryPage() {
     setPage(1);
     setParams(next);
   }
+
   async function download() {
     setBusy(true);
     setError("");
     try {
       const blob = await api(
-          "/api/reports/collections/export?" + query,
-          {},
-          "blob",
-        ),
-        url = URL.createObjectURL(blob),
-        link = document.createElement("a");
+        "/api/reports/collections/export?" + query,
+        {},
+        "blob",
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
       link.href = url;
       link.download = `bao-cao-${mode}-${value}.xlsx`;
+      document.body.appendChild(link);
       link.click();
+      link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
       setError(err.message);
@@ -76,9 +104,29 @@ export default function ReportsAndHistoryPage() {
       setBusy(false);
     }
   }
+
   return (
     <section>
-      <h1>Báo cáo & Lịch sử</h1>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Báo cáo & Lịch sử</h1>
+          <p className="page-subtitle">
+            Tổng hợp số thu theo kỳ hóa đơn hoặc tháng thực thu và tra cứu chứng
+            từ từng căn hộ.
+          </p>
+        </div>
+        <div className="page-actions">
+          <button
+            type="button"
+            disabled={busy || summary.loading}
+            onClick={download}
+          >
+            <Icon name="download" size={16} />
+            <span>{busy ? "Đang xuất…" : "Xuất Excel cùng bộ lọc"}</span>
+          </button>
+        </div>
+      </div>
+
       <Feedback
         error={
           error ||
@@ -87,6 +135,7 @@ export default function ReportsAndHistoryPage() {
           (apartmentId && history.error)
         }
       />
+
       <div className="filter-bar">
         <label>
           Chế độ
@@ -125,11 +174,16 @@ export default function ReportsAndHistoryPage() {
             ))}
           </select>
         </label>
-        <label>
+        <label style={{ flex: 1, minWidth: 200 }}>
           Từ khóa
           <input
-            value={search}
-            onChange={(e) => change({ search: e.target.value })}
+            type="search"
+            value={searchDraft}
+            onChange={(e) => {
+              setSearchDraft(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Tìm phòng, chủ hộ hoặc tên quỹ…"
             maxLength={120}
           />
         </label>
@@ -141,175 +195,232 @@ export default function ReportsAndHistoryPage() {
           >
             <option value="">Tất cả</option>
             <option value="UNPAID">Chưa nộp</option>
-            <option value="PARTIAL">Một phần</option>
-            <option value="PAID">Đã đủ</option>
+            <option value="PARTIAL">Nộp một phần</option>
+            <option value="PAID">Đã nộp đủ</option>
           </select>
         </label>
-        <button disabled={busy || summary.loading} onClick={download}>
-          Xuất Excel cùng bộ lọc
-        </button>
       </div>
+
       {summary.loading ? (
-        <p>Đang tải…</p>
+        <p className="muted">Đang tải tổng hợp báo cáo…</p>
       ) : (
         summary.data && (
           <>
             <div className="kpi-grid">
               <div className="kpi-card">
-                Phí bắt buộc
-                <strong>
+                <span className="kpi-label">Phí bắt buộc</span>
+                <span className="kpi-value">
                   {formatVnd(summary.data.totals.mandatoryCollected)}
-                </strong>
+                </span>
               </div>
               <div className="kpi-card">
-                Quỹ tự nguyện
-                <strong>
+                <span className="kpi-label">Quỹ tự nguyện</span>
+                <span className="kpi-value">
                   {formatVnd(summary.data.totals.voluntaryCollected)}
-                </strong>
+                </span>
               </div>
               <div className="kpi-card">
-                Tổng thu
-                <strong>{formatVnd(summary.data.totals.grandTotal)}</strong>
+                <span className="kpi-label">Tổng thu</span>
+                <span className="kpi-value">
+                  {formatVnd(summary.data.totals.grandTotal)}
+                </span>
               </div>
             </div>
-            <p className="hint">{summary.data.scope}</p>
-            <table>
-              <thead>
-                <tr>
-                  <th>Khoản thu</th>
-                  <th>Số tiền hợp lệ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.data.mandatory.items.map((i) => (
-                  <tr key={i.feeCode}>
-                    <td>{i.feeName}</td>
-                    <td>{formatVnd(i.collectedAmount)}</td>
+
+            {summary.data.scope && (
+              <p className="hint" style={{ marginBottom: "var(--space-3)" }}>
+                {summary.data.scope}
+              </p>
+            )}
+
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Khoản thu</th>
+                    <th className="num-col">Số tiền hợp lệ</th>
                   </tr>
-                ))}
-                {summary.data.voluntary.items.map((i) => (
-                  <tr key={i.campaignId}>
-                    <td>
-                      {i.campaignName} · {i.fundCode}
-                    </td>
-                    <td>{formatVnd(i.collectedAmount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {summary.data.mandatory.items.map((i) => (
+                    <tr key={i.feeCode}>
+                      <td>{i.feeName}</td>
+                      <td className="num-col">
+                        {formatVnd(i.collectedAmount)}
+                      </td>
+                    </tr>
+                  ))}
+                  {summary.data.voluntary.items.map((i) => (
+                    <tr key={i.campaignId}>
+                      <td>
+                        {i.campaignName}{" "}
+                        <span className="mono muted">· {i.fundCode}</span>
+                      </td>
+                      <td className="num-col">
+                        {formatVnd(i.collectedAmount)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )
       )}
-      <h2>Lịch sử theo căn hộ</h2>
+
+      <div
+        className="row-actions"
+        style={{ marginTop: "var(--space-8)", marginBottom: "var(--space-2)" }}
+      >
+        <h2 style={{ margin: 0 }}>Lịch sử theo căn hộ</h2>
+        {selectedApartment && (
+          <RoomBadge roomNumber={selectedApartment.roomNumber} />
+        )}
+      </div>
+
       {!apartmentId ? (
-        <p>Chọn một căn hộ để xem đầy đủ lịch sử và in lại chứng từ.</p>
+        <div className="empty-state">
+          Chọn một căn hộ ở bộ lọc phía trên để xem đầy đủ lịch sử hóa đơn và in
+          lại chứng từ.
+        </div>
       ) : history.loading ? (
-        <p>Đang tải…</p>
+        <p className="muted">Đang tải lịch sử căn hộ…</p>
       ) : (
         <>
           <p className="hint">
-            Lịch sử gồm mọi kỳ và cả chứng từ đã hủy của căn đã chọn.
+            Lịch sử bao gồm mọi kỳ thu và cả chứng từ đã hủy của căn hộ đã chọn.
           </p>
+
           <h3>Hóa đơn và các phiên bản</h3>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kỳ / Phiên bản</th>
-                  <th>Chủ hộ lúc phát hành</th>
-                  <th>Phải thu</th>
-                  <th>Trạng thái</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {history.data?.bills.map((b) => (
-                  <tr key={b.id}>
-                    <td>
-                      {b.periodCode} · v{b.revision}
-                    </td>
-                    <td>{b.payerNameSnapshot}</td>
-                    <td>{formatVnd(b.totalDue)}</td>
-                    <td>
-                      {b.lifecycleStatus === "CANCELLED"
-                        ? "ĐÃ HỦY"
-                        : "Đang hiệu lực"}
-                    </td>
-                    <td>
-                      <button
-                        className="link"
-                        onClick={async () => {
-                          try {
-                            setSelectedBill(
-                              (await api(`/api/bills/${b.id}/notice`)).notice
-                                .bill,
-                            );
-                          } catch (err) {
-                            setError(err.message);
-                          }
-                        }}
-                      >
-                        Mở hóa đơn
-                      </button>
-                    </td>
+          {!history.data?.bills?.length ? (
+            <div className="empty-state" style={{ marginBottom: "var(--space-4)" }}>
+              Chưa có hóa đơn nào cho căn hộ này.
+            </div>
+          ) : (
+            <div
+              className="table-scroll"
+              style={{ marginBottom: "var(--space-6)" }}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kỳ / Phiên bản</th>
+                    <th>Chủ hộ lúc phát hành</th>
+                    <th className="num-col">Phải thu</th>
+                    <th>Trạng thái</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {history.data.bills.map((b) => (
+                    <tr key={b.id}>
+                      <td className="mono">
+                        {b.periodCode} · v{b.revision}
+                      </td>
+                      <td>{b.payerNameSnapshot}</td>
+                      <td className="num-col">{formatVnd(b.totalDue)}</td>
+                      <td>
+                        <StatusBadge
+                          status={
+                            b.lifecycleStatus === "CANCELLED"
+                              ? "CANCELLED"
+                              : "ISSUED"
+                          }
+                          label={
+                            b.lifecycleStatus === "CANCELLED"
+                              ? "Đã hủy"
+                              : "Đang hiệu lực"
+                          }
+                        />
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={async () => {
+                            try {
+                              setSelectedBill(
+                                (await api(`/api/bills/${b.id}/notice`)).notice
+                                  .bill,
+                              );
+                            } catch (err) {
+                              setError(err.message);
+                            }
+                          }}
+                        >
+                          Mở hóa đơn
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           <h3>Các lần thu</h3>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Biên nhận</th>
-                  <th>Loại</th>
-                  <th>Số tiền</th>
-                  <th>Ngày thu</th>
-                  <th>Trạng thái</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {history.data?.items.map((i) => (
-                  <tr key={i.kind + i.id}>
-                    <td>{i.receiptNumber}</td>
-                    <td>
-                      {i.kind === "MANDATORY"
-                        ? "Phí bắt buộc"
-                        : "Quỹ tự nguyện"}
-                    </td>
-                    <td>{formatVnd(i.amount)}</td>
-                    <td>{formatDateTime(i.timestamp)}</td>
-                    <td>{i.status === "VOIDED" ? "ĐÃ HỦY" : "Hợp lệ"}</td>
-                    <td>
-                      <button
-                        className="link"
-                        onClick={async () => {
-                          try {
-                            setDocuments([
-                              (
-                                await api(
-                                  `/api/${i.kind === "MANDATORY" ? "payments" : "contributions"}/${i.id}/receipt`,
-                                )
-                              ).receipt,
-                            ]);
-                          } catch (err) {
-                            setError(err.message);
-                          }
-                        }}
-                      >
-                        Xem / In lại
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager pagination={history.data?.pagination} onPage={setPage} />
+          {!history.data?.items?.length ? (
+            <div className="empty-state">Chưa có giao dịch thu cho căn hộ này.</div>
+          ) : (
+            <>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Biên nhận</th>
+                      <th>Loại</th>
+                      <th className="num-col">Số tiền</th>
+                      <th>Ngày thu</th>
+                      <th>Trạng thái</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.data.items.map((i) => (
+                      <tr key={i.kind + i.id}>
+                        <td className="mono">{i.receiptNumber}</td>
+                        <td>
+                          {i.kind === "MANDATORY"
+                            ? "Phí bắt buộc"
+                            : "Quỹ tự nguyện"}
+                        </td>
+                        <td className="num-col">{formatVnd(i.amount)}</td>
+                        <td className="mono">{formatDateTime(i.timestamp)}</td>
+                        <td>
+                          <StatusBadge status={i.status} />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="link"
+                            onClick={async () => {
+                              try {
+                                setDocuments([
+                                  (
+                                    await api(
+                                      `/api/${i.kind === "MANDATORY" ? "payments" : "contributions"}/${i.id}/receipt`,
+                                    )
+                                  ).receipt,
+                                ]);
+                              } catch (err) {
+                                setError(err.message);
+                              }
+                            }}
+                          >
+                            Xem / In lại
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pager pagination={history.data?.pagination} onPage={setPage} />
+            </>
+          )}
         </>
       )}
+
       {selectedBill && (
         <BillPanel
           key={selectedBill.id}

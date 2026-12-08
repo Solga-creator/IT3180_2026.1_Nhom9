@@ -3,10 +3,46 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { formatDateTime } from "../utils/format.js";
 import { Feedback, Pager } from "../components/billing/FinancialUI.jsx";
+import { Icon } from "../components/ui/Icons.jsx";
+import { StatusBadge } from "../components/ui/StatusBadge.jsx";
+
+const ENTITY_OPTIONS = [
+  { value: "FEE_RATE", label: "Đơn giá phí" },
+  { value: "APARTMENT_BILL", label: "Hóa đơn căn hộ" },
+  { value: "FEE_PAYMENT", label: "Biên lai thu phí" },
+  { value: "CONTRIBUTION", label: "Đóng góp quỹ" },
+  { value: "CAMPAIGN", label: "Đợt vận động" },
+  { value: "RESIDENT", label: "Nhân khẩu" },
+  { value: "RESIDENCY_EVENT", label: "Biến động cư trú" },
+  { value: "USER_ROLE", label: "Phân quyền tài khoản" },
+];
+
+const ENTITY_LABEL_MAP = Object.fromEntries(
+  ENTITY_OPTIONS.map((item) => [item.value, item.label]),
+);
+
+function actionTone(action = "") {
+  const upper = String(action).toUpperCase();
+  if (upper.includes("VOID") || upper.includes("CANCEL") || upper.includes("DELETE")) {
+    return "danger";
+  }
+  if (upper.includes("CREATE") || upper.includes("ISSUE") || upper.includes("RECORD")) {
+    return "positive";
+  }
+  if (upper.includes("UPDATE") || upper.includes("REPLACE") || upper.includes("CLOSE")) {
+    return "warning";
+  }
+  return "info";
+}
+
 export default function AuditLogsPage() {
-  const [params, setParams] = useSearchParams(),
-    [refresh, setRefresh] = useState(0),
-    query = useFinancialQuery("/api/audit-logs?" + params.toString(), refresh);
+  const [params, setParams] = useSearchParams();
+  const [refresh, setRefresh] = useState(0);
+  const query = useFinancialQuery(
+    "/api/audit-logs?" + params.toString(),
+    refresh,
+  );
+
   function filter(key, value) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -14,10 +50,31 @@ export default function AuditLogsPage() {
     if (key !== "page") next.delete("page");
     setParams(next);
   }
+
   return (
     <section>
-      <h1>Nhật ký kiểm toán</h1>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Nhật ký kiểm toán</h1>
+          <p className="page-subtitle">
+            Theo dõi toàn bộ thao tác tài chính, cư trú và phân quyền trong hệ
+            thống.
+          </p>
+        </div>
+        <div className="page-actions">
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setRefresh((v) => v + 1)}
+          >
+            <Icon name="refresh" size={16} />
+            <span>Tải lại</span>
+          </button>
+        </div>
+      </div>
+
       <Feedback error={query.error} />
+
       <div className="filter-bar">
         <label>
           Đối tượng
@@ -26,17 +83,10 @@ export default function AuditLogsPage() {
             onChange={(e) => filter("entity", e.target.value)}
           >
             <option value="">Tất cả</option>
-            {[
-              "FEE_RATE",
-              "APARTMENT_BILL",
-              "FEE_PAYMENT",
-              "CONTRIBUTION",
-              "CAMPAIGN",
-              "RESIDENT",
-              "RESIDENCY_EVENT",
-              "USER_ROLE",
-            ].map((v) => (
-              <option key={v}>{v}</option>
+            {ENTITY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label} ({opt.value})
+              </option>
             ))}
           </select>
         </label>
@@ -65,10 +115,14 @@ export default function AuditLogsPage() {
             onChange={(e) => filter("actorId", e.target.value)}
           />
         </label>
-        <button onClick={() => setRefresh((v) => v + 1)}>Tải lại</button>
       </div>
+
       {query.loading ? (
-        <p>Đang tải…</p>
+        <p className="muted">Đang tải nhật ký kiểm toán…</p>
+      ) : !query.data?.items.length ? (
+        <div className="empty-state">
+          Không có bản ghi nhật ký nào phù hợp với bộ lọc hiện tại.
+        </div>
       ) : (
         <>
           <div className="table-scroll">
@@ -79,31 +133,75 @@ export default function AuditLogsPage() {
                   <th>Người thực hiện</th>
                   <th>Thao tác</th>
                   <th>Đối tượng</th>
-                  <th>Chi tiết</th>
+                  <th>Chi tiết thay đổi</th>
                 </tr>
               </thead>
               <tbody>
-                {query.data?.items.map((log) => (
+                {query.data.items.map((log) => (
                   <tr key={log.id}>
-                    <td>{formatDateTime(log.createdAt)}</td>
-                    <td>
-                      {log.actorFullName || log.actorUsername || "Hệ thống"}
+                    <td className="mono" style={{ whiteSpace: "nowrap" }}>
+                      {formatDateTime(log.createdAt)}
                     </td>
                     <td>
-                      {log.summary}
-                      <small>{log.action}</small>
+                      <strong>
+                        {log.actorFullName || log.actorUsername || "Hệ thống"}
+                      </strong>
+                      {log.actorId && (
+                        <small className="mono">ID #{log.actorId}</small>
+                      )}
                     </td>
                     <td>
-                      {log.entityType} #{log.entityId}
+                      <div style={{ display: "grid", gap: "var(--space-1)" }}>
+                        <span>{log.summary}</span>
+                        <div>
+                          <StatusBadge
+                            status={log.action}
+                            label={log.action}
+                            tone={actionTone(log.action)}
+                          />
+                        </div>
+                      </div>
                     </td>
                     <td>
+                      <div style={{ display: "grid", gap: "var(--space-1)" }}>
+                        <div>
+                          <StatusBadge
+                            status={log.entityType}
+                            label={
+                              ENTITY_LABEL_MAP[log.entityType] || log.entityType
+                            }
+                            tone="neutral"
+                          />
+                        </div>
+                        <small className="mono">#{log.entityId}</small>
+                      </div>
+                    </td>
+                    <td style={{ minWidth: 220, maxWidth: 420 }}>
                       <details>
-                        <summary>Xem thay đổi</summary>
-                        {log.reason && <p>Lý do: {log.reason}</p>}
-                        <pre>
-                          Trước: {JSON.stringify(log.beforeData, null, 2)}
-                        </pre>
-                        <pre>Sau: {JSON.stringify(log.afterData, null, 2)}</pre>
+                        <summary style={{ cursor: "pointer" }}>
+                          Xem dữ liệu trước / sau
+                        </summary>
+                        <div
+                          style={{
+                            display: "grid",
+                            gap: "var(--space-2)",
+                            marginTop: "var(--space-2)",
+                          }}
+                        >
+                          {log.reason && (
+                            <p style={{ margin: 0, fontSize: "0.85rem" }}>
+                              <strong>Lý do:</strong> {log.reason}
+                            </p>
+                          )}
+                          <pre style={{ maxWidth: "100%" }}>
+                            Trước:{" "}
+                            {JSON.stringify(log.beforeData ?? null, null, 2)}
+                          </pre>
+                          <pre style={{ maxWidth: "100%" }}>
+                            Sau:{" "}
+                            {JSON.stringify(log.afterData ?? null, null, 2)}
+                          </pre>
+                        </div>
                       </details>
                     </td>
                   </tr>
@@ -111,7 +209,6 @@ export default function AuditLogsPage() {
               </tbody>
             </table>
           </div>
-          {!query.data?.items.length && <p>Không có nhật ký phù hợp.</p>}
           <Pager
             pagination={query.data?.pagination}
             onPage={(n) => filter("page", String(n))}

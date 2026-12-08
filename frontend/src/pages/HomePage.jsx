@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
-import { formatRole } from "../utils/format.js";
+import { Icon } from "../components/ui/Icons.jsx";
+import { RoomBadge } from "../components/ui/RoomBadge.jsx";
+
+const areaFormatter = new Intl.NumberFormat("vi-VN", {
+  maximumFractionDigits: 2,
+});
 
 function formatDate(isoString) {
   if (!isoString) return "—";
@@ -16,6 +21,12 @@ function formatDate(isoString) {
   } catch {
     return isoString;
   }
+}
+
+function formatArea(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "0";
+  return areaFormatter.format(num);
 }
 
 export default function HomePage() {
@@ -151,6 +162,12 @@ export default function HomePage() {
     }
   }
 
+  const totalArea = apartments.reduce(
+    (sum, apt) => sum + (Number(apt.area) || 0),
+    0,
+  );
+  const averageArea = apartments.length > 0 ? totalArea / apartments.length : 0;
+
   const filteredApartments = searchRoom.trim()
     ? apartments.filter((apt) =>
         String(apt.roomNumber)
@@ -161,12 +178,40 @@ export default function HomePage() {
 
   return (
     <section>
-      <h1>Quản lý căn hộ</h1>
-      <p>
-        Xin chào <strong>{user.fullName}</strong> ({formatRole(user.role)}).
-        Chọn <strong>Nhân khẩu</strong> trên dòng căn hộ để xem thành viên của
-        riêng phòng đó.
-      </p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Danh mục căn hộ</h1>
+          <p className="page-subtitle">
+            Sổ cái diện tích sàn các căn hộ chung cư BlueMoon. Chọn Nhân khẩu trên
+            từng dòng để tra cứu thành viên của phòng tương ứng.
+          </p>
+        </div>
+        <div className="page-actions">
+          <button
+            type="button"
+            disabled={!canEdit}
+            onClick={() => setShowAddForm((prev) => !prev)}
+          >
+            <Icon name={showAddForm ? "close" : "plus"} size={16} />
+            {showAddForm ? "Ẩn biểu mẫu" : "Thêm căn hộ"}
+          </button>
+        </div>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <span className="kpi-label">Tổng số căn hộ</span>
+          <strong className="kpi-value">{apartments.length}</strong>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Tổng diện tích sàn</span>
+          <strong className="kpi-value">{formatArea(totalArea)} m²</strong>
+        </div>
+        <div className="kpi-card">
+          <span className="kpi-label">Diện tích trung bình / căn</span>
+          <strong className="kpi-value">{formatArea(averageArea)} m²</strong>
+        </div>
+      </div>
 
       {error && (
         <p className="error" role="alert">
@@ -179,73 +224,52 @@ export default function HomePage() {
         </p>
       )}
 
-      <div className="search-form">
-        <label>
-          Tìm nhanh theo số phòng
-          <input
-            type="text"
-            value={searchRoom}
-            onChange={(e) => setSearchRoom(e.target.value)}
-            placeholder="Nhập số phòng cần lọc (vd: 050, 101)"
-          />
-        </label>
-        {searchRoom && (
-          <button
-            type="button"
-            className="link"
-            onClick={() => setSearchRoom("")}
-          >
-            Xóa lọc
-          </button>
-        )}
-        <button
-          type="button"
-          disabled={!canEdit}
-          onClick={() => setShowAddForm((prev) => !prev)}
-        >
-          {showAddForm ? "Ẩn form thêm" : "+ Thêm căn hộ"}
-        </button>
-      </div>
-
       {showAddForm && (
-        <form className="card form" onSubmit={onSubmit}>
+        <form
+          className="surface-card"
+          onSubmit={onSubmit}
+          style={{ marginBottom: "var(--space-5)" }}
+        >
           <h2>Thêm căn hộ mới</h2>
           <p className="hint">
             Nhập số phòng và diện tích thực tế (&gt; 0 m²) của căn hộ để quản lý
             nhân khẩu và tính phí.
           </p>
-          <label>
-            Số phòng
-            <input
-              type="text"
-              value={roomNumber}
-              onChange={(e) => setRoomNumber(e.target.value)}
-              placeholder="Ví dụ: 050, 101, 12A04"
-              required
-              autoComplete="off"
-            />
-          </label>
+          <div className="two-col">
+            <label>
+              Số phòng
+              <input
+                type="text"
+                value={roomNumber}
+                onChange={(e) => setRoomNumber(e.target.value)}
+                placeholder="Ví dụ: 050, 101, 12A04"
+                required
+                autoComplete="off"
+              />
+            </label>
 
-          <label>
-            Diện tích (m²)
-            <input
-              type="number"
-              step="any"
-              min="0.01"
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              placeholder="Ví dụ: 60"
-              required
-            />
-          </label>
+            <label>
+              Diện tích (m²)
+              <input
+                type="number"
+                step="any"
+                min="0.01"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                placeholder="Ví dụ: 60"
+                required
+              />
+            </label>
+          </div>
 
-          <div className="row-actions">
+          <div className="row-actions" style={{ marginTop: "var(--space-2)" }}>
             <button type="submit" disabled={busy}>
+              <Icon name="check" size={16} />
               {busy ? "Đang lưu…" : "Lưu căn hộ"}
             </button>
             <button
               type="button"
-              className="link"
+              className="secondary"
               onClick={() => setShowAddForm(false)}
             >
               Đóng
@@ -254,42 +278,76 @@ export default function HomePage() {
         </form>
       )}
 
-      <h2>Danh mục căn hộ ({filteredApartments.length})</h2>
+      <div className="surface-card" style={{ marginBottom: "var(--space-5)" }}>
+        <div className="toolbar" style={{ marginBottom: 0 }}>
+          <label style={{ flex: 1, minWidth: 220 }}>
+            Tìm nhanh theo số phòng
+            <input
+              type="text"
+              value={searchRoom}
+              onChange={(e) => setSearchRoom(e.target.value)}
+              placeholder="Nhập số phòng cần lọc (vd: 050, 101)"
+            />
+          </label>
+          {searchRoom && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setSearchRoom("")}
+            >
+              Xóa lọc
+            </button>
+          )}
+          <span className="muted" style={{ fontSize: "0.86rem", alignSelf: "center" }}>
+            Hiển thị <span className="mono">{filteredApartments.length}</span> /{" "}
+            <span className="mono">{apartments.length}</span> căn hộ
+          </span>
+        </div>
+      </div>
+
       {loading ? (
-        <p className="muted">Đang tải danh mục căn hộ…</p>
+        <div className="empty-state">
+          <p className="muted">Đang tải danh mục căn hộ…</p>
+        </div>
       ) : filteredApartments.length === 0 ? (
-        <p className="muted">
-          {searchRoom
-            ? `Không có căn hộ nào khớp số phòng "${searchRoom}".`
-            : 'Chưa có căn hộ nào trong danh mục. Hãy bấm "+ Thêm căn hộ" để tạo mới.'}
-        </p>
+        <div className="empty-state">
+          <Icon name="building" size={24} />
+          <p style={{ margin: 0 }}>
+            {searchRoom
+              ? `Không có căn hộ nào khớp số phòng "${searchRoom}".`
+              : "Chưa có căn hộ nào trong danh mục. Chọn Thêm căn hộ để tạo mới."}
+          </p>
+        </div>
       ) : (
         <div className="table-scroll">
           <table>
             <thead>
               <tr>
-                <th style={{ width: "60px" }}>STT</th>
+                <th className="num-col" style={{ width: "64px" }}>
+                  STT
+                </th>
                 <th>Số phòng</th>
-                <th>Diện tích (m²)</th>
-                <th>Ngày tạo</th>
+                <th className="num-col">Diện tích (m²)</th>
+                <th className="num-col">Ngày tạo</th>
                 <th>Thao tác</th>
               </tr>
             </thead>
             <tbody>
               {filteredApartments.map((apt, index) => (
                 <tr key={apt.id}>
-                  <td>{index + 1}</td>
+                  <td className="num-col muted">{index + 1}</td>
                   <td>
                     {editingId === apt.id ? (
                       <input
                         value={editRoomNumber}
                         onChange={(e) => setEditRoomNumber(e.target.value)}
+                        aria-label="Số phòng"
                       />
                     ) : (
-                      <strong>{apt.roomNumber}</strong>
+                      <RoomBadge roomNumber={apt.roomNumber} />
                     )}
                   </td>
-                  <td>
+                  <td className="num-col">
                     {editingId === apt.id ? (
                       <input
                         type="number"
@@ -297,12 +355,13 @@ export default function HomePage() {
                         min="0.01"
                         value={editArea}
                         onChange={(e) => setEditArea(e.target.value)}
+                        aria-label="Diện tích"
                       />
                     ) : (
-                      `${apt.area} m²`
+                      `${formatArea(apt.area)} m²`
                     )}
                   </td>
-                  <td className="muted">{formatDate(apt.createdAt)}</td>
+                  <td className="num-col muted">{formatDate(apt.createdAt)}</td>
                   <td>
                     {editingId === apt.id ? (
                       <span className="row-actions">
@@ -315,7 +374,7 @@ export default function HomePage() {
                         </button>
                         <button
                           type="button"
-                          className="link"
+                          className="secondary"
                           onClick={() => setEditingId(null)}
                         >
                           Hủy
@@ -333,7 +392,7 @@ export default function HomePage() {
                         </button>
                         <button
                           type="button"
-                          className="link"
+                          className="secondary"
                           onClick={() => setConfirmDeleteId(null)}
                         >
                           Hủy
@@ -350,6 +409,7 @@ export default function HomePage() {
                             )
                           }
                         >
+                          <Icon name="users" size={15} />
                           Nhân khẩu
                         </button>
                         <button
@@ -358,6 +418,7 @@ export default function HomePage() {
                           disabled={!canEdit}
                           onClick={() => startEdit(apt)}
                         >
+                          <Icon name="edit" size={15} />
                           Sửa
                         </button>
                         <button
@@ -366,6 +427,7 @@ export default function HomePage() {
                           disabled={!canEdit}
                           onClick={() => setConfirmDeleteId(apt.id)}
                         >
+                          <Icon name="trash" size={15} />
                           Xóa
                         </button>
                       </span>

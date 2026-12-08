@@ -8,18 +8,24 @@ import {
   formatPaymentMethod,
 } from "../../utils/format.js";
 import { Modal, Feedback, CollectionForm, Pager } from "./FinancialUI.jsx";
+import { Icon } from "../ui/Icons.jsx";
+import { RoomBadge } from "../ui/RoomBadge.jsx";
+import { StatusBadge } from "../ui/StatusBadge.jsx";
+
 export function VoidDialog({ kind, id, onClose, onSaved }) {
-  const [reason, setReason] = useState(""),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
   return (
     <Modal title="Hủy khoản ghi nhận nhầm" busy={busy} onClose={onClose}>
-      <p>
-        Hủy ghi nhận trong sổ; thao tác này không tự hoàn tiền thực tế. Chứng từ
-        cũ vẫn được giữ.
-      </p>
+      <div className="warning-box">
+        Hủy ghi nhận trong sổ kế toán; thao tác này không tự hoàn tiền thực tế.
+        Chứng từ cũ vẫn được lưu lại với trạng thái đã hủy.
+      </div>
       <form
         className="form"
+        style={{ width: "100%", margin: 0 }}
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -40,7 +46,7 @@ export function VoidDialog({ kind, id, onClose, onSaved }) {
       >
         <Feedback error={error} />
         <label>
-          Lý do
+          Lý do hủy
           <input
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -49,30 +55,49 @@ export function VoidDialog({ kind, id, onClose, onSaved }) {
             autoFocus
           />
         </label>
-        <button disabled={busy || !reason.trim()}>Xác nhận hủy</button>
+        <div className="row-actions" style={{ marginTop: "var(--space-4)" }}>
+          <button
+            type="submit"
+            className="danger"
+            disabled={busy || !reason.trim()}
+          >
+            {busy ? "Đang xử lý…" : "Xác nhận hủy"}
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy}
+            onClick={onClose}
+          >
+            Đóng
+          </button>
+        </div>
       </form>
     </Modal>
   );
 }
+
 export default function BillPanel({
   bill: initial,
   onClose,
   onChange,
   onPrint,
 }) {
-  const { user } = useAuth(),
-    canCollect = ["ADMIN", "TREASURER"].includes(user.role),
-    canFix = ["ADMIN", "ACCOUNTANT"].includes(user.role);
-  const [bill, setBill] = useState(initial),
-    [refresh, setRefresh] = useState(0),
-    [page, setPage] = useState(1),
-    [error, setError] = useState(""),
-    [fix, setFix] = useState(null),
-    [reason, setReason] = useState(""),
-    [preview, setPreview] = useState(null),
-    [busy, setBusy] = useState(false),
-    [voiding, setVoiding] = useState(null);
+  const { user } = useAuth();
+  const canCollect = ["ADMIN", "TREASURER"].includes(user.role);
+  const canFix = ["ADMIN", "ACCOUNTANT"].includes(user.role);
+
+  const [bill, setBill] = useState(initial);
+  const [refresh, setRefresh] = useState(0);
+  const [page, setPage] = useState(1);
+  const [error, setError] = useState("");
+  const [fix, setFix] = useState(null);
+  const [reason, setReason] = useState("");
+  const [preview, setPreview] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [voiding, setVoiding] = useState(null);
   const [preferences, setPreferences] = useState(null);
+
   const householdHistory = useFinancialQuery(
     `/api/apartments/${bill.apartmentId}/payments?pageSize=1`,
     refresh,
@@ -86,10 +111,12 @@ export default function BillPanel({
         b.debtAmount > 0,
     )
     .sort((a, b) => a.periodCode.localeCompare(b.periodCode))[0];
+
   const history = useFinancialQuery(
     `/api/bills/${bill.id}/receipts?page=${page}`,
     refresh,
   );
+
   async function printPayment(payment) {
     try {
       const data = await api(`/api/payments/${payment.id}/receipt`);
@@ -98,6 +125,7 @@ export default function BillPanel({
       setError(err.message);
     }
   }
+
   async function fixBill(event) {
     event.preventDefault();
     setBusy(true);
@@ -131,28 +159,61 @@ export default function BillPanel({
       setBusy(false);
     }
   }
+
   return (
     <>
       <Modal
-        title={`Căn ${bill.roomNumberSnapshot} · Kỳ ${bill.period}`}
+        title={`Hóa đơn căn ${bill.roomNumberSnapshot} · Kỳ ${bill.period}`}
         busy={busy}
         onClose={onClose}
       >
         <Feedback error={error || history.error} />
-        <p>
-          Chủ hộ lúc phát hành: <strong>{bill.payerNameSnapshot}</strong> ·{" "}
-          {bill.areaSnapshot} m²
-        </p>
-        <p>
-          Phải thu {formatVnd(bill.totalDue)} · Đã nộp{" "}
-          {formatVnd(bill.totalPaid)} · Còn nợ{" "}
-          <strong>{formatVnd(bill.debtAmount)}</strong>
-        </p>
+
+        <div
+          className="row-actions"
+          style={{
+            justifyContent: "space-between",
+            marginBottom: "var(--space-3)",
+          }}
+        >
+          <div className="row-actions">
+            <RoomBadge roomNumber={bill.roomNumberSnapshot} />
+            <span>
+              Chủ hộ: <strong>{bill.payerNameSnapshot}</strong> ·{" "}
+              <span className="mono">{bill.areaSnapshot} m²</span>
+            </span>
+          </div>
+          <StatusBadge
+            status={
+              bill.lifecycleStatus === "CANCELLED" ? "CANCELLED" : bill.status
+            }
+          />
+        </div>
+
+        <div className="kpi-grid" style={{ marginTop: "var(--space-2)" }}>
+          <div className="kpi-card">
+            <span className="kpi-label">Phải thu</span>
+            <span className="kpi-value">{formatVnd(bill.totalDue)}</span>
+          </div>
+          <div className="kpi-card">
+            <span className="kpi-label">Đã nộp</span>
+            <span className="kpi-value">{formatVnd(bill.totalPaid)}</span>
+          </div>
+          <div className="kpi-card">
+            <span className="kpi-label">Còn nợ</span>
+            <span className="kpi-value">{formatVnd(bill.debtAmount)}</span>
+          </div>
+        </div>
+
         {bill.lifecycleStatus === "CANCELLED" && (
-          <p className="error">HÓA ĐƠN ĐÃ HỦY · {bill.cancelReason}</p>
+          <p className="error">
+            Hóa đơn đã hủy · Lý do: {bill.cancelReason || "Không ghi nhận"}
+          </p>
         )}
-        <div className="row-actions">
+
+        <div className="row-actions" style={{ marginBottom: "var(--space-4)" }}>
           <button
+            type="button"
             onClick={async () => {
               try {
                 onPrint([(await api(`/api/bills/${bill.id}/notice`)).notice]);
@@ -161,27 +222,39 @@ export default function BillPanel({
               }
             }}
           >
-            Giấy báo / In
+            <Icon name="printer" size={16} />
+            <span>Giấy báo / In</span>
           </button>
           {canFix && (
             <>
               <button
+                type="button"
                 className="secondary"
                 onClick={() => {
                   setFix("replace");
                   setPreview(null);
+                  setReason("");
                 }}
               >
                 Sửa sai / Thay hóa đơn
               </button>
               {bill.lifecycleStatus === "ISSUED" && (
-                <button className="danger" onClick={() => setFix("cancel")}>
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => {
+                    setFix("cancel");
+                    setPreview(null);
+                    setReason("");
+                  }}
+                >
                   Hủy hóa đơn
                 </button>
               )}
             </>
           )}
         </div>
+
         {canCollect && bill.lifecycleStatus === "ISSUED" && (
           <CollectionForm
             key={`${bill.id}:${bill.totalPaid}:${bill.lifecycleStatus}`}
@@ -201,36 +274,43 @@ export default function BillPanel({
             }}
           />
         )}
+
         {nextDebt && (
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={async () => {
-              try {
-                const data = await api(`/api/bills/${nextDebt.id}/notice`);
-                setBill(data.notice.bill);
-                setPage(1);
-                setError("");
-              } catch (err) {
-                setError(err.message);
-              }
-            }}
-          >
-            Mở kỳ còn nợ {nextDebt.periodCode} ·{" "}
-            {formatVnd(nextDebt.debtAmount)}
-          </button>
+          <div style={{ margin: "var(--space-4) 0" }}>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={async () => {
+                try {
+                  const data = await api(`/api/bills/${nextDebt.id}/notice`);
+                  setBill(data.notice.bill);
+                  setPage(1);
+                  setError("");
+                } catch (err) {
+                  setError(err.message);
+                }
+              }}
+            >
+              <Icon name="arrowRight" size={16} />
+              <span>
+                Mở kỳ còn nợ {nextDebt.periodCode} ·{" "}
+                {formatVnd(nextDebt.debtAmount)}
+              </span>
+            </button>
+          </div>
         )}
-        <h3>Khoản thu của hóa đơn</h3>
+
+        <h3 style={{ marginTop: "var(--space-5)" }}>Khoản thu của hóa đơn</h3>
         {history.loading ? (
-          <p>Đang tải…</p>
+          <p className="muted">Đang tải danh sách biên lai…</p>
         ) : history.data?.items.length ? (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
                   <th>Biên lai</th>
-                  <th>Số tiền</th>
+                  <th className="num-col">Số tiền</th>
                   <th>Hình thức / Ngày</th>
                   <th>Trạng thái</th>
                   <th />
@@ -239,22 +319,34 @@ export default function BillPanel({
               <tbody>
                 {history.data.items.map((p) => (
                   <tr key={p.id}>
-                    <td>{p.receiptNumber}</td>
-                    <td>{formatVnd(p.amount)}</td>
+                    <td className="mono">{p.receiptNumber}</td>
+                    <td className="num-col">{formatVnd(p.amount)}</td>
                     <td>
                       {formatPaymentMethod(p.paymentMethod)}
-                      <small>{formatDateTime(p.paidAt)}</small>
+                      <small className="mono">{formatDateTime(p.paidAt)}</small>
                     </td>
-                    <td>{p.status === "VOIDED" ? "ĐÃ HỦY" : "Hợp lệ"}</td>
                     <td>
-                      <button className="link" onClick={() => printPayment(p)}>
-                        In lại
-                      </button>
-                      {canCollect && p.status === "VALID" && (
-                        <button className="link" onClick={() => setVoiding(p)}>
-                          Hủy
+                      <StatusBadge status={p.status} />
+                    </td>
+                    <td>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => printPayment(p)}
+                        >
+                          In lại
                         </button>
-                      )}
+                        {canCollect && p.status === "VALID" && (
+                          <button
+                            type="button"
+                            className="link"
+                            onClick={() => setVoiding(p)}
+                          >
+                            Hủy
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -262,10 +354,11 @@ export default function BillPanel({
             </table>
           </div>
         ) : (
-          <p>Chưa có khoản thu.</p>
+          <p className="muted">Chưa có khoản thu cho hóa đơn này.</p>
         )}
         <Pager pagination={history.data?.pagination} onPage={setPage} />
       </Modal>
+
       {fix && (
         <Modal
           title={fix === "replace" ? "Thay hóa đơn sai" : "Hủy hóa đơn"}
@@ -275,12 +368,16 @@ export default function BillPanel({
             setPreview(null);
           }}
         >
-          <form className="form" onSubmit={fixBill}>
+          <form
+            className="form"
+            style={{ width: "100%", margin: 0 }}
+            onSubmit={fixBill}
+          >
             <Feedback error={error} />
-            <p>
-              Chỉ được thực hiện khi không còn khoản thu hợp lệ. Bản cũ được giữ
-              trong lịch sử.
-            </p>
+            <div className="warning-box">
+              Chỉ được thực hiện khi không còn khoản thu hợp lệ. Bản cũ được lưu
+              trong lịch sử kiểm toán.
+            </div>
             <label>
               Lý do
               <input
@@ -292,21 +389,43 @@ export default function BillPanel({
               />
             </label>
             {preview && (
-              <p>
-                Bản thay thế: {preview.eligible[0]?.roomNumber}, diện tích{" "}
-                {preview.eligible[0]?.area} m², tổng{" "}
-                <strong>{formatVnd(preview.totals.totalDue)}</strong>. Xác nhận
-                phát hành bản này?
-              </p>
+              <div className="confirm-box">
+                Bản thay thế cho căn{" "}
+                <RoomBadge roomNumber={preview.eligible[0]?.roomNumber} />, diện
+                tích <span className="mono">{preview.eligible[0]?.area} m²</span>
+                , tổng{" "}
+                <strong className="mono">
+                  {formatVnd(preview.totals.totalDue)}
+                </strong>
+                . Xác nhận phát hành bản này?
+              </div>
             )}
-            <button disabled={busy || !reason.trim()}>
-              {fix === "replace" && !preview
-                ? "Xem trước bản thay thế"
-                : "Xác nhận"}
-            </button>
+            <div className="row-actions" style={{ marginTop: "var(--space-4)" }}>
+              <button
+                type="submit"
+                className={fix === "cancel" ? "danger" : undefined}
+                disabled={busy || !reason.trim()}
+              >
+                {fix === "replace" && !preview
+                  ? "Xem trước bản thay thế"
+                  : "Xác nhận"}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => {
+                  setFix(null);
+                  setPreview(null);
+                }}
+              >
+                Đóng
+              </button>
+            </div>
           </form>
         </Modal>
       )}
+
       {voiding && (
         <VoidDialog
           kind="payments"

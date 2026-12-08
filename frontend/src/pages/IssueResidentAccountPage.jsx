@@ -1,7 +1,11 @@
-import { useAuth } from "../contexts/useAuth.js";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
+import { Icon } from "../components/ui/Icons.jsx";
+import { RoomBadge } from "../components/ui/RoomBadge.jsx";
+import { StatusBadge } from "../components/ui/StatusBadge.jsx";
+import { PasswordInput } from "../components/ui/PasswordInput.jsx";
 
 export default function IssueResidentAccountPage() {
   const [searchParams] = useSearchParams();
@@ -12,6 +16,7 @@ export default function IssueResidentAccountPage() {
 
   const [candidates, setCandidates] = useState([]);
   const [accounts, setAccounts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [candidateFilter, setCandidateFilter] = useState(preselectedRoom);
   const [residentId, setResidentId] = useState(preselectedResidentId);
   const [username, setUsername] = useState("");
@@ -38,14 +43,14 @@ export default function IssueResidentAccountPage() {
       api("/api/resident-accounts/candidates"),
       api("/api/resident-accounts"),
     ]);
-    setCandidates(people.residents);
-    setAccounts(issued.accounts);
+    setCandidates(people.residents || []);
+    setAccounts(issued.accounts || []);
     setResidentId((current) => {
-      const stillThere = people.residents.some(
+      const stillThere = (people.residents || []).some(
         (person) => String(person.id) === current,
       );
       if (stillThere) return current;
-      return people.residents[0] ? String(people.residents[0].id) : "";
+      return people.residents?.[0] ? String(people.residents[0].id) : "";
     });
   }
 
@@ -71,6 +76,9 @@ export default function IssueResidentAccountPage() {
       })
       .catch((err) => {
         if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -164,7 +172,15 @@ export default function IssueResidentAccountPage() {
 
   return (
     <section>
-      <h1>Cấp và duyệt tài khoản cư dân</h1>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Tài khoản cư dân</h1>
+          <p className="page-subtitle">
+            Phê duyệt yêu cầu cư dân tự đăng ký và cấp tài khoản tra cứu nghĩa vụ phí theo hộ.
+          </p>
+        </div>
+      </div>
+
       {error && (
         <p className="error" role="alert">
           {error}
@@ -177,66 +193,189 @@ export default function IssueResidentAccountPage() {
       )}
 
       {pendingAccounts.length > 0 && (
-        <>
-          <h2>
-            Yêu cầu cư dân tự đăng ký chờ duyệt ({pendingAccounts.length})
-          </h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Tên đăng nhập</th>
-                <th>Họ tên</th>
-                <th>Phòng</th>
-                <th>Thao tác nhanh</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pendingAccounts.map((account) => (
-                <tr key={account.id}>
-                  <td>
-                    <strong>{account.username}</strong>
-                  </td>
-                  <td>{account.fullName}</td>
-                  <td>{account.roomNumber}</td>
-                  <td>
-                    <span className="row-actions">
-                      <button
-                        type="button"
-                        disabled={
-                          !canEdit ||
-                          actionId === account.id ||
-                          deletingId === account.id
-                        }
-                        onClick={() => onApprove(account)}
-                      >
-                        {actionId === account.id ? "Đang duyệt…" : "Duyệt"}
-                      </button>
-                      <button
-                        type="button"
-                        className="danger"
-                        disabled={
-                          !canEdit ||
-                          actionId === account.id ||
-                          deletingId === account.id
-                        }
-                        onClick={() => onDelete(account)}
-                      >
-                        Từ chối
-                      </button>
-                    </span>
-                  </td>
+        <div
+          className="surface-card"
+          style={{
+            marginBottom: "var(--space-6)",
+            borderColor: "rgba(217, 119, 6, 0.35)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "var(--space-3)",
+              flexWrap: "wrap",
+              marginBottom: "var(--space-3)",
+            }}
+          >
+            <h2 style={{ margin: 0 }}>
+              Yêu cầu tự đăng ký chờ duyệt ({pendingAccounts.length})
+            </h2>
+            <StatusBadge status="PENDING" label="Chờ phê duyệt" />
+          </div>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tên đăng nhập</th>
+                  <th>Họ tên</th>
+                  <th>Phòng</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác nhanh</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
+              </thead>
+              <tbody>
+                {pendingAccounts.map((account) => (
+                  <tr key={account.id}>
+                    <td>
+                      <strong className="mono">{account.username}</strong>
+                    </td>
+                    <td>{account.fullName}</td>
+                    <td>
+                      <RoomBadge roomNumber={account.roomNumber} />
+                    </td>
+                    <td>
+                      <StatusBadge status="PENDING" label="Chờ duyệt" />
+                    </td>
+                    <td>
+                      <span className="row-actions">
+                        <button
+                          type="button"
+                          disabled={
+                            !canEdit ||
+                            actionId === account.id ||
+                            deletingId === account.id
+                          }
+                          onClick={() => onApprove(account)}
+                        >
+                          <Icon name="check" size={15} />
+                          {actionId === account.id ? "Đang duyệt…" : "Duyệt"}
+                        </button>
+                        <button
+                          type="button"
+                          className="danger"
+                          disabled={
+                            !canEdit ||
+                            actionId === account.id ||
+                            deletingId === account.id
+                          }
+                          onClick={() => onDelete(account)}
+                        >
+                          <Icon name="close" size={15} />
+                          Từ chối
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
 
-      <details open={Boolean(preselectedResidentId)}>
-        <summary>
-          <strong>BQT chủ động cấp nhanh tài khoản cư dân</strong>
-        </summary>
-        <form className="card form" onSubmit={onSubmit}>
+      <div className="split-aside">
+        <div>
+          <h2 style={{ marginBottom: "var(--space-3)" }}>
+            Tài khoản cư dân đang hoạt động ({activeAccounts.length})
+          </h2>
+          {loading ? (
+            <div className="empty-state">
+              <p className="muted">Đang tải danh sách tài khoản cư dân…</p>
+            </div>
+          ) : activeAccounts.length === 0 ? (
+            <div className="empty-state">
+              <Icon name="users" size={24} />
+              <p style={{ margin: 0 }}>
+                Chưa có tài khoản cư dân nào đang hoạt động.
+              </p>
+            </div>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tên đăng nhập</th>
+                    <th>Họ tên</th>
+                    <th>Phòng</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeAccounts.map((account) => (
+                    <tr key={account.id}>
+                      <td>
+                        <strong className="mono">{account.username}</strong>
+                      </td>
+                      <td>{account.fullName}</td>
+                      <td>
+                        <RoomBadge roomNumber={account.roomNumber} />
+                      </td>
+                      <td>
+                        <StatusBadge
+                          status={account.accountStatus || "ACTIVE"}
+                        />
+                      </td>
+                      <td>
+                        {confirmId === account.id ? (
+                          <span className="row-actions">
+                            <button
+                              type="button"
+                              className="danger"
+                              disabled={deletingId === account.id}
+                              onClick={() => onDelete(account)}
+                            >
+                              {deletingId === account.id
+                                ? "Đang xóa…"
+                                : "Xác nhận"}
+                            </button>
+                            <button
+                              type="button"
+                              className="secondary"
+                              onClick={() => setConfirmId(null)}
+                            >
+                              Hủy
+                            </button>
+                          </span>
+                        ) : (
+                          <span className="row-actions">
+                            <button
+                              type="button"
+                              className="link"
+                              disabled={!canEdit || actionId === account.id}
+                              onClick={() => onResetPassword(account)}
+                            >
+                              <Icon name="key" size={15} />
+                              Đặt lại MK
+                            </button>
+                            <button
+                              type="button"
+                              className="danger"
+                              disabled={!canEdit}
+                              onClick={() => setConfirmId(account.id)}
+                            >
+                              <Icon name="trash" size={15} />
+                              Xóa
+                            </button>
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        <form className="surface-card" onSubmit={onSubmit}>
+          <h2>Cấp tài khoản cư dân</h2>
+          <p className="hint">
+            Chọn nhân khẩu chưa có tài khoản để cấp trực tiếp quyền đăng nhập cổng cư dân.
+          </p>
           <label>
             Tìm nhanh nhân khẩu theo tên hoặc số phòng
             <input
@@ -257,7 +396,7 @@ export default function IssueResidentAccountPage() {
                   setResidentId(String(matches[0].id));
                 }
               }}
-              placeholder="Gõ số phòng (vd: 050) hoặc tên để lọc danh sách bên dưới"
+              placeholder="Gõ số phòng (vd: 050) hoặc tên"
             />
           </label>
           <label>
@@ -287,88 +426,34 @@ export default function IssueResidentAccountPage() {
             <input
               value={username}
               onChange={(event) => setUsername(event.target.value)}
+              placeholder="Ví dụ: p101_an"
+              autoComplete="off"
               required
             />
           </label>
           <label>
             Mật khẩu khởi tạo
-            <input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              placeholder="Tối thiểu 6 ký tự"
+              autoComplete="new-password"
               required
               minLength={6}
             />
           </label>
-          <button
-            type="submit"
-            disabled={!canEdit || busy || filteredCandidates.length === 0}
-          >
-            Cấp ngay
-          </button>
+          <div style={{ marginTop: "var(--space-4)" }}>
+            <button
+              type="submit"
+              disabled={!canEdit || busy || filteredCandidates.length === 0}
+              style={{ width: "100%" }}
+            >
+              <Icon name="userPlus" size={16} />
+              {busy ? "Đang cấp…" : "Cấp tài khoản"}
+            </button>
+          </div>
         </form>
-      </details>
-
-      <h2>Tài khoản cư dân đang hoạt động ({activeAccounts.length})</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Tên đăng nhập</th>
-            <th>Họ tên</th>
-            <th>Phòng</th>
-            <th>Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          {activeAccounts.map((account) => (
-            <tr key={account.id}>
-              <td>{account.username}</td>
-              <td>{account.fullName}</td>
-              <td>{account.roomNumber}</td>
-              <td>
-                {confirmId === account.id ? (
-                  <span className="row-actions">
-                    <button
-                      type="button"
-                      className="danger"
-                      disabled={deletingId === account.id}
-                      onClick={() => onDelete(account)}
-                    >
-                      {deletingId === account.id ? "Đang xóa…" : "Xác nhận"}
-                    </button>
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => setConfirmId(null)}
-                    >
-                      Hủy
-                    </button>
-                  </span>
-                ) : (
-                  <span className="row-actions">
-                    <button
-                      type="button"
-                      className="link"
-                      disabled={!canEdit || actionId === account.id}
-                      onClick={() => onResetPassword(account)}
-                    >
-                      Đặt lại MK
-                    </button>
-                    <button
-                      type="button"
-                      className="danger"
-                      disabled={!canEdit}
-                      onClick={() => setConfirmId(account.id)}
-                    >
-                      Xóa
-                    </button>
-                  </span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      </div>
     </section>
   );
 }

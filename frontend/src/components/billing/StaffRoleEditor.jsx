@@ -1,19 +1,27 @@
 import { useState } from "react";
 import { api } from "../../services/api.js";
 import { formatRole } from "../../utils/format.js";
+import { StatusBadge } from "../ui/StatusBadge.jsx";
 import { Modal, Feedback } from "./FinancialUI.jsx";
+
 export default function StaffRoleEditor({ account, currentUserId, onSaved }) {
-  const [role, setRole] = useState(account.role),
-    [confirm, setConfirm] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [role, setRole] = useState(account.role);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  if (account.id === currentUserId) {
+    return <StatusBadge status={account.role} />;
+  }
+
   return (
-    <>
+    <div className="row-actions">
       <select
         aria-label={`Vai trò ${account.username}`}
         value={role}
-        disabled={busy || account.id === currentUserId}
+        disabled={busy}
         onChange={(e) => setRole(e.target.value)}
+        style={{ width: "auto", minWidth: 150, minHeight: 36 }}
       >
         {["BQT", "ACCOUNTANT", "TREASURER", "ADMIN"].map((v) => (
           <option key={v} value={v}>
@@ -39,33 +47,44 @@ export default function StaffRoleEditor({ account, currentUserId, onSaved }) {
         >
           <Feedback error={error} />
           <p>
-            Đổi <strong>{account.username}</strong> từ{" "}
-            {formatRole(account.role)} sang <strong>{formatRole(role)}</strong>?
-            Các phiên cũ sẽ bị thu hồi.
+            Đổi tài khoản <strong className="mono">{account.username}</strong> từ{" "}
+            <StatusBadge status={account.role} /> sang{" "}
+            <StatusBadge status={role} />. Các phiên đăng nhập cũ sẽ bị thu hồi.
           </p>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setError("");
-              try {
-                await api(`/api/accounts/${account.id}/role`, {
-                  method: "PATCH",
-                  body: JSON.stringify({ role }),
-                });
-                setConfirm(false);
-                await onSaved();
-              } catch (err) {
-                setError(err.message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            Xác nhận đổi quyền
-          </button>
+          <div className="row-actions" style={{ marginTop: "var(--space-4)" }}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                try {
+                  await api(`/api/accounts/${account.id}/role`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ role }),
+                  });
+                  setConfirm(false);
+                  await onSaved();
+                } catch (err) {
+                  setError(err.message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy ? "Đang lưu…" : "Xác nhận đổi quyền"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => setConfirm(false)}
+            >
+              Hủy
+            </button>
+          </div>
         </Modal>
       )}
-    </>
+    </div>
   );
 }
