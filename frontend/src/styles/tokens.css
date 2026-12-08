@@ -11,27 +11,40 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* Light Ink Surface Ramp */
-  --bg-canvas: #f5f7fa;
-  --bg-sidebar: #ffffff;
+  /* Cool Mineral Ledger Surfaces */
+  --bg-canvas: #f1f5f8;
+  --bg-sidebar: #102332;
   --bg-surface: #ffffff;
-  --bg-raised: #eceff4;
-  --border-hairline: rgba(17, 24, 39, 0.08);
-  --border-strong: #cbd2df;
+  --bg-subtle: #f7f9fb;
+  --bg-raised: #e8eef4;
+  --border-hairline: #dce4ed;
+  --border-strong: #c1cedb;
+
+  /* Dark Architectural Sidebar Plane */
+  --sidebar-bg: #102332;
+  --sidebar-bg-elevated: #173044;
+  --sidebar-border: rgba(226, 236, 245, 0.1);
+  --sidebar-text: #cbd8e6;
+  --sidebar-text-muted: #829ab1;
+  --sidebar-active-bg: rgba(45, 212, 191, 0.14);
+  --sidebar-active-text: #ffffff;
+  --sidebar-active-bar: #2dd4bf;
 
   /* 3 Text Roles (WCAG 2.2 AA >= 4.5:1 on light surfaces) */
-  --text-primary: #111827;
-  --text-secondary: #4b5565;
-  --text-muted: #647084;
+  --text-primary: #132330;
+  --text-secondary: #485b6d;
+  --text-muted: #586b7e;
 
-  /* Single Architectural Navy Accent */
-  --accent: #1e3a5f;
-  --accent-hover: #152c4a;
-  --accent-subtle: #ebf1f8;
+  /* Brand & Action Accent — BlueMoon Mineral Teal + Deep Slate */
+  --accent: #0f6a73;
+  --accent-hover: #0b5259;
+  --accent-subtle: #e5f3f3;
+  --accent-border: rgba(15, 106, 115, 0.25);
+  --ink-strong: #102332;
 
   /* Semantic Toned Colors (text / bg / dot) */
-  --tone-positive-text: #146c38;
-  --tone-positive-bg: #e8f6ee;
+  --tone-positive-text: #136339;
+  --tone-positive-bg: #e7f6ee;
   --tone-positive-dot: #16a34a;
 
   --tone-warning-text: #8a4b08;
@@ -42,24 +55,25 @@
   --tone-danger-bg: #feecec;
   --tone-danger-dot: #dc2626;
 
-  --tone-info-text: #1d4f91;
-  --tone-info-bg: #ebf2fc;
-  --tone-info-dot: #2563eb;
+  --tone-info-text: #155278;
+  --tone-info-bg: #e8f3fa;
+  --tone-info-dot: #0284c7;
 
-  --tone-neutral-text: #374151;
-  --tone-neutral-bg: #eceff4;
-  --tone-neutral-dot: #6b7487;
+  --tone-neutral-text: #3b4c5c;
+  --tone-neutral-bg: #eaf0f5;
+  --tone-neutral-dot: #66788a;
 
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* Precision Architectural Radii */
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
 
-  /* Subtle Structural Shadows */
-  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
-  --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.08);
-  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.14);
+  /* Layered Structural Depth & Accessible Focus Ring */
+  --shadow-sm: 0 1px 2px rgba(16, 35, 50, 0.05);
+  --shadow-md: 0 6px 18px rgba(16, 35, 50, 0.07);
+  --shadow-lg: 0 16px 40px rgba(16, 35, 50, 0.16);
+  --focus-ring: 0 0 0 3px rgba(15, 106, 115, 0.18);
 
   /* Typography */
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -70,7 +84,12 @@
   --duration-fast: 150ms;
   --duration-base: 220ms;
 
-  /* Layout */
-  --sidebar-width: 256px;
-  --workspace-max: 1400px;
+  /* Layout & Intrinsic Sizing Caps */
+  --sidebar-width: 248px;
+  --workspace-max: 1140px;
+  --form-card-max: 536px;
+  --form-card-wide-max: 720px;
+  --control-max: 496px;
+  --control-compact-max: 242px;
+  --filter-control-max: 340px;
 }

@@ -58,54 +58,47 @@ export default function ResidentHomePage() {
 
       {residence && (
         <>
-          <div
-            className="surface-card"
-            style={{ marginBottom: "var(--space-6)" }}
-          >
-            <div
-              className="row-actions"
-              style={{
-                justifyContent: "space-between",
-                marginBottom: "var(--space-4)",
-              }}
-            >
+          <div className="dossier-card">
+            <div className="dossier-header">
               <div className="row-actions">
                 <RoomBadge roomNumber={residence.roomNumber} />
-                <h2 style={{ margin: 0 }}>Thẻ thông tin căn hộ</h2>
+                <h2>Hồ sơ căn hộ</h2>
               </div>
               <StatusBadge status={residence.currentStatus || "Thường trú"} />
             </div>
 
-            <div className="kpi-grid" style={{ margin: 0 }}>
-              <div className="kpi-card">
+            <div className="dossier-meta-grid">
+              <div className="dossier-meta-item">
                 <span className="kpi-label">Diện tích</span>
                 <span className="kpi-value">
                   {residence.area ? `${residence.area} m²` : "—"}
                 </span>
               </div>
-              <div className="kpi-card">
+              <div className="dossier-meta-item">
                 <span className="kpi-label">Chủ hộ</span>
                 <span
                   className="kpi-value"
-                  style={{ fontFamily: "var(--font-sans)", fontSize: "1.05rem" }}
+                  style={{
+                    fontFamily: "var(--font-sans)",
+                    fontSize: "1.1rem",
+                  }}
                 >
                   {residence.headName || "Chưa cập nhật Chủ hộ"}
                 </span>
               </div>
-              <div className="kpi-card">
+              <div className="dossier-meta-item">
                 <span className="kpi-label">Nhân khẩu đang cư trú</span>
                 <span className="kpi-value">{residence.memberCount || 1}</span>
               </div>
             </div>
 
-            <p
-              className="muted"
-              style={{ marginTop: "var(--space-4)", marginBottom: 0 }}
-            >
+            <div className="dossier-footer">
               Hồ sơ đăng nhập:{" "}
-              <strong>{residence.fullName || user.fullName}</strong> (
-              {residence.relationship || "Thành viên"})
-            </p>
+              <strong style={{ color: "var(--text-primary)" }}>
+                {residence.fullName || user.fullName}
+              </strong>{" "}
+              ({residence.relationship || "Thành viên"})
+            </div>
           </div>
 
           {Array.isArray(residence.members) && residence.members.length > 0 && (

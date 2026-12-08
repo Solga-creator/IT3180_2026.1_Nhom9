@@ -284,7 +284,7 @@ export function Totals({ totals }) {
         <span className="kpi-label">Đã thu</span>
         <span className="kpi-value">{formatVnd(totals?.totalPaid)}</span>
       </div>
-      <div className="kpi-card">
+      <div className="kpi-card featured">
         <span className="kpi-label">Nợ kỳ này</span>
         <span className="kpi-value">
           {formatVnd(totals?.currentPeriodDebt ?? totals?.debtAmount)}

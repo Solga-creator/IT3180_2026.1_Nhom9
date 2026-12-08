@@ -4,24 +4,7 @@ import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
 import { Icon } from "../components/ui/Icons.jsx";
 import { PasswordInput } from "../components/ui/PasswordInput.jsx";
-
-const LEDGER_HIGHLIGHTS = [
-  {
-    icon: "building",
-    title: "Diện tích chuẩn từng căn hộ",
-    detail: "Làm căn cứ tính phí quản lý và dịch vụ thống nhất theo từng kỳ thu.",
-  },
-  {
-    icon: "users",
-    title: "Hồ sơ cư trú có lịch sử",
-    detail: "Theo dõi thường trú, tạm trú, tạm vắng theo đúng ngày hiệu lực.",
-  },
-  {
-    icon: "receipt",
-    title: "Đối soát phí và biên lai minh bạch",
-    detail: "Thông báo thu, phiếu thu và báo cáo quỹ lưu vết đầy đủ theo hộ.",
-  },
-];
+import { BrandMark } from "../layouts/AppLayout.jsx";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -80,112 +63,83 @@ export default function LoginPage() {
       <aside className="auth-brand-panel" aria-label="Giới thiệu hệ thống BlueMoon">
         <div>
           <div className="brand-lockup" style={{ color: "#f5f7fa" }}>
-            <svg
-              className="brand-mark"
-              width="34"
-              height="34"
-              viewBox="0 0 32 32"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <rect
-                x="1"
-                y="1"
-                width="30"
-                height="30"
-                rx="7"
-                fill="rgba(255,255,255,0.12)"
-                stroke="rgba(255,255,255,0.28)"
-              />
-              <path
-                d="M9 23V11.5L16 8L23 11.5V23"
-                stroke="#F5F7FA"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M13 14.5H15M17 14.5H19M13 18H15M17 18H19M14.5 23V20.5H17.5V23"
-                stroke="#F5F7FA"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <BrandMark />
             <div className="brand-text">
               <span className="brand-name" style={{ color: "#f5f7fa" }}>
                 BlueMoon
               </span>
-              <span
-                className="brand-code"
-                style={{
-                  background: "rgba(255, 255, 255, 0.14)",
-                  color: "#f5f7fa",
-                }}
-              >
-                SE09
-              </span>
+              <span className="brand-code">SE09</span>
             </div>
           </div>
 
-          <h1 style={{ marginTop: "var(--space-8)", fontSize: "1.75rem", lineHeight: 1.25 }}>
-            Sổ cái quản lý căn hộ, nhân khẩu và thu phí chung cư BlueMoon
+          <h1
+            style={{
+              marginTop: "var(--space-8)",
+              fontSize: "1.8rem",
+              fontWeight: 700,
+              lineHeight: 1.24,
+              maxWidth: "24ch",
+            }}
+          >
+            Sổ cái quản trị căn hộ, cư trú và thu phí chung cư
           </h1>
-          <p className="muted" style={{ marginTop: "var(--space-3)", maxWidth: "44ch" }}>
-            Cổng tác nghiệp dành cho Ban quản trị, kế toán, thủ quỹ và cư dân tra cứu
-            nghĩa vụ tài chính minh bạch theo từng căn hộ.
+          <p
+            className="muted"
+            style={{
+              marginTop: "var(--space-3)",
+              maxWidth: "46ch",
+              fontSize: "0.94rem",
+              lineHeight: 1.55,
+            }}
+          >
+            Cổng tác nghiệp thống nhất cho Ban quản trị, kế toán, thủ quỹ và cư
+            dân đối soát diện tích, hóa đơn kỳ và biên nhận quỹ tự nguyện.
           </p>
         </div>
 
-        <div
+        <div className="auth-ledger-preview" aria-hidden="true">
+          <div className="auth-ledger-head">
+            <div className="row-actions">
+              <span className="room-badge">P.050</span>
+              <strong style={{ fontSize: "0.88rem", color: "var(--ink-strong)" }}>
+                Phiếu đối soát kỳ 2026-12
+              </strong>
+            </div>
+            <span className="status-badge tone-positive">
+              <span className="status-dot" />
+              Đã đối soát
+            </span>
+          </div>
+          <div className="auth-ledger-body">
+            <div className="auth-ledger-row">
+              <span>Phí dịch vụ · 60 m² × 6.000 đ</span>
+              <strong>360.000 đ</strong>
+            </div>
+            <div className="auth-ledger-row">
+              <span>Phí quản lý · 60 m² × 7.500 đ</span>
+              <strong>450.000 đ</strong>
+            </div>
+            <div className="auth-ledger-row">
+              <span>Đóng góp Quỹ Khuyến học (tự nguyện)</span>
+              <strong>200.000 đ</strong>
+            </div>
+            <div className="auth-ledger-total">
+              <span>Tổng nghĩa vụ phí kỳ</span>
+              <strong>810.000 đ</strong>
+            </div>
+          </div>
+        </div>
+
+        <p
+          className="mono"
           style={{
-            background: "rgba(255, 255, 255, 0.08)",
-            border: "1px solid rgba(255, 255, 255, 0.16)",
-            borderRadius: "var(--radius-lg)",
-            padding: "var(--space-5)",
-            display: "grid",
-            gap: "var(--space-4)",
+            margin: 0,
+            fontSize: "0.78rem",
+            color: "var(--sidebar-text-muted)",
           }}
         >
-          {LEDGER_HIGHLIGHTS.map((item) => (
-            <div
-              key={item.title}
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "var(--space-3)",
-              }}
-            >
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: 32,
-                  height: 32,
-                  borderRadius: "var(--radius-md)",
-                  background: "rgba(255, 255, 255, 0.12)",
-                  color: "#f5f7fa",
-                  flexShrink: 0,
-                  marginTop: 2,
-                }}
-              >
-                <Icon name={item.icon} size={17} />
-              </span>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: "0.94rem", color: "#f5f7fa" }}>
-                  {item.title}
-                </div>
-                <p
-                  className="muted"
-                  style={{ margin: "2px 0 0", fontSize: "0.84rem", lineHeight: 1.45 }}
-                >
-                  {item.detail}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+          BlueMoon SE09 · Lưu vết kiểm toán tự động & phân quyền theo vai trò
+        </p>
       </aside>
 
       <main className="auth-form-panel">

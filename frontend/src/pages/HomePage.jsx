@@ -199,7 +199,7 @@ export default function HomePage() {
       </div>
 
       <div className="kpi-grid">
-        <div className="kpi-card">
+        <div className="kpi-card featured">
           <span className="kpi-label">Tổng số căn hộ</span>
           <strong className="kpi-value">{apartments.length}</strong>
         </div>

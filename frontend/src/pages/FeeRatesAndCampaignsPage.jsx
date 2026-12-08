@@ -82,30 +82,32 @@ export default function FeeRatesAndCampaignsPage() {
             >
               <h2>Chốt đơn giá</h2>
               <fieldset disabled={busy}>
-                <label>
-                  Dịch vụ (2.500–16.500 đ/m²)
-                  <input
-                    type="number"
-                    name="service"
-                    min="2500"
-                    max="16500"
-                    step="1"
-                    defaultValue="6000"
-                    required
-                  />
-                </label>
-                <label>
-                  Quản lý (từ 7.000 đ/m²)
-                  <input
-                    type="number"
-                    name="management"
-                    min="7000"
-                    max="9999999999"
-                    step="1"
-                    defaultValue="7500"
-                    required
-                  />
-                </label>
+                <div className="form-row-2">
+                  <label>
+                    Dịch vụ (2.500–16.500 đ/m²)
+                    <input
+                      type="number"
+                      name="service"
+                      min="2500"
+                      max="16500"
+                      step="1"
+                      defaultValue="6000"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Quản lý (từ 7.000 đ/m²)
+                    <input
+                      type="number"
+                      name="management"
+                      min="7000"
+                      max="9999999999"
+                      step="1"
+                      defaultValue="7500"
+                      required
+                    />
+                  </label>
+                </div>
                 <label>
                   Hiệu lực từ
                   <input
@@ -163,24 +165,26 @@ export default function FeeRatesAndCampaignsPage() {
                     <option value="NGUOI_CAO_TUOI">Người cao tuổi</option>
                   </select>
                 </label>
-                <label>
-                  Bắt đầu
-                  <input
-                    type="date"
-                    name="start"
-                    defaultValue={todayIsoDate()}
-                    required
-                  />
-                </label>
-                <label>
-                  Kết thúc
-                  <input
-                    type="date"
-                    name="end"
-                    defaultValue={todayIsoDate()}
-                    required
-                  />
-                </label>
+                <div className="form-row-2">
+                  <label>
+                    Bắt đầu
+                    <input
+                      type="date"
+                      name="start"
+                      defaultValue={todayIsoDate()}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Kết thúc
+                    <input
+                      type="date"
+                      name="end"
+                      defaultValue={todayIsoDate()}
+                      required
+                    />
+                  </label>
+                </div>
                 <label>
                   Mô tả
                   <textarea name="description" maxLength={2000} />

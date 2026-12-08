@@ -66,8 +66,8 @@ export default function ResidentBillingPanel() {
               {formatVnd(bills.data.totals.totalPaid)}
             </span>
           </div>
-          <div className="kpi-card">
-            <span className="kpi-label">Còn nợ</span>
+          <div className="kpi-card featured">
+            <span className="kpi-label">Còn nợ hiện tại</span>
             <span className="kpi-value">
               {formatVnd(bills.data.totals.debtAmount)}
             </span>

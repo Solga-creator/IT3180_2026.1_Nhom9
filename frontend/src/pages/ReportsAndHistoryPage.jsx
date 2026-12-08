@@ -224,7 +224,7 @@ export default function ReportsAndHistoryPage() {
                   {formatVnd(summary.data.totals.voluntaryCollected)}
                 </span>
               </div>
-              <div className="kpi-card">
+              <div className="kpi-card featured">
                 <span className="kpi-label">Tổng thu</span>
                 <span className="kpi-value">
                   {formatVnd(summary.data.totals.grandTotal)}
