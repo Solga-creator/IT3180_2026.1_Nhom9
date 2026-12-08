@@ -1,5 +1,7 @@
 # Kế hoạch triển khai Sprint 2 — BlueMoon SE09
 
+> **Bàn giao sửa lỗi 08/12/2026:** Bản tích hợp đã chốt tại `5400f5d` trên nhánh `integration/s2-all-on-s1`. Rà soát bổ sung phát hiện [4 lỗi OPEN đã tái hiện](sprint2-open-bugs.md); chưa đóng T11/Sprint 2. Các ghi chú “chưa commit/push” và checklist dưới đây phản ánh mốc triển khai trước bàn giao, không phải kết quả nghiệm thu mới.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Chỉ bắt đầu code khi được giao triển khai; tài liệu này không tự cho phép migration database dùng chung, deploy hay gửi thông báo cho thành viên.
 
 **Goal:** Hoàn thiện luồng quản lý căn/hộ → bảng thu → thanh toán → biên lai → công nợ → báo cáo và quyền tra cứu cư dân, đồng thời áp dụng giao diện mới mà giữ nghiệp vụ Sprint 1.

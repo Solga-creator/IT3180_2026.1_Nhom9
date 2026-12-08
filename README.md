@@ -1,5 +1,7 @@
 # BlueMoon SE09
 
+> **Bàn giao nhóm 08/12/2026:** Nhánh `integration/s2-all-on-s1` có bản tích hợp SP2 trên nền SP1 của Vĩ, **chưa đủ điều kiện nghiệm thu**. Có **4 lỗi OPEN đã tái hiện** (2 P1, 2 P2): đọc [danh sách lỗi, cách tái hiện và tiêu chí sửa](docs/sprint2-open-bugs.md) trước khi nhận việc. Các số PASS dưới đây thuộc lần kiểm trước các probe bổ sung; chưa bao phủ những lỗi mới.
+
 Ứng dụng web quản lý cư trú, tài khoản và thu phí chung cư BlueMoon, xây dựng bằng JavaScript với React/Vite, Express và MySQL.
 
 ## Tổng hợp và kế hoạch tiếp theo
@@ -10,7 +12,7 @@
 - [Kế hoạch triển khai Sprint 2 — 12 task, phân công và tiêu chí Done](docs/sprint2-implementation-plan.md).
 - [Bộ thiết kế giao diện mới và hướng dẫn nhập Figma](design/bluemoon-ui-redesign/README.md) — bản đề xuất, chưa áp vào frontend.
 
-Cập nhật **08/12/2026**: nhánh `integration/s2-all-on-s1` lấy nền SP1/kế hoạch của Vĩ `7ae122f`, tích hợp phạm vi cả 11 US SP2 từ Nhật `a14b2d4` và sửa theo DEC-01–11. Backend 64 test + 10 HTTP, frontend 9 test, lint/build đều qua; 21 subtest MySQL thật qua (runner 22 gồm test cha). Đã đo hiệu năng và backup/restore local trên fixture riêng. [Bàn giao và cách chạy](docs/sprint2-handover.md), [kết quả/giới hạn nghiệm thu](docs/test-report-s2.md). Chưa commit/push/deploy; PDF/print preview và một số kịch bản UX còn nghiệm thu, chưa đóng Sprint 2.
+Cập nhật **08/12/2026**: nhánh `integration/s2-all-on-s1` lấy nền SP1/kế hoạch của Vĩ `7ae122f`, tích hợp phạm vi cả 11 US SP2 từ Nhật `a14b2d4` và sửa theo DEC-01–11. Commit tích hợp `5400f5d`. Backend 64 test + 10 HTTP, frontend 9 test, lint/build đều qua; 21 subtest MySQL thật qua (runner 22 gồm test cha) trong lần triển khai. Đã đo hiệu năng và backup/restore local trên fixture riêng. [Bàn giao và cách chạy](docs/sprint2-handover.md), [kết quả/giới hạn nghiệm thu](docs/test-report-s2.md), [4 lỗi cần nhóm sửa](docs/sprint2-open-bugs.md). Chưa merge main/deploy; chưa đóng Sprint 2.
 
 > **Phạm vi bản tích hợp:** Giữ 8 US Sprint 1 (`US-001`..`005`, `US-015`..`017`), thêm 11 US Sprint 2 (`US-006`..`014`, `US-018`..`019`) và tra cứu tài chính của cư dân. Dùng 6 bảng tài chính/audit; mọi thu/hủy/phát hành có kiểm quyền, transaction, snapshot và audit. DB từng chạy schema 10 bảng của nhánh Nhật sẽ bị dừng migration để bảo toàn lịch sử; xem hướng dẫn bàn giao trước khi đổi môi trường.
 

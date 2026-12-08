@@ -1,5 +1,9 @@
 # Tổng hợp Thay đổi (Changelog) — BlueMoon SE09
 
+## 08/12/2026 — Bàn giao lỗi SP2 cho nhóm
+
+Chốt commit tích hợp `5400f5d` trên nhánh `integration/s2-all-on-s1`. Ghi [S2-BUG-001–004](docs/sprint2-open-bugs.md) với ưu tiên, tái hiện, nguyên nhân, hướng sửa và tiêu chí đóng; kèm [JSON 5 probe](docs/evidence/s2-completion-recheck.json). Lỗi vẫn OPEN để nhóm nhận sửa. Cập nhật README/bàn giao/báo cáo để không hiểu nhầm test cũ PASS là Sprint 2 Done. Chưa merge main/deploy; không gửi thông báo riêng hoặc tự phân công thành viên. Các ghi chú local/chưa commit ở mốc dưới giữ để truy vết lịch sử.
+
 ## 08/12/2026 — Tích hợp SP2 trên nền SP1 của Vĩ (local)
 
 Nền `refactor/sprint1-review-and-sprint2-plan` (`7ae122f`), nguồn SP2 Nhật `feature/sprint2-billing-and-audit` (`a14b2d4`), nhánh tích hợp `integration/s2-all-on-s1`. Xử lý 16 conflict, giữ hardening/luồng SP1; triển khai cả 11 US SP2 theo DEC-01–11. Đưa schema về 6 bảng, preview/revision/snapshot, thu/VOID nguyên tử, chống trùng/đồng thời, quyền cư dân, công nợ/báo cáo và UI có panel. Đã kiểm unit/HTTP/frontend/MySQL thật, đo local và backup/restore. [Bàn giao](docs/sprint2-handover.md), [kết quả và việc còn nghiệm thu](docs/test-report-s2.md). Chưa commit/push/deploy hoặc đóng sprint. Các ghi chú ngày 28/11 bên dưới giữ nguyên làm lịch sử.

@@ -1,8 +1,10 @@
 # Kết quả kiểm tra bản tích hợp SP2 — 08/12/2026
 
+> **Kết luận rà soát bổ sung: CHƯA DONE.** Có 4 lỗi OPEN đã xác minh, gồm thu trùng sau mất phản hồi/401, bỏ sót căn còn người ở, bỏ qua cờ mật khẩu khi đổi quyền và ẩn đợt quỹ sau 100 bản ghi. [Chi tiết, cách tái hiện và tiêu chí sửa](sprint2-open-bugs.md), [JSON 5 probe](evidence/s2-completion-recheck.json). Bảng PASS bên dưới ghi kết quả lần triển khai trước, không thay thế kết luận lỗi mới. Đặc biệt FTC-S2-37 hiện **FAIL** ở nhánh hết phiên; ca còn thành viên sau khi chủ hộ chuyển đi cũng chưa đạt.
+
 ## Phiên bản và môi trường
 
-Run `S2-INTEGRATION-20261208`, nhánh `integration/s2-all-on-s1` (working tree chưa commit), nền Vĩ `7ae122f`, nguồn Nhật `a14b2d4`. Chỉ kiểm DB tổng hợp riêng; không chạy seed/migration/reset/restore trên DB demo/Cloud.
+Run `S2-INTEGRATION-20261208`, nhánh `integration/s2-all-on-s1`, commit tích hợp `5400f5d` (các lần chạy trước khi chốt commit), nền Vĩ `7ae122f`, nguồn Nhật `a14b2d4`. Chỉ kiểm DB tổng hợp riêng; không chạy seed/migration/reset/restore trên DB demo/Cloud.
 
 Windows local, Node **v24.21.0**, MySQL **8.0.46**, kết nối loopback `127.0.0.1:3367`, timestamp UTC/ngày nghiệp vụ Việt Nam. Dependency giữ lockfile. Các DB `bluemoon_verify_s2_test`, `bluemoon_perf_s2_test`, `bluemoon_restore_s2_test`; UI dùng fixture riêng `bluemoon_integration_s2_test` với API 3337/Vite 5177.
 
@@ -81,4 +83,4 @@ Chi tiết [backup-restore.json](evidence/s2-backup-restore.json): dump nhất q
 2. Demo mất mạng sau commit trên trình duyệt; kiểm lại toàn bộ route S1 với checklist nhóm.
 3. Nhóm review diff/demo và nghiệm thu. Nếu triển khai từ DB schema 10 bảng của Nhật cần công cụ chuyển đổi có backup/đối soát riêng; bản này chủ động dừng khi phát hiện schema đó.
 
-Chưa commit/push, chưa deploy hoặc thay đổi DB dùng chung. **Chưa đánh dấu toàn bộ Sprint 2 Done.**
+Nhánh bàn giao nhóm là `integration/s2-all-on-s1`; chưa merge main/deploy hoặc thay đổi DB dùng chung. Sửa [4 lỗi OPEN](sprint2-open-bugs.md), chạy hồi quy đúng tình huống, rồi hoàn tất các ca nghiệm thu trên. **Chưa đánh dấu toàn bộ Sprint 2 Done.**

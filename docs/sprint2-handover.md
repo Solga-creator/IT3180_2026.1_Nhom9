@@ -1,6 +1,6 @@
 # Bàn giao bản tích hợp SP2 trên nền SP1 của Tuấn Vĩ
 
-Cập nhật **08/12/2026**. Bản tích hợp local, chưa commit/push/deploy.
+Cập nhật **08/12/2026**. Bản tích hợp ở nhánh bàn giao `integration/s2-all-on-s1`, commit tích hợp `5400f5d`; chưa merge main/deploy. **Còn 4 lỗi OPEN đã tái hiện, chưa nghiệm thu:** xem [danh sách lỗi cần sửa](sprint2-open-bugs.md). Các kiểm tra triển khai trước chưa bao phủ các probe mới; dùng báo cáo lỗi làm đầu vào nhận việc.
 
 ## Nguồn và phạm vi
 

@@ -1,5 +1,7 @@
 # Bắt đầu từ đây — Tài liệu nhóm BlueMoon SE09
 
+**Ưu tiên nhận việc:** [4 lỗi SP2 đang OPEN](sprint2-open-bugs.md), kèm cách tái hiện/tiêu chí đóng và bằng chứng. Nhánh bàn giao `integration/s2-all-on-s1`; chưa đủ điều kiện đóng Sprint 2 dù các bộ test trước đã qua.
+
 Cập nhật 08/12/2026. Bản tích hợp local đã có cả 11 US SP2 trên nền SP1 của Vĩ. Đọc [bàn giao](sprint2-handover.md), [báo cáo kiểm thử](test-report-s2.md) và [truy vết](traceability-matrix-s2.md) để xem kết quả thực tế và các mục còn nghiệm thu. Những phần mô tả Planned dưới đây là bối cảnh kế hoạch ban đầu.
 
 ## Đọc trong lần đầu
