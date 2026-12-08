@@ -4,10 +4,10 @@ Cập nhật **08/12/2026**, nhánh bàn giao `integration/s2-all-on-s1`. Nền 
 
 | ID | Ưu tiên | Phần ảnh hưởng | Trạng thái | Người nhận |
 |---|---|---|---|---|
-| [S2-BUG-001](#s2-bug-001--mất-key-khi-hết-phiên-có-thể-ghi-nhận-thu-trùng) | P1 | US-010/011, T05/T08/T10 | OPEN — đã tái hiện | Chưa phân công |
-| [S2-BUG-002](#s2-bug-002--bỏ-sót-căn-còn-người-ở-khi-chủ-hộ-chuyển-đi) | P1 | US-008/012, nối cư trú SP1 | OPEN — đã tái hiện | Chưa phân công |
-| [S2-BUG-003](#s2-bug-003--đổi-quyền-bỏ-qua-yêu-cầu-đổi-mật-khẩu-tạm) | P2 | US-018, hardening SP1 | OPEN — đã tái hiện | Chưa phân công |
-| [S2-BUG-004](#s2-bug-004--đợt-quỹ-còn-mở-bị-ẩn-ngoài-100-bản-ghi-đầu) | P2 | US-011, T08/T10 | OPEN — đã tái hiện | Chưa phân công |
+| [S2-BUG-001](#s2-bug-001--mất-key-khi-hết-phiên-có-thể-ghi-nhận-thu-trùng) | P1 | US-010/011, T05/T08/T10 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`billingRequests.test.mjs`, `sprint2.db.test.js`) | `feat/s2-fixes-and-ui` |
+| [S2-BUG-002](#s2-bug-002--bỏ-sót-căn-còn-người-ở-khi-chủ-hộ-chuyển-đi) | P1 | US-008/012, nối cư trú SP1 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`sprint2.db.test.js`, `BillingAndDebtPage.jsx`) | `feat/s2-fixes-and-ui` |
+| [S2-BUG-003](#s2-bug-003--đổi-quyền-bỏ-qua-yêu-cầu-đổi-mật-khẩu-tạm) | P2 | US-018, hardening SP1 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`sprint2Services.test.js`, `sprint2Api.integration.js`, `sprint2.db.test.js`) | `feat/s2-fixes-and-ui` |
+| [S2-BUG-004](#s2-bug-004--đợt-quỹ-còn-mở-bị-ẩn-ngoài-100-bản-ghi-đầu) | P2 | US-011, T08/T10 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`sprint2.db.test.js`, `ContributionForm.jsx`) | `feat/s2-fixes-and-ui` |
 
 P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: cần sửa trước khi đóng sprint. Không thay kiểm soát tiền/quyền bằng hướng dẫn người dùng tự tránh lỗi.
 
