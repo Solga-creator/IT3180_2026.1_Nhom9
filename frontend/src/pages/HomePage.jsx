@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
+import { formatRole } from "../utils/format.js";
 
 function formatDate(isoString) {
   if (!isoString) return "—";
@@ -101,8 +102,7 @@ export default function HomePage() {
     <section>
       <h1>Màn hình chính</h1>
       <p>
-        Xin chào <strong>{user.fullName}</strong> (
-        {user.role === "ADMIN" ? "Quản trị viên" : "Thành viên BQT"}).
+        Xin chào <strong>{user.fullName}</strong> ({formatRole(user.role)}).
       </p>
 
       <h2>Lưu căn hộ và diện tích</h2>

@@ -19,7 +19,7 @@ Tài liệu này hoàn thiện **Ma trận truy vết (Traceability Matrix — M
 
 | Tên bảng | Phục vụ User Story | Khóa chính & Ràng buộc toàn vẹn | Module Repository thao tác |
 |---|---|---|---|
-| `users` | `US-015`, `US-016`, `US-017` | `id PK`, `username UNIQUE`, `role ENUM('ADMIN', 'BQT')`, `phone VARCHAR(30) NULL` | `backend/repositories/userRepository.js` |
+| `users` | `US-015`, `US-016`, `US-017` *(+ mở rộng tài khoản cư dân)* | `id PK`, `username UNIQUE`, `role ENUM('ADMIN', 'BQT', 'RESIDENT')`, `phone VARCHAR(30) NULL`, `resident_id INT NULL UNIQUE FK -> residents(id) ON DELETE CASCADE` | `backend/repositories/userRepository.js` |
 | `apartments` | `US-001`, `US-002`, `US-003`, `US-005` | `id PK`, `room_number UNIQUE`, `area DECIMAL(10,2)` | `backend/repositories/apartmentRepository.js` |
 | `households` | `US-002`, `US-003`, `US-005` | `id PK`, `apartment_id UNIQUE FK -> apartments(id)`, `head_resident_id FK -> residents(id)` | `backend/repositories/residentRepository.js` |
 | `residents` | `US-002`, `US-003`, `US-004`, `US-005` | `id PK`, `household_id FK -> households(id)`, `INDEX idx_residents_name (full_name)` | `backend/repositories/residentRepository.js` |

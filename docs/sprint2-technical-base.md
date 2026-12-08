@@ -1,6 +1,6 @@
 # Thiết kế Base Kỹ thuật cho Sprint 2 (Database Schema, Design Patterns, API Contract & UI Base)
 
-> **Trạng thái:** Tài liệu Base kiến trúc phục vụ chuẩn bị triển khai Sprint 2. Nhóm SE09 hiện đã hoàn thành **100% Sprint 1 (8/8 US)** và **chưa bắt đầu code chức năng Sprint 2 (0/11 US)**.
+> **Trạng thái:** Đã triển khai hoàn thiện **100% Sprint 1 (8/8 US)** và **100% Sprint 2 (11/11 US)** với đủ 15 bảng MySQL, 13 Repositories, Strategy/Observer Patterns và các màn hình React tương ứng.
 
 ---
 
@@ -15,7 +15,7 @@ Toàn bộ 11 User Stories của Sprint 2 (`US-006`..`014`, `US-018`..`019`) k�
 | **Bảng `users` & JWT Middleware** | `backend/middlewares/auth.js` | Xác thực người thực hiện giao dịch thu phí (`recorded_by -> users.id`), phân quyền vai trò chi tiết (`US-018`) và ghi vết người thao tác trong Nhật ký kiểm toán (`US-019`). |
 | **Singleton MySQL Pool** | `backend/config/database.js` | Dùng chung connection pool và cơ chế Transaction ACID (`SELECT ... FOR UPDATE`) khi sinh bảng thu hàng loạt (`US-008`) và ghi nhận thanh toán (`US-010`). |
 | **Dịch vụ xuất Excel (`exceljs`)** | `backend/services/residentService.js` | Là mẫu chuẩn để xây dựng chức năng xuất báo cáo tổng thu theo loại phí và theo quỹ ra file `.xlsx` (`US-014`). |
-| **Khung Giao diện & HTTP Client** | `frontend/src/components/AppLayout.jsx`, `frontend/src/services/api.js` | Cung cấp Master Layout (Sidebar + Topbar + Main Content) và hàm gọi REST API / tải file Blob cho toàn bộ 18 màn hình/khung giao diện của Sprint 2. |
+| **Khung Giao diện & HTTP Client** | `frontend/src/layouts/AppLayout.jsx`, `frontend/src/services/api.js` | Cung cấp Master Layout (Header + Nav + Main Content) và hàm gọi REST API / tải file Blob cho toàn bộ các màn hình của Sprint 2. |
 
 ---
 
@@ -33,7 +33,7 @@ Toàn bộ 11 User Stories của Sprint 2 (`US-006`..`014`, `US-018`..`019`) k�
 7. **`payment_receipts` (`US-009`, `US-010`)**: Chứng từ giấy báo phí & biên lai thu tiền (`receipt_number`, `doc_type`: `NOTICE`/`RECEIPT`, `apartment_bill_id`, `fee_payment_id`, `issued_by -> users.id`, `issued_at`).
 8. **`voluntary_campaigns` (`US-007`)**: Đợt vận động & quỹ đóng góp tự nguyện (`name`, `fund_code`, `description`, `start_date`, `end_date`, `status`: `OPEN`/`CLOSED`, `created_by -> users.id`).
 9. **`voluntary_contributions` (`US-011`, `US-013`, `US-014`)**: Giao dịch hộ gia đình ủng hộ theo đợt và theo quỹ (`campaign_id`, `apartment_id`, `household_id`, `amount`, `payment_method`, `contributor_name`, `recorded_by -> users.id`, `contributed_at`).
-10. **`audit_logs` (`US-019`)** *(kèm bảng/cột phân quyền vai trò chi tiết `US-018`)*: Nhật ký kiểm toán hệ thống (`actor_id -> users.id`, `action`: `CREATE`/`UPDATE`/`DELETE`/`PAYMENT`, `entity_type`: `RESIDENT`/`RESIDENCY_EVENT`/`FEE_PAYMENT`/`CONTRIBUTION`, `entity_id`, `old_values`, `new_values`, `created_at`).
+10. **`audit_logs` (`US-019`)** *(kèm mở rộng `users.role` cho `US-018`: `ENUM('ADMIN', 'ACCOUNTANT', 'TREASURER', 'BQT', 'RESIDENT')` — giữ nguyên `'RESIDENT'` đã có từ Sprint 1)*: Nhật ký kiểm toán hệ thống (`actor_id -> users.id`, `action`: `CREATE`/`UPDATE`/`DELETE`/`PAYMENT`, `entity_type`: `RESIDENT`/`RESIDENCY_EVENT`/`FEE_PAYMENT`/`CONTRIBUTION`, `entity_id`, `old_values`, `new_values`, `created_at`).
 
 ---
 
@@ -60,7 +60,7 @@ Mỗi bảng mới của Sprint 2 ánh xạ 1-1 với một Repository trong `ba
 
 ---
 
-## 4. Hợp đồng 12 REST API Endpoints của Sprint 2 (Mục 13.1: +12 API $\to$ 25/25 API)
+## 4. Hợp đồng 14 REST API Endpoints của Sprint 2
 
 | STT | Method & Endpoint | US ID | Phụ trách | Mô tả & Quy tắc dữ liệu |
 |---:|---|---|---|---|
@@ -75,4 +75,6 @@ Mỗi bảng mới của Sprint 2 ánh xạ 1-1 với một Repository trong `ba
 | 22 | `POST /api/contributions` | `US-011` | Lê Tuấn Vĩ | Ghi nhận số tiền một hộ ủng hộ theo đợt và theo quỹ tự nguyện. |
 | 23 | `GET /api/bills/unpaid` | `US-012` | Nguyễn Quang Nhật | Lọc danh sách các căn hộ chưa nộp hoặc nộp chưa đủ trong kỳ. |
 | 24 | `GET /api/apartments/:id/payments` | `US-013` | Đặng Gia Bảo | Xem toàn bộ lịch sử đóng phí bắt buộc và ủng hộ tự nguyện của một căn hộ. |
-| 25 | `GET /api/reports/collections/export` | `US-014` | Đặng Gia Bảo | Xuất file Excel `.xlsx` tổng số đã thu theo loại phí và theo quỹ *(kèm API phân quyền & audit `US-018`, `US-019`)*. |
+| 25 | `GET /api/reports/collections/export` | `US-014` | Đặng Gia Bảo | Xuất file Excel `.xlsx` tổng số đã thu theo loại phí và theo quỹ. |
+| 26 | `PATCH /api/accounts/:id/role` | `US-018` | Phạm Minh Hiếu | `ADMIN` gán vai trò chi tiết cho tài khoản BQT (`ADMIN`, `ACCOUNTANT`, `TREASURER`, `BQT`); chặn tự nâng quyền (`403`). |
+| 27 | `GET /api/audit-logs` | `US-019` | Phạm Minh Hiếu | `ADMIN` tra cứu và lọc nhật ký kiểm toán theo loại đối tượng (`?entity=`) và thời gian. |

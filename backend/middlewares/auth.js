@@ -47,14 +47,31 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+export const STAFF_ROLES = ["ADMIN", "ACCOUNTANT", "TREASURER", "BQT"];
+
 export function requireStaff(req, res, next) {
-  if (req.user?.role !== "ADMIN" && req.user?.role !== "BQT") {
+  if (!STAFF_ROLES.includes(req.user?.role)) {
     return res.status(403).json({
       success: false,
       message: "Cư dân không được vào màn hình này.",
     });
   }
   return next();
+}
+
+export function requireRoles(
+  allowedRoles,
+  message = "Bạn không có quyền thực hiện thao tác này.",
+) {
+  return (req, res, next) => {
+    if (!allowedRoles.includes(req.user?.role)) {
+      return res.status(403).json({
+        success: false,
+        message,
+      });
+    }
+    return next();
+  };
 }
 
 export function requireAdmin(req, res, next) {

@@ -1,5 +1,7 @@
 import ExcelJS from "exceljs";
 import { AppError } from "../helpers/AppError.js";
+import { DOMAIN_EVENTS } from "../observers/auditLogObserver.js";
+import { domainEventBus } from "../observers/domainEventBus.js";
 import {
   createResidencyEvent,
   createResident,
@@ -53,7 +55,7 @@ export async function exportResidents(status) {
   return workbook.xlsx.writeBuffer();
 }
 
-export async function addResident(input) {
+export async function addResident(input, userId = null) {
   const residentInput = {
     apartmentId: Number(input?.apartmentId),
     fullName: String(input?.fullName || "").trim(),
@@ -76,6 +78,19 @@ export async function addResident(input) {
   if (result.reason === "HOUSEHOLD_HEAD_EXISTS") {
     throw new AppError(409, "Căn hộ này đã có chủ hộ.");
   }
+
+  await domainEventBus.publish(DOMAIN_EVENTS.RESIDENT_CREATED, {
+    actorId: userId,
+    action: "CREATE",
+    entityType: "RESIDENT",
+    entityId: result.resident.id,
+    newValues: {
+      roomNumber: result.resident.roomNumber,
+      fullName: result.resident.fullName,
+      relationship: result.resident.relationship,
+    },
+  });
+
   return result.resident;
 }
 
@@ -99,5 +114,20 @@ export async function updateResidencyStatus(residentIdInput, input, userId) {
   if (!resident) {
     throw new AppError(404, "Không tìm thấy nhân khẩu.");
   }
+
+  await domainEventBus.publish(DOMAIN_EVENTS.RESIDENCY_EVENT_CREATED, {
+    actorId: userId,
+    action: "UPDATE",
+    entityType: "RESIDENCY_EVENT",
+    entityId: resident.id,
+    newValues: {
+      roomNumber: resident.roomNumber,
+      fullName: resident.fullName,
+      status: event.status,
+      startDate: event.startDate,
+      endDate: event.endDate,
+    },
+  });
+
   return resident;
 }

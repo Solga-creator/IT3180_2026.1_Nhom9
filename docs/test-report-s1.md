@@ -48,7 +48,7 @@ Tài liệu này tổng hợp **Báo cáo kiểm thử (Mục 9)**: **Test Execu
 ## 3. Minh chứng thực thi (Test & Build Evidence — Mục 9.3)
 
 ### 3.1. Log thực thi Unit & Functional Tests (`cd backend && npm test`)
-- Toàn bộ **34/34** unit & functional test cases trong `backend/tests/*.test.js` đạt `PASS` (`0 fail`).
+- Toàn bộ **40/40** unit & functional test cases trong `backend/tests/*.test.js` đạt `PASS` (`0 fail`).
 
 ### 3.2. Log thực thi HTTP API Integration Tests (`cd backend && npm run test:e2e`)
 - Toàn bộ **7/7** integration test cases trong `backend/tests/*.integration.js` đạt `PASS` (`0 fail`).

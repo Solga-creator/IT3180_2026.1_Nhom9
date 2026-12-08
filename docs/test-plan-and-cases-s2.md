@@ -1,6 +1,6 @@
 # Kế hoạch Kiểm thử & Bộ Test Cases Chuẩn bị cho Sprint 2 (Test Plan & Cases S2 — Planned)
 
-> **Trạng thái:** Tài liệu chuẩn bị trước khi triển khai code Sprint 2 (TDD/BDD). Nhóm SE09 hiện đã hoàn thành **100% kiểm thử Sprint 1 (`48/48` PASS)** và **chưa bắt đầu thực thi Sprint 2 (`0/11 US`)**.
+> **Trạng thái:** Đã triển khai mã nguồn Sprint 2 (11/11 US) và bộ test tự động tương ứng trong `backend/tests/sprint2Validation.test.js`, `backend/tests/sprint2Services.test.js` và `backend/tests/sprint2Api.integration.js`.
 
 ---
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 2. Bộ Functional Test Cases Trọng tâm (22 FTC cho 11 US Sprint 2)
+## 2. Bộ Functional Test Cases Trọng tâm (19 FTC cho 11 US Sprint 2)
 
 | Mã TC | US ID | Tình huống kiểm thử | Dữ liệu đầu vào | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|---|

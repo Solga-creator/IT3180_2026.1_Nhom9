@@ -9,9 +9,11 @@
 - **US-003:** Tìm hồ sơ hộ/nhân khẩu theo số phòng hoặc họ tên.
 - **US-004:** Ghi tình trạng tạm trú, tạm vắng, chuyển đi, chuyển đến và lưu lịch sử.
 - **US-005:** Xuất file Excel danh sách nhân khẩu theo trạng thái cư trú hiện tại, kèm căn hộ trong hồ sơ.
+- **US-006 – US-014:** Chốt đơn giá phí dịch vụ/quản lý theo $\text{m}^2$, tạo đợt đóng góp tự nguyện, sinh bảng thu đầu tháng, in giấy báo phí, ghi nhận thu phí bắt buộc & in biên lai, ghi nhận ủng hộ tự nguyện, lọc công nợ chưa nộp đủ, tra cứu lịch sử đóng tiền theo căn và xuất báo cáo Excel tổng hợp theo loại phí và quỹ.
 - **US-015:** Quản trị viên cấp và quản lý tài khoản thành viên BQT.
 - **US-016:** Đăng nhập bằng tài khoản được cấp; API và trang nghiệp vụ yêu cầu xác thực.
 - **US-017:** Thành viên cập nhật hồ sơ của mình và đổi mật khẩu sau khi xác minh mật khẩu hiện tại.
+- **US-018 – US-019:** Quản trị viên gán vai trò chi tiết (`ADMIN`, `ACCOUNTANT`, `TREASURER`, `BQT`) và theo dõi nhật ký kiểm toán hệ thống.
 
 ## Kiến trúc và công nghệ
 
@@ -79,17 +81,40 @@ Các API dùng JSON, ngoại trừ phản hồi xuất Excel là dữ liệu nh�
 | `GET` | `/api/health` | Công khai | Không có; kiểm tra backend còn hoạt động |
 | `POST` | `/api/auth/login` | Công khai | `username`, `password`; trả token và thông tin user |
 | `GET` | `/api/auth/me` | Đã đăng nhập | Không có; trả user của token hiện tại |
-| `PATCH` | `/api/auth/profile` | Đã đăng nhập | `fullName`, `phone` |
+| `GET` | `/api/auth/residence` | `RESIDENT` | Không có; trả căn hộ và quan hệ với chủ hộ của cư dân đang đăng nhập |
+| `PATCH` | `/api/auth/profile` | `ADMIN` / `BQT` | `fullName`, `phone` |
 | `POST` | `/api/auth/password` | Đã đăng nhập | `currentPassword`, `newPassword` |
-| `POST` | `/api/accounts` | ADMIN | `username`, `fullName`, `password` |
-| `GET` | `/api/accounts` | ADMIN | Không có; trả danh sách tài khoản |
-| `DELETE` | `/api/accounts/:id` | ADMIN | ID tài khoản nằm trên URL |
-| `GET` | `/api/apartments` | Đã đăng nhập | Không có; trả danh mục căn hộ (US-001) |
-| `POST` | `/api/apartments` | Đã đăng nhập | `roomNumber`, `area`; lưu căn hộ mới (US-001) |
-| `GET` | `/api/residents?search=` | Đã đăng nhập | Tùy chọn `search`; tìm theo số phòng hoặc họ tên (US-003), kèm lịch sử cư trú |
-| `GET` | `/api/residents/export?status=` | Đã đăng nhập | Bắt buộc `status` thuộc một trong năm trạng thái cư trú; trả file `.xlsx` (US-005) |
-| `POST` | `/api/residents` | Đã đăng nhập | `apartmentId`, `fullName`, `birthDate`, `relationship`; lưu chủ hộ/nhân khẩu (US-002) |
-| `POST` | `/api/residents/:id/residency-events` | Đã đăng nhập | `status`, `startDate`, `endDate`; cập nhật trạng thái và lưu lịch sử (US-004) |
+| `POST` | `/api/accounts` | `ADMIN` | `username`, `fullName`, `password` |
+| `GET` | `/api/accounts` | `ADMIN` | Không có; trả danh sách tài khoản `ADMIN` và `BQT` |
+| `DELETE` | `/api/accounts/:id` | `ADMIN` | ID tài khoản nằm trên URL |
+| `GET` | `/api/resident-accounts/candidates` | `ADMIN` / `BQT` | Không có; danh sách nhân khẩu chưa có tài khoản đăng nhập |
+| `GET` | `/api/resident-accounts` | `ADMIN` / `BQT` | Không có; danh sách tài khoản cư dân đã cấp |
+| `POST` | `/api/resident-accounts` | `ADMIN` / `BQT` | `residentId`, `username`, `password`; cấp tài khoản cư dân (`RESIDENT`) |
+| `DELETE` | `/api/resident-accounts/:id` | `ADMIN` / `BQT` | Xóa tài khoản đăng nhập cư dân (giữ nguyên hồ sơ nhân khẩu) |
+| `GET` | `/api/apartments` | `ADMIN` / `BQT` | Không có; trả danh mục căn hộ (US-001) |
+| `POST` | `/api/apartments` | `ADMIN` / `BQT` | `roomNumber`, `area`; lưu căn hộ mới (US-001) |
+| `GET` | `/api/residents?search=` | `ADMIN` / `BQT` | Tùy chọn `search`; tìm theo số phòng hoặc họ tên (US-003), kèm lịch sử cư trú |
+| `GET` | `/api/residents/export?status=` | `ADMIN` / `BQT` | Bắt buộc `status` thuộc một trong năm trạng thái cư trú; trả file `.xlsx` (US-005) |
+| `POST` | `/api/residents` | `ADMIN` / `BQT` | `apartmentId`, `fullName`, `birthDate`, `relationship`; lưu chủ hộ/nhân khẩu (US-002) |
+| `POST` | `/api/residents/:id/residency-events` | `ADMIN` / `BQT` | `status`, `startDate`, `endDate`; cập nhật trạng thái và lưu lịch sử (US-004) |
+| `PATCH` | `/api/accounts/:id/role` | `ADMIN` | `role` (`ADMIN`/`ACCOUNTANT`/`TREASURER`/`BQT`); gán vai trò chi tiết (US-018) |
+| `GET` | `/api/fees/rates` | Nhân sự BQT | Lấy đơn giá phí dịch vụ/quản lý hiện hành và lịch sử cập nhật (US-006) |
+| `PUT` | `/api/fees/rates` | `ADMIN` / `ACCOUNTANT` | `serviceFee`, `managementFee`, `effectiveFrom`; chốt đơn giá mới (US-006) |
+| `GET` | `/api/campaigns` | Nhân sự BQT | Danh sách các đợt đóng góp tự nguyện (US-007) |
+| `POST` | `/api/campaigns` | Nhân sự BQT | `name`, `fundCode`, `startDate`, `endDate`, `description` (US-007) |
+| `PATCH` | `/api/campaigns/:id/status` | Nhân sự BQT | `status` (`OPEN`/`CLOSED`); đóng/mở đợt vận động |
+| `GET` | `/api/billing-periods` | Nhân sự BQT | Danh sách kỳ thu đã sinh (US-008) |
+| `POST` | `/api/billing-periods/generate` | `ADMIN` / `ACCOUNTANT` | `periodCode` (`YYYY-MM`); sinh bảng thu đầu tháng cho toàn bộ căn hộ (US-008) |
+| `GET` | `/api/billing-periods/:period/bills` | Nhân sự BQT | Bảng thu chi tiết của kỳ (US-008) |
+| `GET` | `/api/bills/unpaid` | Nhân sự BQT | Tùy chọn `?period=YYYY-MM`; danh sách căn chưa nộp đủ (US-012) |
+| `GET` | `/api/bills/:billId/notice` | Nhân sự BQT | Dữ liệu Giấy báo phí theo căn hộ (US-009) |
+| `POST` | `/api/payments` | `ADMIN` / `TREASURER` | `apartmentBillId`, `amount`, `paymentMethod`, `payerName`; ghi thu phí & sinh biên lai (US-010) |
+| `GET` | `/api/contributions` | Nhân sự BQT | Tùy chọn `?campaignId=`; danh sách khoản ủng hộ tự nguyện (US-011) |
+| `POST` | `/api/contributions` | `ADMIN` / `TREASURER` | `campaignId`, `apartmentId`, `amount`, `paymentMethod`, `contributorName` (US-011) |
+| `GET` | `/api/apartments/:id/payments` | Nhân sự BQT | Lịch sử đóng phí bắt buộc & ủng hộ tự nguyện của căn hộ (US-013) |
+| `GET` | `/api/reports/collections` | Nhân sự BQT | Tổng hợp thu theo loại phí & theo quỹ (US-014) |
+| `GET` | `/api/reports/collections/export` | `ADMIN` / `ACCOUNTANT` | Tùy chọn `?period=YYYY-MM`; xuất báo cáo Excel `.xlsx` (US-014) |
+| `GET` | `/api/audit-logs` | `ADMIN` | Tùy chọn `?entity=&action=`; xem nhật ký kiểm toán hệ thống (US-019) |
 
 Frontend gửi JWT trong header `Authorization: Bearer <token>` cho API cần đăng nhập. Backend luôn tự kiểm tra token và role; ẩn route ở frontend chỉ nhằm điều hướng giao diện, không thay thế kiểm tra quyền phía server.
 
@@ -174,7 +199,7 @@ Chạy API integration tests:
 npm run test:e2e
 ```
 
-Các test API hiện có bao phủ luồng US-001 và xuất Excel US-005; US-002–US-004 chưa có automated test riêng.
+Các bộ test tự động hiện bao phủ đầy đủ cả 8 User Stories của Sprint 1 (`US-001`–`US-005`, `US-015`–`US-017`) và 11 User Stories của Sprint 2 (`US-006`–`US-014`, `US-018`–`US-019`); riêng tính năng mở rộng cấp tài khoản cư dân (`/api/resident-accounts/*`, `/api/auth/residence`) hiện chưa có automated test riêng.
 
 Kiểm tra frontend:
 

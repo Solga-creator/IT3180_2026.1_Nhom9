@@ -2,6 +2,9 @@ import express from "express";
 import cors from "cors";
 import apiRoutes from "./api/routes/index.js";
 import { debug } from "./helpers/debug.js";
+import { registerDomainObservers } from "./observers/index.js";
+
+registerDomainObservers();
 
 const app = express();
 const extraOrigins = (process.env.CORS_ORIGIN || "")

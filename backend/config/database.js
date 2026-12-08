@@ -22,7 +22,7 @@ export async function migrate() {
       full_name VARCHAR(120) NOT NULL,
       phone VARCHAR(30) NULL,
       password_hash VARCHAR(255) NOT NULL,
-      role ENUM('ADMIN', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT',
+      role ENUM('ADMIN', 'ACCOUNTANT', 'TREASURER', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT',
       resident_id INT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
@@ -46,9 +46,16 @@ export async function migrate() {
        AND table_name = 'users'
        AND column_name = 'role'`,
   );
-  if (roleColumn[0] && !String(roleColumn[0].columnType).includes("RESIDENT")) {
+  if (
+    roleColumn[0] &&
+    (
+      !String(roleColumn[0].columnType).includes("RESIDENT") ||
+      !String(roleColumn[0].columnType).includes("ACCOUNTANT") ||
+      !String(roleColumn[0].columnType).includes("TREASURER")
+    )
+  ) {
     await pool.query(
-      "ALTER TABLE users MODIFY role ENUM('ADMIN', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT'",
+      "ALTER TABLE users MODIFY role ENUM('ADMIN', 'ACCOUNTANT', 'TREASURER', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT'",
     );
   }
   const [residentColumn] = await pool.query(
@@ -169,4 +176,210 @@ export async function migrate() {
     `);
   }
   debug("migrated household and residency tables");
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS fee_types (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(120) NOT NULL,
+      calculation_unit VARCHAR(30) NOT NULL DEFAULT 'PER_SQM',
+      min_price DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+      max_price DECIMAL(12, 2) NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  await pool.query(`
+    INSERT IGNORE INTO fee_types (code, name, calculation_unit, min_price, max_price)
+    VALUES
+      ('SERVICE_FEE', 'Phí dịch vụ chung cư', 'PER_SQM', 2500.00, 16500.00),
+      ('MANAGEMENT_FEE', 'Phí quản lý chung cư', 'PER_SQM', 7000.00, NULL)
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS fee_rate_configs (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      fee_type_id INT NOT NULL,
+      unit_price DECIMAL(12, 2) NOT NULL,
+      effective_from DATE NOT NULL,
+      updated_by INT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_fee_rate_lookup (fee_type_id, effective_from, id),
+      CONSTRAINT fk_fee_rate_type
+        FOREIGN KEY (fee_type_id) REFERENCES fee_types(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_fee_rate_user
+        FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE SET NULL
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS billing_periods (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      period_code VARCHAR(7) NOT NULL UNIQUE,
+      month TINYINT NOT NULL,
+      year SMALLINT NOT NULL,
+      status ENUM('OPEN', 'CLOSED') NOT NULL DEFAULT 'OPEN',
+      generated_by INT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_billing_period_user
+        FOREIGN KEY (generated_by) REFERENCES users(id)
+        ON DELETE SET NULL
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS apartment_bills (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      billing_period_id INT NOT NULL,
+      apartment_id INT NOT NULL,
+      household_id INT NULL,
+      area_snapshot DECIMAL(10, 2) NOT NULL,
+      total_due DECIMAL(14, 2) NOT NULL,
+      total_paid DECIMAL(14, 2) NOT NULL DEFAULT 0.00,
+      debt_amount DECIMAL(14, 2) NOT NULL,
+      status ENUM('UNPAID', 'PARTIAL', 'PAID') NOT NULL DEFAULT 'UNPAID',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_bill_period_apartment (billing_period_id, apartment_id),
+      CONSTRAINT fk_bill_period
+        FOREIGN KEY (billing_period_id) REFERENCES billing_periods(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_bill_apartment
+        FOREIGN KEY (apartment_id) REFERENCES apartments(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_bill_household
+        FOREIGN KEY (household_id) REFERENCES households(id)
+        ON DELETE SET NULL
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS apartment_bill_items (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      apartment_bill_id INT NOT NULL,
+      fee_type_id INT NOT NULL,
+      unit_price DECIMAL(12, 2) NOT NULL,
+      area_snapshot DECIMAL(10, 2) NOT NULL,
+      amount DECIMAL(14, 2) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_bill_item_bill
+        FOREIGN KEY (apartment_bill_id) REFERENCES apartment_bills(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_bill_item_type
+        FOREIGN KEY (fee_type_id) REFERENCES fee_types(id)
+        ON DELETE RESTRICT
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS fee_payments (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      apartment_bill_id INT NOT NULL,
+      apartment_id INT NOT NULL,
+      amount DECIMAL(14, 2) NOT NULL,
+      payment_method ENUM('CASH', 'BANK_TRANSFER') NOT NULL,
+      payer_name VARCHAR(120) NOT NULL,
+      recorded_by INT NULL,
+      paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      note VARCHAR(255) NULL,
+      INDEX idx_fee_payments_bill (apartment_bill_id, paid_at),
+      INDEX idx_fee_payments_apartment (apartment_id, paid_at),
+      CONSTRAINT fk_fee_payment_bill
+        FOREIGN KEY (apartment_bill_id) REFERENCES apartment_bills(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_fee_payment_apartment
+        FOREIGN KEY (apartment_id) REFERENCES apartments(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_fee_payment_user
+        FOREIGN KEY (recorded_by) REFERENCES users(id)
+        ON DELETE SET NULL
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS payment_receipts (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      receipt_number VARCHAR(50) NOT NULL UNIQUE,
+      doc_type ENUM('NOTICE', 'RECEIPT') NOT NULL,
+      apartment_bill_id INT NOT NULL,
+      fee_payment_id INT NULL,
+      issued_by INT NULL,
+      issued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_receipt_bill
+        FOREIGN KEY (apartment_bill_id) REFERENCES apartment_bills(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_receipt_payment
+        FOREIGN KEY (fee_payment_id) REFERENCES fee_payments(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_receipt_user
+        FOREIGN KEY (issued_by) REFERENCES users(id)
+        ON DELETE SET NULL
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS voluntary_campaigns (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(150) NOT NULL,
+      fund_code VARCHAR(50) NOT NULL UNIQUE,
+      description TEXT NULL,
+      start_date DATE NOT NULL,
+      end_date DATE NOT NULL,
+      status ENUM('OPEN', 'CLOSED') NOT NULL DEFAULT 'OPEN',
+      created_by INT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT fk_campaign_user
+        FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE SET NULL
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS voluntary_contributions (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      campaign_id INT NOT NULL,
+      apartment_id INT NOT NULL,
+      household_id INT NULL,
+      amount DECIMAL(14, 2) NOT NULL,
+      payment_method ENUM('CASH', 'BANK_TRANSFER') NOT NULL DEFAULT 'CASH',
+      contributor_name VARCHAR(120) NOT NULL,
+      recorded_by INT NULL,
+      contributed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      note VARCHAR(255) NULL,
+      INDEX idx_contributions_campaign (campaign_id, contributed_at),
+      INDEX idx_contributions_apartment (apartment_id, contributed_at),
+      CONSTRAINT fk_contribution_campaign
+        FOREIGN KEY (campaign_id) REFERENCES voluntary_campaigns(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_contribution_apartment
+        FOREIGN KEY (apartment_id) REFERENCES apartments(id)
+        ON DELETE CASCADE,
+      CONSTRAINT fk_contribution_household
+        FOREIGN KEY (household_id) REFERENCES households(id)
+        ON DELETE SET NULL,
+      CONSTRAINT fk_contribution_user
+        FOREIGN KEY (recorded_by) REFERENCES users(id)
+        ON DELETE SET NULL
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      actor_id INT NULL,
+      action VARCHAR(30) NOT NULL,
+      entity_type VARCHAR(40) NOT NULL,
+      entity_id INT NULL,
+      old_values JSON NULL,
+      new_values JSON NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_audit_entity_time (entity_type, created_at),
+      CONSTRAINT fk_audit_actor
+        FOREIGN KEY (actor_id) REFERENCES users(id)
+        ON DELETE SET NULL
+    )
+  `);
+  debug("migrated sprint 2 billing, voluntary, and audit tables");
 }

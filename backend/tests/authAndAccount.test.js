@@ -61,7 +61,7 @@ test("US-015 Service: Cấp tài khoản mới và lấy danh sách tài khoản
       return [[], []];
     }
     if (/INSERT INTO users/i.test(sql)) return [{ insertId: 9 }, []];
-    if (/FROM users\s+ORDER BY id ASC/i.test(sql)) {
+    if (/FROM users\s+WHERE role <> 'RESIDENT'\s+ORDER BY id ASC/i.test(sql)) {
       return [[
         { id: 1, username: "admin", full_name: "Quản trị viên", role: "ADMIN", created_at: new Date("2026-11-04T00:00:00Z") },
         { id: 9, username: "ketoan01", full_name: "Trần Kế Toán", role: "BQT", created_at: new Date("2026-11-04T01:00:00Z") },

@@ -67,10 +67,20 @@ export async function listUsers() {
       role,
       created_at
      FROM users
-     WHERE role IN ('ADMIN', 'BQT')
+     WHERE role <> 'RESIDENT'
      ORDER BY id ASC`,
   );
   return rows;
+}
+
+export async function updateUserRole(id, role) {
+  await pool.query(
+    `UPDATE users
+     SET role = ?
+     WHERE id = ?`,
+    [role, id],
+  );
+  return findUserById(id);
 }
 
 export async function updateProfile(
