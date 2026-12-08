@@ -1,6 +1,6 @@
 # Bắt đầu từ đây — Tài liệu nhóm BlueMoon SE09
 
-Cập nhật 28/11/2026. Dành cho thành viên nhận việc, người review và người kiểm thử.
+Cập nhật 08/12/2026. Bản tích hợp local đã có cả 11 US SP2 trên nền SP1 của Vĩ. Đọc [bàn giao](sprint2-handover.md), [báo cáo kiểm thử](test-report-s2.md) và [truy vết](traceability-matrix-s2.md) để xem kết quả thực tế và các mục còn nghiệm thu. Những phần mô tả Planned dưới đây là bối cảnh kế hoạch ban đầu.
 
 ## Đọc trong lần đầu
 

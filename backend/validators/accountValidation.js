@@ -21,6 +21,21 @@ export function validateAccountIssue(
   return null;
 }
 
+export const ASSIGNABLE_STAFF_ROLES = [
+  "ADMIN",
+  "ACCOUNTANT",
+  "TREASURER",
+  "BQT",
+];
+
+export function validateAccountRole(roleInput) {
+  const role = String(roleInput || "").trim();
+  if (!ASSIGNABLE_STAFF_ROLES.includes(role)) {
+    return "Vai trò tài khoản phải là ADMIN, ACCOUNTANT, TREASURER hoặc BQT.";
+  }
+  return null;
+}
+
 export function validateResidentAccount(usernameInput, passwordInput) {
   const username = String(usernameInput || "").trim();
   const password = String(passwordInput || "");

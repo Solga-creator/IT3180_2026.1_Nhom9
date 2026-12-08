@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
+import { formatRole } from "../utils/format.js";
 
 function formatDate(isoString) {
   if (!isoString) return "—";
@@ -19,6 +20,7 @@ function formatDate(isoString) {
 
 export default function HomePage() {
   const { user } = useAuth();
+  const canEdit = ["ADMIN", "BQT"].includes(user.role);
   const navigate = useNavigate();
   const [showAddForm, setShowAddForm] = useState(false);
   const [searchRoom, setSearchRoom] = useState("");
@@ -161,9 +163,9 @@ export default function HomePage() {
     <section>
       <h1>Quản lý căn hộ</h1>
       <p>
-        Xin chào <strong>{user.fullName}</strong> (
-        {user.role === "ADMIN" ? "Quản trị viên" : "Thành viên BQT"}). Chọn{" "}
-        <strong>Nhân khẩu</strong> trên dòng căn hộ để xem thành viên của riêng phòng đó.
+        Xin chào <strong>{user.fullName}</strong> ({formatRole(user.role)}).
+        Chọn <strong>Nhân khẩu</strong> trên dòng căn hộ để xem thành viên của
+        riêng phòng đó.
       </p>
 
       {error && (
@@ -198,6 +200,7 @@ export default function HomePage() {
         )}
         <button
           type="button"
+          disabled={!canEdit}
           onClick={() => setShowAddForm((prev) => !prev)}
         >
           {showAddForm ? "Ẩn form thêm" : "+ Thêm căn hộ"}
@@ -208,7 +211,8 @@ export default function HomePage() {
         <form className="card form" onSubmit={onSubmit}>
           <h2>Thêm căn hộ mới</h2>
           <p className="hint">
-            Nhập số phòng và diện tích thực tế (&gt; 0 m²) của căn hộ để quản lý nhân khẩu và tính phí.
+            Nhập số phòng và diện tích thực tế (&gt; 0 m²) của căn hộ để quản lý
+            nhân khẩu và tính phí.
           </p>
           <label>
             Số phòng
@@ -351,6 +355,7 @@ export default function HomePage() {
                         <button
                           type="button"
                           className="link"
+                          disabled={!canEdit}
                           onClick={() => startEdit(apt)}
                         >
                           Sửa
@@ -358,6 +363,7 @@ export default function HomePage() {
                         <button
                           type="button"
                           className="danger"
+                          disabled={!canEdit}
                           onClick={() => setConfirmDeleteId(apt.id)}
                         >
                           Xóa

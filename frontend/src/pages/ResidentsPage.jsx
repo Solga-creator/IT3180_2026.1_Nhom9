@@ -1,3 +1,4 @@
+import { useAuth } from "../contexts/useAuth.js";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../services/api.js";
@@ -45,12 +46,15 @@ function buildResidentsQuery({
   const trimmedSearch = String(search || "").trim();
   if (trimmedSearch) query.set("search", trimmedSearch);
   if (apartmentId) query.set("apartmentId", String(apartmentId));
-  if (status && RESIDENCY_STATUSES.includes(status)) query.set("status", status);
+  if (status && RESIDENCY_STATUSES.includes(status))
+    query.set("status", status);
   if (includeHistory === false) query.set("includeHistory", "false");
   return query.size ? `?${query.toString()}` : "";
 }
 
 export default function ResidentsPage() {
+  const { user } = useAuth();
+  const canEdit = ["ADMIN", "BQT"].includes(user.role);
   const today = getBusinessDate();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -94,11 +98,15 @@ export default function ResidentsPage() {
     value: activeSearch,
   });
   const searchInput =
-    searchDraft.syncedSearch === activeSearch ? searchDraft.value : activeSearch;
+    searchDraft.syncedSearch === activeSearch
+      ? searchDraft.value
+      : activeSearch;
   const [actionFilterKey, setActionFilterKey] = useState(filterKey);
   const isCurrentActionScope = actionFilterKey === filterKey;
   const [rawSelectedResidentId, setSelectedResidentId] = useState(null);
-  const selectedResidentId = isCurrentActionScope ? rawSelectedResidentId : null;
+  const selectedResidentId = isCurrentActionScope
+    ? rawSelectedResidentId
+    : null;
   const [residencyStatus, setResidencyStatus] = useState("Thường trú");
   const [startDate, setStartDate] = useState(getBusinessDate);
   const [endDate, setEndDate] = useState("");
@@ -111,7 +119,9 @@ export default function ResidentsPage() {
   const [rawConfirmDeleteId, setConfirmDeleteId] = useState(null);
   const confirmDeleteId = isCurrentActionScope ? rawConfirmDeleteId : null;
   const [rawConfirmHeadPayload, setConfirmHeadPayload] = useState(null);
-  const confirmHeadPayload = isCurrentActionScope ? rawConfirmHeadPayload : null;
+  const confirmHeadPayload = isCurrentActionScope
+    ? rawConfirmHeadPayload
+    : null;
   const [deletingId, setDeletingId] = useState(null);
   const [addingResident, setAddingResident] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -131,7 +141,12 @@ export default function ResidentsPage() {
     const normalizedId = String(targetAptId || "");
     const reqId = ++headCheckSeqRef.current;
     if (!normalizedId) {
-      setHeadCheck({ apartmentId: "", status: "idle", hasHead: null, error: "" });
+      setHeadCheck({
+        apartmentId: "",
+        status: "idle",
+        hasHead: null,
+        error: "",
+      });
       return;
     }
 
@@ -254,7 +269,14 @@ export default function ResidentsPage() {
     return () => {
       listRequestSeqRef.current += 1;
     };
-  }, [activeSearch, activeApartmentId, activeStatus, listRefresh, filterKey, loadKey]);
+  }, [
+    activeSearch,
+    activeApartmentId,
+    activeStatus,
+    listRefresh,
+    filterKey,
+    loadKey,
+  ]);
 
   async function onExport(event) {
     event.preventDefault();
@@ -307,7 +329,9 @@ export default function ResidentsPage() {
       headCheck.status !== "ready" ||
       headCheck.apartmentId !== String(apartmentId)
     ) {
-      setError("Đang xác định chủ hộ của căn hộ hoặc chưa tải được dữ liệu chủ hộ.");
+      setError(
+        "Đang xác định chủ hộ của căn hộ hoặc chưa tải được dữ liệu chủ hộ.",
+      );
       return;
     }
 
@@ -415,8 +439,12 @@ export default function ResidentsPage() {
 
   async function onConfirmMakeHead() {
     if (!confirmHeadPayload) return;
-    const { resident, fullName: nextName, birthDate: nextBirth, cccd: nextCccd } =
-      confirmHeadPayload;
+    const {
+      resident,
+      fullName: nextName,
+      birthDate: nextBirth,
+      cccd: nextCccd,
+    } = confirmHeadPayload;
     setError("");
     setMessage("");
     setBusy(true);
@@ -449,7 +477,9 @@ export default function ResidentsPage() {
     setDeletingId(resident.id);
     try {
       await api(`/api/residents/${resident.id}`, { method: "DELETE" });
-      setMessage(`Đã xóa nhân khẩu ${resident.fullName} (phòng ${resident.roomNumber}).`);
+      setMessage(
+        `Đã xóa nhân khẩu ${resident.fullName} (phòng ${resident.roomNumber}).`,
+      );
       setConfirmDeleteId(null);
       if (editingResidentId === resident.id) setEditingResidentId(null);
       if (selectedResidentId === resident.id) closeResidencyModal();
@@ -457,11 +487,17 @@ export default function ResidentsPage() {
         prev.filterKey === filterKey
           ? {
               ...prev,
-              residents: prev.residents.filter((item) => item.id !== resident.id),
+              residents: prev.residents.filter(
+                (item) => item.id !== resident.id,
+              ),
             }
           : prev,
       );
-      if (showAddForm && apartmentId && Number(apartmentId) === Number(resident.apartmentId)) {
+      if (
+        showAddForm &&
+        apartmentId &&
+        Number(apartmentId) === Number(resident.apartmentId)
+      ) {
         inspectApartmentHead(apartmentId);
       }
     } catch (delError) {
@@ -540,14 +576,17 @@ export default function ResidentsPage() {
     setBusy(true);
 
     try {
-      const data = await api(`/api/residents/${selectedResidentId}/residency-events`, {
-        method: "POST",
-        body: JSON.stringify({
-          status: residencyStatus,
-          startDate,
-          endDate,
-        }),
-      });
+      const data = await api(
+        `/api/residents/${selectedResidentId}/residency-events`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            status: residencyStatus,
+            startDate,
+            endDate,
+          }),
+        },
+      );
       const movedOutOfFilter =
         activeStatus && data.resident.currentStatus !== activeStatus;
       setMessage(
@@ -581,7 +620,8 @@ export default function ResidentsPage() {
     : "";
   const isCheckingSelectedHead =
     Boolean(apartmentId) &&
-    (headCheck.status === "loading" || headCheck.apartmentId !== String(apartmentId));
+    (headCheck.status === "loading" ||
+      headCheck.apartmentId !== String(apartmentId));
   const hasHeadCheckError =
     Boolean(apartmentId) &&
     headCheck.status === "error" &&
@@ -602,8 +642,16 @@ export default function ResidentsPage() {
         <strong>+ Thêm cư dân</strong> khi cần nhập chủ hộ hoặc thành viên mới.
       </p>
 
-      {error && <p className="error" role="alert">{error}</p>}
-      {message && <p className="ok" role="status">{message}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {message && (
+        <p className="ok" role="status">
+          {message}
+        </p>
+      )}
 
       <form className="search-form" onSubmit={onSearch}>
         <label>
@@ -628,7 +676,9 @@ export default function ResidentsPage() {
           >
             <option value="">Tất cả trạng thái</option>
             {RESIDENCY_STATUSES.map((status) => (
-              <option key={status} value={status}>{status}</option>
+              <option key={status} value={status}>
+                {status}
+              </option>
             ))}
           </select>
         </label>
@@ -647,7 +697,7 @@ export default function ResidentsPage() {
         )}
         <button
           type="button"
-          disabled={addingResident}
+          disabled={!canEdit || addingResident}
           onClick={toggleAddForm}
         >
           {showAddForm ? "Ẩn form thêm" : "+ Thêm cư dân"}
@@ -658,11 +708,7 @@ export default function ResidentsPage() {
         <p className="ok" role="status">
           Đang lọc riêng các nhân khẩu của{" "}
           <strong>Phòng {activeRoomLabel || activeApartmentId}</strong>.{" "}
-          <button
-            type="button"
-            className="link"
-            onClick={clearApartmentFilter}
-          >
+          <button type="button" className="link" onClick={clearApartmentFilter}>
             Xem tất cả các phòng
           </button>
         </p>
@@ -685,7 +731,9 @@ export default function ResidentsPage() {
             disabled={exporting}
           >
             {RESIDENCY_STATUSES.map((status) => (
-              <option key={status} value={status}>{status}</option>
+              <option key={status} value={status}>
+                {status}
+              </option>
             ))}
           </select>
         </label>
@@ -732,7 +780,12 @@ export default function ResidentsPage() {
               headCheck.hasHead === true
             }
             submitting={addingResident}
-            busy={addingResident || busy || isCheckingSelectedHead || hasHeadCheckError}
+            busy={
+              addingResident ||
+              busy ||
+              isCheckingSelectedHead ||
+              hasHeadCheckError
+            }
             loading={loading}
             onSubmit={onAddResident}
             onClose={() => {
@@ -756,15 +809,13 @@ export default function ResidentsPage() {
               Chủ hộ mới: <strong>{confirmHeadPayload.fullName}</strong>
             </p>
             <p className="hint">
-              Lưu ý nghiệp vụ: Khi xác nhận, chủ hộ cũ ({currentHeadName}) sẽ chuyển sang quan hệ{" "}
-              <strong>&quot;Khác&quot;</strong>. Bạn có thể bấm Sửa trên các thành viên trong hộ để cập nhật lại quan hệ với chủ hộ mới nếu cần.
+              Lưu ý nghiệp vụ: Khi xác nhận, chủ hộ cũ ({currentHeadName}) sẽ
+              chuyển sang quan hệ <strong>&quot;Khác&quot;</strong>. Bạn có thể
+              bấm Sửa trên các thành viên trong hộ để cập nhật lại quan hệ với
+              chủ hộ mới nếu cần.
             </p>
             <div className="row-actions">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onConfirmMakeHead}
-              >
+              <button type="button" disabled={busy} onClick={onConfirmMakeHead}>
                 {busy ? "Đang lưu…" : "Xác nhận đổi Chủ hộ"}
               </button>
               <button
@@ -819,7 +870,9 @@ export default function ResidentsPage() {
             <tbody>
               {residents.map((resident) => (
                 <tr key={resident.id}>
-                  <td><strong>{resident.roomNumber}</strong></td>
+                  <td>
+                    <strong>{resident.roomNumber}</strong>
+                  </td>
                   <td>
                     {editingResidentId === resident.id ? (
                       <div style={{ display: "grid", gap: "0.4rem" }}>
@@ -845,16 +898,19 @@ export default function ResidentsPage() {
                         <strong>{resident.fullName}</strong>
                         <details>
                           <summary className="hint">
-                            Chi tiết & Lịch sử ({resident.residencyHistory.length})
+                            Chi tiết & Lịch sử (
+                            {resident.residencyHistory.length})
                           </summary>
                           <p className="hint" style={{ margin: "0.25rem 0" }}>
-                            Ngày sinh: <strong>{formatDateVN(resident.birthDate)}</strong>
+                            Ngày sinh:{" "}
+                            <strong>{formatDateVN(resident.birthDate)}</strong>
                             {" · "}
                             CCCD: <strong>{resident.cccd || "Chưa cấp"}</strong>
                             {resident.householdHeadName && (
                               <>
                                 {" · "}
-                                Chủ hộ: <strong>{resident.householdHeadName}</strong>
+                                Chủ hộ:{" "}
+                                <strong>{resident.householdHeadName}</strong>
                               </>
                             )}
                           </p>
@@ -863,10 +919,14 @@ export default function ResidentsPage() {
                               Chưa có lịch sử biến động cư trú.
                             </p>
                           ) : (
-                            <ul className="history-list" style={{ margin: "0.25rem 0" }}>
+                            <ul
+                              className="history-list"
+                              style={{ margin: "0.25rem 0" }}
+                            >
                               {resident.residencyHistory.map((item) => (
                                 <li key={item.id}>
-                                  {item.status}: {formatRangeVN(item.startDate, item.endDate)}
+                                  {item.status}:{" "}
+                                  {formatRangeVN(item.startDate, item.endDate)}
                                 </li>
                               ))}
                             </ul>
@@ -896,7 +956,10 @@ export default function ResidentsPage() {
                     {resident.statusStartDate && (
                       <span className="muted">
                         <br />
-                        {formatRangeVN(resident.statusStartDate, resident.statusEndDate)}
+                        {formatRangeVN(
+                          resident.statusStartDate,
+                          resident.statusEndDate,
+                        )}
                       </span>
                     )}
                   </td>
@@ -926,7 +989,9 @@ export default function ResidentsPage() {
                           disabled={deletingId === resident.id}
                           onClick={() => onDeleteResident(resident)}
                         >
-                          {deletingId === resident.id ? "Đang xóa…" : "Xác nhận xóa"}
+                          {deletingId === resident.id
+                            ? "Đang xóa…"
+                            : "Xác nhận xóa"}
                         </button>
                         <button
                           type="button"
@@ -941,6 +1006,7 @@ export default function ResidentsPage() {
                         <button
                           type="button"
                           className="link"
+                          disabled={!canEdit}
                           onClick={() => openResidencyModal(resident)}
                         >
                           Đổi cư trú
@@ -948,20 +1014,27 @@ export default function ResidentsPage() {
                         <button
                           type="button"
                           className="link"
+                          disabled={!canEdit}
                           onClick={() => startEditResident(resident)}
                         >
                           Sửa
                         </button>
                         <details>
-                          <summary className="hint" style={{ cursor: "pointer" }}>
+                          <summary
+                            className="hint"
+                            style={{ cursor: "pointer" }}
+                          >
                             Thêm ▾
                           </summary>
-                          <div className="row-actions" style={{ marginTop: "0.35rem" }}>
+                          <div
+                            className="row-actions"
+                            style={{ marginTop: "0.35rem" }}
+                          >
                             {resident.relationship !== "Chủ hộ" && (
                               <button
                                 type="button"
                                 className="link"
-                                disabled={busy}
+                                disabled={!canEdit || busy}
                                 onClick={() => {
                                   setActionFilterKey(filterKey);
                                   setConfirmDeleteId(null);
@@ -981,6 +1054,7 @@ export default function ResidentsPage() {
                               <button
                                 type="button"
                                 className="link"
+                                disabled={!canEdit}
                                 onClick={() =>
                                   navigate(
                                     `/resident-accounts?residentId=${resident.id}&room=${encodeURIComponent(resident.roomNumber)}`,
@@ -993,6 +1067,7 @@ export default function ResidentsPage() {
                             <button
                               type="button"
                               className="danger"
+                              disabled={!canEdit}
                               onClick={() => {
                                 setActionFilterKey(filterKey);
                                 setConfirmHeadPayload(null);

@@ -10,7 +10,9 @@
 
 **Spec:** [Thiết kế kỹ thuật S2](./sprint2-technical-base.md), [backlog và tiêu chí bổ sung](./product-vision-and-backlog.md), [test plan S2](./test-plan-and-cases-s2.md), [UI S2](./wireframes-sprint2-uiux.md), [bộ thiết kế mới](../design/bluemoon-ui-redesign/README.md).
 
-Ngày lập: **28/11/2026**. Trạng thái: **Planned — chưa triển khai các task bên dưới**. Người phụ trách và lịch là đề xuất dựa trên phân công backlog, chưa phải xác nhận của từng thành viên.
+Ngày lập: **28/11/2026**. Cập nhật **08/12/2026**: đã triển khai bản tích hợp local `integration/s2-all-on-s1` từ nền Vĩ `7ae122f` và toàn bộ phạm vi SP2 của Nhật `a14b2d4`. T01–T09 có code và kiểm chứng nghiệp vụ/DB, T10 có UI và kiểm tra desktop/mobile, T11 có DB suite/hiệu năng/restore; còn nghiệm thu bản in PDF và các kịch bản UX ghi trong [báo cáo](test-report-s2.md). Chưa commit/push/deploy hoặc đóng Sprint 2. Người phụ trách/lịch dưới đây là đề xuất lịch sử, chưa phải xác nhận từng thành viên.
+
+**Theo dõi bản tích hợp:** giữ checklist task nguyên bản để nhóm review, không đánh dấu các bước review/commit/đóng sprint chưa diễn ra. Tên file/hàm dự kiến bên dưới được hiện thực bằng `sprint2Routes.js` (HTTP adapter), các service nghiệp vụ, validation trong `financial.js` và `billingRepository.js` dùng chung connection/audit; xem [bản đồ thực tế](sprint2-handover.md). Các kiểm tra đỏ của toàn bộ tên test dự kiến chưa được chạy như một quy trình TDD từ đầu; không ghi lại lịch sử đó như đã thực hiện.
 
 ## Global Constraints
 
@@ -251,7 +253,7 @@ Các lệnh trong phần này là **lệnh sẽ chạy khi triển khai**, chưa
 2. Kế toán chốt giá, preview và phát hành hai kỳ; thử trùng kỳ/preview cũ để chứng minh chặn đúng.
 3. Thủ quỹ thu một phần, trả nợ kỳ trước, thử gửi lại cùng key và in lại.
 4. Hủy khoản thu nhầm, kiểm số dư; hủy/thay hóa đơn sai đủ điều kiện, giữ bản cũ.
-5. Chuyển hộ A → B; B không xem hay gánh nợ A; nhân sự xem được lịch sử.
+5. Đổi người đại diện trong cùng hộ; chứng từ cũ giữ snapshot; cư dân khác hộ/đã chuyển đi không xem được chứng từ.
 6. Ghi đóng góp, đóng đợt, hủy sai sót; so sánh công nợ bắt buộc không bị ảnh hưởng.
 7. Xuất Excel theo kỳ/tháng thực thu, đối chiếu bảng và totals; xem audit.
 8. Trình bày hồi quy S1, kết quả DB/concurrency, giao diện 390px, in, backup/restore và hiệu năng.

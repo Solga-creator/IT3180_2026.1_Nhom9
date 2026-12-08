@@ -1,3 +1,4 @@
+import ResidentBillingPanel from "../components/billing/ResidentBillingPanel.jsx";
 import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
 import { useAuth } from "../contexts/useAuth.js";
@@ -54,12 +55,15 @@ export default function ResidentHomePage() {
               Căn hộ: <strong>{residence.roomNumber}</strong>
               {residence.area ? ` (${residence.area} m²)` : ""}
               {" · "}
-              Chủ hộ: <strong>{residence.headName || residence.fullName}</strong>
+              Chủ hộ:{" "}
+              <strong>{residence.headName || residence.fullName}</strong>
               {" · "}
-              Số nhân khẩu đang cư trú: <strong>{residence.memberCount || 1}</strong>
+              Số nhân khẩu đang cư trú:{" "}
+              <strong>{residence.memberCount || 1}</strong>
             </p>
             <p className="muted">
-              Hồ sơ của bạn: {residence.fullName} ({residence.relationship}) · Trạng thái:{" "}
+              Hồ sơ của bạn: {residence.fullName} ({residence.relationship}) ·
+              Trạng thái:{" "}
               <strong>{residence.currentStatus || "Thường trú"}</strong>
             </p>
           </div>
@@ -79,14 +83,19 @@ export default function ResidentHomePage() {
                   <tbody>
                     {residence.members.map((member) => (
                       <tr key={member.id}>
-                        <td><strong>{member.fullName}</strong></td>
+                        <td>
+                          <strong>{member.fullName}</strong>
+                        </td>
                         <td>{member.relationship}</td>
                         <td>
                           {member.currentStatus}
                           {member.statusStartDate && (
                             <span className="muted">
                               <br />
-                              {formatRangeVN(member.statusStartDate, member.statusEndDate)}
+                              {formatRangeVN(
+                                member.statusStartDate,
+                                member.statusEndDate,
+                              )}
                             </span>
                           )}
                         </td>
@@ -98,7 +107,10 @@ export default function ResidentHomePage() {
 
               <details style={{ marginTop: "1rem" }}>
                 <summary>
-                  <strong>Xem chi tiết hồ sơ hành chính & lịch sử biến động cư trú của hộ</strong>
+                  <strong>
+                    Xem chi tiết hồ sơ hành chính & lịch sử biến động cư trú của
+                    hộ
+                  </strong>
                 </summary>
                 <div className="table-scroll" style={{ marginTop: "0.5rem" }}>
                   <table>
@@ -140,7 +152,9 @@ export default function ResidentHomePage() {
                             <tr key={item.id}>
                               <td>{item.residentName}</td>
                               <td>{item.status}</td>
-                              <td>{formatRangeVN(item.startDate, item.endDate)}</td>
+                              <td>
+                                {formatRangeVN(item.startDate, item.endDate)}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -152,6 +166,7 @@ export default function ResidentHomePage() {
           )}
         </>
       )}
+      <ResidentBillingPanel />
     </section>
   );
 }

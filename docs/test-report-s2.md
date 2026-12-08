@@ -1,107 +1,84 @@
-# Báo cáo thực thi kiểm thử Sprint 2
+# Kết quả kiểm tra bản tích hợp SP2 — 08/12/2026
 
-Cập nhật mẫu 28/11/2026. **Chưa thực thi Sprint 2; chưa có kết quả PASS hoặc nghiệm thu DB thật.** Đây là sổ kết quả, không thay thế [test plan](test-plan-and-cases-s2.md).
+## Phiên bản và môi trường
 
-## 1. Thông tin lần chạy
+Run `S2-INTEGRATION-20261208`, nhánh `integration/s2-all-on-s1` (working tree chưa commit), nền Vĩ `7ae122f`, nguồn Nhật `a14b2d4`. Chỉ kiểm DB tổng hợp riêng; không chạy seed/migration/reset/restore trên DB demo/Cloud.
 
-| Trường | Giá trị |
+Windows local, Node **v24.21.0**, MySQL **8.0.46**, kết nối loopback `127.0.0.1:3367`, timestamp UTC/ngày nghiệp vụ Việt Nam. Dependency giữ lockfile. Các DB `bluemoon_verify_s2_test`, `bluemoon_perf_s2_test`, `bluemoon_restore_s2_test`; UI dùng fixture riêng `bluemoon_integration_s2_test` với API 3337/Vite 5177.
+
+Baseline S1 trước tích hợp: 56 backend + 8 HTTP + 6 frontend đều qua, lint/build kiểm chứng qua. Không sửa secret hoặc môi trường dùng chung.
+
+## Kết quả tự động
+
+| Lệnh | Kết quả |
 |---|---|
-| Run ID / ngày giờ VN / người chạy | Chưa ghi nhận |
-| Commit / branch / working tree hoặc diff đính kèm | Chưa ghi nhận |
-| OS / Node / npm / phiên bản MySQL hoặc TiDB | Chưa ghi nhận |
-| Môi trường frontend/backend / DB thử (không secret) | Chưa ghi nhận |
-| Migration và mốc lịch sử đã áp dụng | Chưa ghi nhận |
-| Bộ fixture / clock thử / quyết định đã chốt | Chưa ghi nhận |
-| Lệnh chạy / cấu hình đã che secret | Chưa ghi nhận |
-| Log, ảnh, request/response, Excel/PDF | Chưa ghi nhận |
+| Backend `npm test` | 64/64 PASS, gồm toàn bộ 56 test S1 |
+| Backend `npm run test:e2e` | 10/10 PASS, gồm toàn bộ 8 HTTP test S1 |
+| Frontend `node --test tests/*.test.mjs` | 9/9 PASS, giữ 6 test S1; harness bổ sung role BQT, giữ các assertion chống stale response/draft |
+| Frontend `npm run lint` | Không báo lỗi/cảnh báo |
+| Frontend `npm run build` | PASS, 50 modules |
+| Backend `npm run test:db` | 21 subtest MySQL thật PASS; Node báo 22/22 gồm test cha |
+| Backend `npm run test:perf` | PASS trên fixture/điều kiện bên dưới |
+| `node tests/db/backupRestore.mjs` | PASS, đối soát cả 11 bảng/tổng tiền/vai trò/đăng nhập sau restore |
 
-Không ghi password, token, chuỗi kết nối có secret hoặc CCCD thật. DB thử phải được xác minh trước khi chạy migration/reset/restore.
+Không cộng số ca FTC trong thiết kế vào số test của runner. Các test SP2 cũ của nhánh nguồn không được dùng làm bằng chứng cho hành vi đã thay đổi; bộ mới kiểm hợp đồng của nền Vĩ.
 
-## 2. Tổng hợp hiện tại
+Các lỗi phát hiện và đã sửa trong lần tích hợp gồm: audit ngoài transaction; thiếu khóa/idempotency; replay sau đã đủ/hủy/đóng đợt; thu/VOID phân bổ sai; schema và API lệch kế hoạch; lộ chứng từ cư dân; quyền ghi SP1 quá rộng; conflict làm mất reset mật khẩu; totals sau phân trang; query COUNT bị trùng tên cột ngày; biểu mẫu giữ số tiền cũ sau VOID; thiếu lịch sử phiên bản hóa đơn và không phát hành lại được sau hủy riêng.
 
-| Phạm vi | Đã thực thi | Pass | Fail | Blocked | Chưa thực thi |
-|---|---:|---:|---:|---:|---:|
-| 43 ca chức năng FTC-S2 trong phạm vi | 0 | 0 | 0 | 0 | 43 |
-| E2E / OPS / PERF / UX | 0 | 0 | 0 | 0 | 4 |
+## Đối chiếu 45 FTC
 
-Đây là số **ca nghiệm thu trong kế hoạch**, không phải số unit test trong runner. Không báo tỷ lệ thành công khi chưa chạy. FTC-S2-27 và FTC-S2-30 nằm ngoài phạm vi, không tính vào 43 ca chức năng và 4 ca nghiệm thu (47 ca cần thực thi). Test mới bổ sung ngoài 47 ca phải được ghi riêng, cập nhật cả test plan và tổng số trước khi tổng hợp.
+`PASS` ở đây là kết quả hành vi được kiểm ở mức ghi bên dưới, không bao hàm mọi môi trường triển khai hoặc chứng nhận pháp lý về đơn giá. Các kỳ mẫu tháng 11 trong thiết kế được thay bằng kỳ hiện tại/tương lai khi chạy; không nới lỏng chặn sinh kỳ quá khứ.
 
-## 3. Kết quả từng ca
+| TC | Kết quả | Bằng chứng / giới hạn |
+|---|---|---|
+| 01 | PASS | Cấu hình giá thật, audit và giá đầu kỳ trong DB suite |
+| 02–03 | PASS | Service từ chối DV ngoài biên/QL dưới 7.000; unit kiểm biên hợp lệ |
+| 04–05 | PASS | DB tạo/đóng đợt, ngày đảo bị từ chối; UI tạo quỹ |
+| 06–07 | PASS | 810.000, bỏ căn trống; sinh đồng thời chỉ một kỳ đầy đủ |
+| 08 | Một phần | Nội dung snapshot và nợ trước kỳ có API/UI; PDF/khổ giấy chưa nghiệm thu |
+| 09–10 | PASS | Thu đủ/replay và 500.000 phân bổ 360.000/140.000; UI thu một phần |
+| 11 | PASS | Unit tiền 0/âm/lẻ; DB chặn vượt số nợ/thu đồng thời |
+| 12 | PASS | DB quỹ không giảm nợ; UI đóng góp 200.000 |
+| 13–14 | PASS | Tổng nợ nhiều kỳ, phân trang, lịch sử VALID/VOIDED; UI giữ bản hóa đơn hủy |
+| 15 | PASS | Đọc lại XLSX xác nhận DV 360.000, QL 140.000; workbook hai quỹ có 200.000/300.000, tổng cả phí/quỹ 1.000.000 |
+| 16–17 | PASS | Vai trò/HTTP, token bị thu hồi, 2 ADMIN thay quyền đồng thời |
+| 18–19 | PASS | Audit thu/VOID, lý do, lọc entityType/ISO time và quyền ADMIN |
+| 20–22 | PASS | Hai key khác không vượt nợ; cùng key chỉ một khoản; VOID và đọc lại không ghi tiền |
+| 23 | PASS | Snapshot phòng/diện tích/người nộp cũ giữ nguyên; đổi đại diện cùng hộ qua S1 DB regression |
+| 24 | PASS | Kỳ hóa đơn tương lai được thu trong tháng hiện tại; hai chế độ tổng hợp đúng |
+| 25–26 | PASS | Sai hộ/chuyển đi bị chặn; trigger làm audit lỗi rollback cả tiền/công nợ/sinh kỳ |
+| 27 | Ngoài phạm vi | DEC-03: không chuyển giao hộ A→B |
+| 28–29 | PASS | Kỳ quá khứ bị chặn; tạm vắng vẫn có phí, căn trống bỏ qua |
+| 30 | Ngoài phạm vi | DEC-02: không lịch sử diện tích/sinh bù quá khứ |
+| 31–33 | PASS | Revision/cancel/replace, chặn VALID payment, bảo vệ xóa dữ liệu tài chính; S1 CRUD DB thật |
+| 34 | PASS | UI thu nợ 310.000 kỳ 2026-12 rồi 100.000 kỳ 2027-01 trong cùng panel; giữ người nộp/chuyển khoản, hai biên lai riêng |
+| 35 | Một phần | Thu và đọc/in lại tách biệt; gọi in mở hộp native. Chưa kiểm hủy/lỗi bản in PDF hoàn chỉnh |
+| 36 | PASS | DB cùng key concurrent; đổi amount/bill/method/note bị chặn, contribution có replay |
+| 37 | Một phần | Frontend lưu đúng key/payload theo actor qua reload; DB replay khi đủ/VOIDED. Chưa cắt mạng sau commit trên trình duyệt |
+| 38–39 | PASS | Stale/actor/purpose/expiry; rollback lỗi audit sau chèn batch; sinh kỳ đồng thời |
+| 40–41 | PASS | Quỹ CLOSED/hết hạn chặn thu mới; VOID lặp không giảm hai lần; role matrix |
+| 42–43 | PASS | Chính hộ/sai hộ/chuyển đi; biên tháng VN, cuối năm và làm tròn tiền |
+| 44 | Một phần | DB totals/filter/Excel cùng nguồn; loại tiền VOIDED; chưa diễn tập mọi tổ hợp bộ lọc trong UI |
+| 45 | Một phần | Batch sai kỳ bị chặn, chứng từ hủy có nhãn; chưa nghiệm thu 10 trang A4/A5 |
 
-| TC | Trạng thái | Run ID / kết quả thực tế | Bằng chứng / Bug ID |
-|---|---|---|---|
-| `FTC-S2-01` | Chưa thực thi | — | — |
-| `FTC-S2-02` | Chưa thực thi | — | — |
-| `FTC-S2-03` | Chưa thực thi | — | — |
-| `FTC-S2-04` | Chưa thực thi | — | — |
-| `FTC-S2-05` | Chưa thực thi | — | — |
-| `FTC-S2-06` | Chưa thực thi | — | — |
-| `FTC-S2-07` | Chưa thực thi | — | — |
-| `FTC-S2-08` | Chưa thực thi | — | — |
-| `FTC-S2-09` | Chưa thực thi | — | — |
-| `FTC-S2-10` | Chưa thực thi | — | — |
-| `FTC-S2-11` | Chưa thực thi | — | — |
-| `FTC-S2-12` | Chưa thực thi | — | — |
-| `FTC-S2-13` | Chưa thực thi | — | — |
-| `FTC-S2-14` | Chưa thực thi | — | — |
-| `FTC-S2-15` | Chưa thực thi | — | — |
-| `FTC-S2-16` | Chưa thực thi | — | — |
-| `FTC-S2-17` | Chưa thực thi | — | — |
-| `FTC-S2-18` | Chưa thực thi | — | — |
-| `FTC-S2-19` | Chưa thực thi | — | — |
-| `FTC-S2-20` | Chưa thực thi | — | — |
-| `FTC-S2-21` | Chưa thực thi | — | — |
-| `FTC-S2-22` | Chưa thực thi | — | — |
-| `FTC-S2-23` | Chưa thực thi | — | — |
-| `FTC-S2-24` | Chưa thực thi | — | — |
-| `FTC-S2-25` | Chưa thực thi | — | — |
-| `FTC-S2-26` | Chưa thực thi | — | — |
-| `FTC-S2-27` | Ngoài phạm vi v1.0 | DEC-02/03, chốt 28/11/2026 | Không tính vào tổng cần thực thi |
-| `FTC-S2-28` | Chưa thực thi | — | — |
-| `FTC-S2-29` | Chưa thực thi | — | — |
-| `FTC-S2-30` | Ngoài phạm vi v1.0 | DEC-02/03, chốt 28/11/2026 | Không tính vào tổng cần thực thi |
-| `FTC-S2-31` | Chưa thực thi | — | — |
-| `FTC-S2-32` | Chưa thực thi | — | — |
-| `FTC-S2-33` | Chưa thực thi | — | — |
-| `FTC-S2-34` | Chưa thực thi | — | — |
-| `FTC-S2-35` | Chưa thực thi | — | — |
-| `FTC-S2-36` | Chưa thực thi | — | — |
-| `FTC-S2-37` | Chưa thực thi | — | — |
-| `FTC-S2-38` | Chưa thực thi | — | — |
-| `FTC-S2-39` | Chưa thực thi | — | — |
-| `FTC-S2-40` | Chưa thực thi | — | — |
-| `FTC-S2-41` | Chưa thực thi | — | — |
-| `FTC-S2-42` | Chưa thực thi | — | — |
-| `FTC-S2-43` | Chưa thực thi | — | — |
-| `FTC-S2-44` | Chưa thực thi | — | — |
-| `FTC-S2-45` | Chưa thực thi | — | — |
-| `E2E-S2-01` | Chưa thực thi | — | — |
-| `OPS-S2-01` | Chưa thực thi | — | — |
-| `PERF-S2-01` | Chưa thực thi | — | — |
-| `UX-S2-01` | Chưa thực thi | — | — |
+## MySQL, hiệu năng và restore
 
-## 4. Lỗi và lần chạy lại
+Chi tiết [performance.json](evidence/s2-performance.json): 100 căn, 400 nhân khẩu, 6 kỳ, 600 hóa đơn, 1.000 khoản thu, 3 phiên; warm-up 9 request, sau đó 120 request gồm **80 đọc + 40 thu thật**. Lần chốt: p95 chung **13,29 ms**, đọc **10,24 ms**, thu **15,87 ms**; sinh kỳ chậm nhất **73,41 ms**, xuất Excel **37,29 ms**, trên Windows x64/i7-12800H/32 GiB RAM. Đạt ngưỡng local p95 <2s và sinh/Excel <10s. Không dùng số local để cam kết tốc độ Cloud. Các ca hai người thu cùng hóa đơn được kiểm riêng trong DB suite.
 
-| Bug ID / mức ảnh hưởng | TC/FX liên quan | Bước tái hiện và thực tế | Mong đợi | Bằng chứng | Người xử lý / phiên bản sửa | Kết quả chạy lại |
-|---|---|---|---|---|---|---|
-| Chưa ghi nhận | — | — | — | — | — | Chưa thực thi |
+Chi tiết [backup-restore.json](evidence/s2-backup-restore.json): dump nhất quán fixture, restore sang DB thử khác trong **634,93 ms**. Đối chiếu 11 bảng, 600 hóa đơn/1.000 khoản thu/1.007 audit; tổng phải thu **486.000.000**, đã thu **1.000.000**, nợ **485.000.000** bằng nhau trước/sau. Ba tài khoản tổng hợp đăng nhập lại đúng ADMIN/ACCOUNTANT/TREASURER. Mật khẩu/token/hash không đưa vào bằng chứng. Đây là restore fixture local, chưa là backup/restore môi trường dùng chung trước migration.
 
-Giữ kết quả cũ và thêm Run ID mới khi chạy lại; không ghi đè Fail thành Pass mà mất bằng chứng. Mỗi ca Pass/Fail phải có kết quả thực tế, không sao chép cột mong đợi làm bằng chứng.
+## Kiểm tra giao diện
 
-## 5. Nghiệm thu DB thật, vận hành và giao diện
+Đã thao tác bằng trình duyệt trên fixture: đăng nhập ADMIN/kế toán/cư dân; xem căn hộ S1; thu 500.000 và xác nhận phân bổ; in lại chứng từ; VOID khoản thu nhầm phục hồi nợ; resident chỉ thấy hộ 050; kế toán không sửa căn; tạo quỹ/ghi 200.000; báo cáo 500.000 bắt buộc + 200.000 tự nguyện = 700.000; hủy rồi phát hành lại căn 101, lịch sử v1 ĐÃ HỦY/v2 hiệu lực. Tại viewport 390×844 bảng thu không tràn ngang body (375/375 px vùng nội dung), bảng rộng cuộn bên trong.
 
-- [ ] Transaction/unique/khóa dòng: thu đồng thời, trùng key cùng/khác payload, replay sau commit/hủy.
-- [ ] Audit lỗi rollback thao tác; phát hành lỗi giữa batch không để kỳ nửa vời.
-- [ ] Migration 6 bảng chạy lại và tiếp tục sau lỗi; đổi đại diện cùng hộ giữ snapshot, chặn xóa dữ liệu có chứng từ. Không nghiệm thu chuyển giao hộ/lịch sử diện tích.
-- [ ] Backup trước migration/nghiệm thu và restore ít nhất một lần trên DB riêng: thời gian và đối chiếu dữ liệu/tổng tiền; ghi nhận kết quả thực tế. Chưa yêu cầu backup tự động/RPO/RTO.
-- [ ] Hiệu năng DEC-10/PERF-S2-01: 100 căn/400 nhân khẩu/6 kỳ/1.000 khoản thu/3 phiên, >=100 request sau warm-up; p95 API <2s, sinh kỳ/Excel <10s; kiểm hai người cùng thu, ghi máy/mạng/DB; chưa đo không ghi đạt.
-- [ ] UI desktop/390px, bàn phím/focus/Escape, retry, in A4/A5, Excel cùng bộ lọc.
-- [ ] Hồi quy S1 được chạy lại theo code tích hợp; không lấy báo cáo baseline cũ làm kết quả mới.
+Đã kiểm thêm thu hai kỳ liên tiếp: nợ 310.000 kỳ 2026-12 rồi 100.000 kỳ 2027-01 trong cùng panel, giữ người nộp/hình thức chuyển khoản, không tự dồn tiền và có hai biên lai riêng. Đã kiểm focus tự vào số tiền/lý do; Escape đóng hộp con trả focus về nút Hủy, đóng panel trả về nút mở trên bảng và giữ kỳ đang lọc.
 
-Checkbox trống nghĩa chưa có bằng chứng. Chỉ kết luận S2 Done theo [Definition of Done](sprint2-implementation-plan.md) khi đủ tiêu chí và người review xác nhận.
+Đã thấy hộp in native khi bấm In/Lưu PDF, nhưng nó chặn công cụ điều khiển nên chưa xác minh PDF/print preview. Chưa mô phỏng mạng mất sau commit trong trình duyệt; có unit retry và DB replay. Các mục này giữ ở trạng thái nghiệm thu một phần.
 
-## 6. Kết luận lần chạy
+## Việc còn lại để đóng sprint
 
-**Hiện tại: Chưa đủ bằng chứng nghiệm thu Sprint 2.**
+1. Kiểm print preview/PDF A4/A5 và lô 10 giấy báo, nhãn chứng từ hủy.
+2. Demo mất mạng sau commit trên trình duyệt; kiểm lại toàn bộ route S1 với checklist nhóm.
+3. Nhóm review diff/demo và nghiệm thu. Nếu triển khai từ DB schema 10 bảng của Nhật cần công cụ chuyển đổi có backup/đối soát riêng; bản này chủ động dừng khi phát hiện schema đó.
 
-Khi thực thi, ghi phạm vi đã đạt, ca fail/blocked/chưa chạy, rủi ro còn lại và người review/ngày/bằng chứng. Không dùng một dòng “all tests pass” thay cho kết quả chi tiết.
+Chưa commit/push, chưa deploy hoặc thay đổi DB dùng chung. **Chưa đánh dấu toàn bộ Sprint 2 Done.**

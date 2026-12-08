@@ -1,3 +1,4 @@
+import { recordAuditInTransaction } from "./billingRepository.js";
 import { pool } from "../config/database.js";
 import { getBusinessDate } from "../../shared/businessDate.mjs";
 
@@ -26,12 +27,17 @@ export function resolveEffectiveResidencyStatus(
     const activeEvent = events.find((ev) => {
       const start = String(ev.start_date || ev.startDate || "");
       const end = ev.end_date ?? ev.endDate ?? null;
-      return start && start <= referenceDate && (!end || String(end) >= referenceDate);
+      return (
+        start &&
+        start <= referenceDate &&
+        (!end || String(end) >= referenceDate)
+      );
     });
     if (activeEvent) {
       return {
         currentStatus: activeEvent.status,
-        statusStartDate: activeEvent.start_date || activeEvent.startDate || null,
+        statusStartDate:
+          activeEvent.start_date || activeEvent.startDate || null,
         statusEndDate: activeEvent.end_date ?? activeEvent.endDate ?? null,
       };
     }
@@ -63,7 +69,8 @@ export function resolveEffectiveResidencyStatus(
   if (
     fallback.statusEndDate &&
     String(fallback.statusEndDate) < referenceDate &&
-    (fallback.currentStatus === "Tạm vắng" || fallback.currentStatus === "Tạm trú")
+    (fallback.currentStatus === "Tạm vắng" ||
+      fallback.currentStatus === "Tạm trú")
   ) {
     return {
       currentStatus: "Thường trú",
@@ -320,7 +327,11 @@ export async function getEffectiveResidencyStatuses(
   return statusMap;
 }
 
-export async function listResidentsByStatus(status, searchInput = "", options = {}) {
+export async function listResidentsByStatus(
+  status,
+  searchInput = "",
+  options = {},
+) {
   const residents = await listResidents(searchInput, {
     status,
     apartmentId: options.apartmentId,
@@ -335,7 +346,7 @@ export async function listResidentsByStatus(status, searchInput = "", options = 
   }));
 }
 
-export async function createResident(input) {
+export async function createResident(input, actorId = null) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -406,6 +417,16 @@ export async function createResident(input) {
     }
 
     const resident = await getResidentById(result.insertId, connection);
+    if (actorId)
+      await recordAuditInTransaction(connection, {
+        actorId: actorId,
+        action: "CREATE",
+        entityType: "RESIDENT",
+        entityId: result.insertId,
+        beforeData: null,
+        afterData: resident,
+        summary: "CREATE hồ sơ cư trú",
+      });
     await connection.commit();
     return { resident };
   } catch (error) {
@@ -531,6 +552,16 @@ export async function createResidencyEvent(residentId, event, userId) {
       connection,
       referenceDate,
     );
+    if (userId)
+      await recordAuditInTransaction(connection, {
+        actorId: userId,
+        action: "UPDATE",
+        entityType: "RESIDENCY_EVENT",
+        entityId: residentId,
+        beforeData: beforeEffective,
+        afterData: resident,
+        summary: "UPDATE hồ sơ cư trú",
+      });
     await connection.commit();
     return resident;
   } catch (error) {
@@ -541,7 +572,7 @@ export async function createResidencyEvent(residentId, event, userId) {
   }
 }
 
-export async function updateResidentById(residentId, input) {
+export async function updateResidentById(residentId, input, actorId = null) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -577,7 +608,11 @@ export async function updateResidentById(residentId, input) {
       return { reason: "CANNOT_DEMOTE_HEAD_DIRECTLY" };
     }
 
-    if (input.relationship === "Chủ hộ" && household && household.head_resident_id !== residentId) {
+    if (
+      input.relationship === "Chủ hộ" &&
+      household &&
+      household.head_resident_id !== residentId
+    ) {
       if (household.head_resident_id) {
         await connection.query(
           `UPDATE residents
@@ -611,6 +646,16 @@ export async function updateResidentById(residentId, input) {
     );
 
     const resident = await getResidentById(residentId, connection);
+    if (actorId)
+      await recordAuditInTransaction(connection, {
+        actorId: actorId,
+        action: "UPDATE",
+        entityType: "RESIDENT",
+        entityId: residentId,
+        beforeData: current,
+        afterData: resident,
+        summary: "UPDATE hồ sơ cư trú",
+      });
     await connection.commit();
     return { resident };
   } catch (error) {
@@ -621,7 +666,7 @@ export async function updateResidentById(residentId, input) {
   }
 }
 
-export async function deleteResidentById(residentId) {
+export async function deleteResidentById(residentId, actorId = null) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -639,6 +684,21 @@ export async function deleteResidentById(residentId) {
     }
 
     const current = residents[0];
+    const [financial] = await connection.query(
+      "SELECT id FROM apartment_bills WHERE household_id=? LIMIT 1",
+      [current.household_id],
+    );
+    const [donations] = await connection.query(
+      "SELECT id FROM voluntary_contributions WHERE household_id=? LIMIT 1",
+      [current.household_id],
+    );
+    if (financial.length || donations.length) {
+      const err = new Error(
+        "Hộ đã có chứng từ tài chính; không thể xóa hồ sơ.",
+      );
+      err.statusCode = 409;
+      throw err;
+    }
     const [households] = await connection.query(
       `SELECT id, head_resident_id
        FROM households
@@ -690,6 +750,16 @@ export async function deleteResidentById(residentId) {
       );
     }
 
+    if (actorId)
+      await recordAuditInTransaction(connection, {
+        actorId: actorId,
+        action: "DELETE",
+        entityType: "RESIDENT",
+        entityId: residentId,
+        beforeData: current,
+        afterData: null,
+        summary: "DELETE hồ sơ cư trú",
+      });
     await connection.commit();
     return { fullName: current.full_name };
   } catch (error) {

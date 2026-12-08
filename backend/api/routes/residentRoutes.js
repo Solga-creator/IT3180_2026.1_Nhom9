@@ -8,10 +8,19 @@ import {
   exportResidents,
   updateResident,
 } from "../handlers/residentHandlers.js";
-import { requireAuth, requireStaff } from "../../middlewares/auth.js";
+import {
+  requireAuth,
+  requireStaff,
+  requireRoles,
+} from "../../middlewares/auth.js";
 
 const router = Router();
 router.use(requireAuth, requireStaff);
+router.use((req, res, next) =>
+  req.method === "GET"
+    ? next()
+    : requireRoles(["ADMIN", "BQT"])(req, res, next),
+);
 router.get("/export", exportResidents);
 router.get("/", getResidents);
 router.get("/:id/history", getResidentHistory);

@@ -50,14 +50,7 @@ export async function createUser({
       account_status
     )
     VALUES (?, ?, ?, ?, ?, ?)`,
-    [
-      username,
-      fullName,
-      passwordHash,
-      role,
-      residentId,
-      accountStatus,
-    ],
+    [username, fullName, passwordHash, role, residentId, accountStatus],
   );
   return result.insertId;
 }
@@ -100,29 +93,29 @@ export async function listUsers() {
       role,
       created_at
      FROM users
-     WHERE role IN ('ADMIN', 'BQT')
+     WHERE role <> 'RESIDENT'
      ORDER BY id ASC`,
   );
   return rows;
 }
 
-export async function updateProfile(
-  id,
-  {
-    fullName,
-    phone,
-  },
-) {
+export async function updateUserRole(id, role) {
+  await pool.query(
+    `UPDATE users
+     SET role = ?
+     WHERE id = ?`,
+    [role, id],
+  );
+  return findUserById(id);
+}
+
+export async function updateProfile(id, { fullName, phone }) {
   await pool.query(
     `UPDATE users
      SET full_name = ?,
          phone = ?
      WHERE id = ?`,
-    [
-      fullName,
-      phone || null,
-      id,
-    ],
+    [fullName, phone || null, id],
   );
   return findUserById(id);
 }
@@ -138,11 +131,7 @@ export async function updatePassword(
          token_version = COALESCE(token_version, 0) + 1,
          must_change_password = ?
      WHERE id = ?`,
-    [
-      passwordHash,
-      mustChangePassword ? 1 : 0,
-      id,
-    ],
+    [passwordHash, mustChangePassword ? 1 : 0, id],
   );
 }
 

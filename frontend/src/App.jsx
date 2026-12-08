@@ -8,32 +8,28 @@ import ProfilePage from "./pages/ProfilePage.jsx";
 import ResidentsPage from "./pages/ResidentsPage.jsx";
 import ResidentHomePage from "./pages/ResidentHomePage.jsx";
 import IssueResidentAccountPage from "./pages/IssueResidentAccountPage.jsx";
+import FeeRatesAndCampaignsPage from "./pages/FeeRatesAndCampaignsPage.jsx";
+import BillingAndDebtPage from "./pages/BillingAndDebtPage.jsx";
+import PaymentsAndContributionsPage from "./pages/PaymentsAndContributionsPage.jsx";
+import ReportsAndHistoryPage from "./pages/ReportsAndHistoryPage.jsx";
+import AuditLogsPage from "./pages/AuditLogsPage.jsx";
 
 function GuestOnly({ children }) {
-  const {
-    user,
-    ready,
-  } = useAuth();
+  const { user, ready } = useAuth();
   if (!ready) return <p className="muted">Đang tải…</p>;
   if (user) return <Navigate to="/" replace />;
   return children;
 }
 
 function RequireAuth({ children }) {
-  const {
-    user,
-    ready,
-  } = useAuth();
+  const { user, ready } = useAuth();
   if (!ready) return <p className="muted">Đang tải…</p>;
   if (!user) return <Navigate to="/login" replace />;
   return children;
 }
 
 function RequireStaff({ children }) {
-  const {
-    user,
-    ready,
-  } = useAuth();
+  const { user, ready } = useAuth();
   if (!ready) return <p className="muted">Đang tải…</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (user.role === "RESIDENT") return <Navigate to="/" replace />;
@@ -47,10 +43,7 @@ function HomeSwitch() {
 }
 
 function RequireAdmin({ children }) {
-  const {
-    user,
-    ready,
-  } = useAuth();
+  const { user, ready } = useAuth();
   if (!ready) return <p className="muted">Đang tải…</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== "ADMIN") return <Navigate to="/" replace />;
@@ -85,6 +78,38 @@ export default function App() {
           }
         />
         <Route
+          path="/fees-campaigns"
+          element={
+            <RequireStaff>
+              <FeeRatesAndCampaignsPage />
+            </RequireStaff>
+          }
+        />
+        <Route
+          path="/billing"
+          element={
+            <RequireStaff>
+              <BillingAndDebtPage />
+            </RequireStaff>
+          }
+        />
+        <Route
+          path="/payments"
+          element={
+            <RequireStaff>
+              <PaymentsAndContributionsPage />
+            </RequireStaff>
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            <RequireStaff>
+              <ReportsAndHistoryPage />
+            </RequireStaff>
+          }
+        />
+        <Route
           path="/resident-accounts"
           element={
             <RequireStaff>
@@ -98,6 +123,14 @@ export default function App() {
           element={
             <RequireAdmin>
               <IssueAccountPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/audit-logs"
+          element={
+            <RequireAdmin>
+              <AuditLogsPage />
             </RequireAdmin>
           }
         />

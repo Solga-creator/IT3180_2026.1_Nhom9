@@ -1,3 +1,4 @@
+import StaffRoleEditor from "../components/billing/StaffRoleEditor.jsx";
 import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
 import { useAuth } from "../contexts/useAuth.js";
@@ -61,6 +62,7 @@ export default function IssueAccountPage() {
   const [username, setUsername] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("BQT");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [users, setUsers] = useState([]);
@@ -100,6 +102,7 @@ export default function IssueAccountPage() {
           username,
           fullName,
           password,
+          role,
         }),
       });
       setMessage(`Đã cấp tài khoản ${data.user.username}.`);
@@ -190,6 +193,15 @@ export default function IssueAccountPage() {
             minLength={6}
           />
         </label>
+        <label>
+          Vai trò
+          <select value={role} onChange={(e) => setRole(e.target.value)}>
+            <option value="BQT">Thành viên BQT</option>
+            <option value="ACCOUNTANT">Kế toán</option>
+            <option value="TREASURER">Thủ quỹ</option>
+            <option value="ADMIN">Quản trị</option>
+          </select>
+        </label>
         <button type="submit" disabled={busy}>
           Cấp
         </button>
@@ -210,7 +222,11 @@ export default function IssueAccountPage() {
               <td>{account.username}</td>
               <td>{account.fullName}</td>
               <td>
-                {account.role === "ADMIN" ? "Quản trị" : "Thành viên BQT"}
+                <StaffRoleEditor
+                  account={account}
+                  currentUserId={user.id}
+                  onSaved={load}
+                />
               </td>
               <td>
                 <AccountActions

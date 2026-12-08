@@ -12,8 +12,14 @@ export async function exportResidents(req, res) {
   const buffer = await buildResidentExport(req.query.status, req.query.search, {
     apartmentId: req.query.apartmentId,
   });
-  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  res.setHeader("Content-Disposition", 'attachment; filename="danh-sach-nhan-khau.xlsx"');
+  res.setHeader(
+    "Content-Type",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  );
+  res.setHeader(
+    "Content-Disposition",
+    'attachment; filename="danh-sach-nhan-khau.xlsx"',
+  );
   res.setHeader("Cache-Control", "no-store");
   return res.send(Buffer.from(buffer));
 }
@@ -34,7 +40,7 @@ export async function getResidents(req, res) {
 }
 
 export async function createResident(req, res) {
-  const resident = await saveResident(req.body);
+  const resident = await saveResident(req.body, req.user.id);
   return res.status(201).json({
     success: true,
     resident,
@@ -42,7 +48,7 @@ export async function createResident(req, res) {
 }
 
 export async function updateResident(req, res) {
-  const resident = await editResident(req.params.id, req.body);
+  const resident = await editResident(req.params.id, req.body, req.user.id);
   return res.json({
     success: true,
     resident,
@@ -50,7 +56,7 @@ export async function updateResident(req, res) {
 }
 
 export async function deleteResident(req, res) {
-  const fullName = await removeResident(req.params.id);
+  const fullName = await removeResident(req.params.id, req.user.id);
   return res.json({
     success: true,
     fullName,

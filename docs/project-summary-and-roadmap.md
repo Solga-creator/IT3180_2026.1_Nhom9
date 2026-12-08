@@ -1,5 +1,7 @@
 # BlueMoon SE09 — Tổng hợp dự án và lộ trình triển khai
 
+> **Cập nhật 08/12/2026:** Bản tích hợp local đã có phạm vi cả 11 US SP2 trên nền SP1/kế hoạch của Vĩ. Unit/HTTP/frontend/MySQL thật và phép đo/restore local có kết quả; còn nghiệm thu PDF/UX và review nhóm. Đọc [bàn giao](sprint2-handover.md) và [báo cáo S2](test-report-s2.md). Phần khảo sát/lộ trình ngày 28/11 dưới đây giữ làm lịch sử; không dùng các câu “chưa có routes tài chính” làm trạng thái code hiện tại.
+
 Cập nhật: **28/11/2026**. Tài liệu tập hợp kết quả khảo sát code, dùng thử web, các sửa lỗi đã làm, phần thiết kế mới và kế hoạch tiếp theo. Đây là đầu mối đọc nhanh; bằng chứng chi tiết và quy tắc triển khai nằm trong các liên kết bên dưới.
 
 ## 1. Kết luận và trạng thái thực tế

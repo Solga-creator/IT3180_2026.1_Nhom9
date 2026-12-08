@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-08T12:25:17.074Z",
+  "source": "bluemoon_perf_s2_test",
+  "target": "bluemoon_restore_s2_test",
+  "restoreMs": 634.9313999999999,
+  "before": {
+    "counts": {
+      "users": 3,
+      "apartments": 100,
+      "households": 100,
+      "residents": 400,
+      "residency_events": 0,
+      "fee_rate_configs": 1,
+      "apartment_bills": 600,
+      "fee_payments": 1000,
+      "voluntary_campaigns": 0,
+      "voluntary_contributions": 0,
+      "audit_logs": 1007
+    },
+    "financialTotals": {
+      "due": 486000000,
+      "paid": 1000000,
+      "debt": 485000000
+    },
+    "roles": [
+      {
+        "role": "ADMIN",
+        "n": 1
+      },
+      {
+        "role": "ACCOUNTANT",
+        "n": 1
+      },
+      {
+        "role": "TREASURER",
+        "n": 1
+      }
+    ]
+  },
+  "after": {
+    "counts": {
+      "users": 3,
+      "apartments": 100,
+      "households": 100,
+      "residents": 400,
+      "residency_events": 0,
+      "fee_rate_configs": 1,
+      "apartment_bills": 600,
+      "fee_payments": 1000,
+      "voluntary_campaigns": 0,
+      "voluntary_contributions": 0,
+      "audit_logs": 1007
+    },
+    "financialTotals": {
+      "due": 486000000,
+      "paid": 1000000,
+      "debt": 485000000
+    },
+    "roles": [
+      {
+        "role": "ADMIN",
+        "n": 1
+      },
+      {
+        "role": "ACCOUNTANT",
+        "n": 1
+      },
+      {
+        "role": "TREASURER",
+        "n": 1
+      }
+    ]
+  },
+  "restoredLoginRoles": [
+    "ADMIN",
+    "ACCOUNTANT",
+    "TREASURER"
+  ],
+  "passed": true
+}

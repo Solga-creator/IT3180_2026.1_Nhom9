@@ -1,0 +1,100 @@
+import { paginated } from "../repositories/billingRepository.js";
+import { AppError } from "../helpers/AppError.js";
+import {
+  allow,
+  id,
+  text,
+  date,
+  transaction,
+  rowToCamel,
+} from "../helpers/financial.js";
+import {
+  one,
+  recordAuditInTransaction,
+} from "../repositories/billingRepository.js";
+import { residentHousehold } from "./residentBillingService.js";
+export async function getCampaigns(query = {}, actor) {
+  allow(actor, ["ADMIN", "BQT", "ACCOUNTANT", "TREASURER", "RESIDENT"]);
+  if (actor.role === "RESIDENT") await residentHousehold(actor);
+  if (query.status && !["OPEN", "CLOSED"].includes(query.status))
+    throw new AppError(400, "Trạng thái đợt không hợp lệ.");
+  const filter = query.status ? "WHERE c.status=?" : "",
+    params = query.status ? [query.status] : [];
+  const result = await paginated(
+    `SELECT c.*,
+ (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.status='VALID') total_contributed
+ FROM voluntary_campaigns c ${filter} ORDER BY c.start_date DESC,c.id DESC`,
+    params,
+    query,
+  );
+  for (const c of result.items) c.totalContributed = Number(c.totalContributed);
+  return result;
+}
+
+export async function createCampaign(input, actor) {
+  allow(actor, ["ADMIN", "BQT", "ACCOUNTANT"]);
+  const name = text(input?.name, "Tên đợt", 150, true),
+    fundCode = text(input?.fundCode, "Mã quỹ", 50, true).toUpperCase(),
+    description = text(input?.description, "Mô tả", 2000),
+    startDate = date(input?.startDate),
+    endDate = date(input?.endDate);
+  if (
+    name.length < 2 ||
+    !/^[A-Z0-9_]{2,50}$/.test(fundCode) ||
+    endDate < startDate
+  )
+    throw new AppError(400, "Tên, mã quỹ hoặc khoảng ngày không hợp lệ.");
+  return transaction(async (c) => {
+    const [result] = await c.query(
+      `INSERT INTO voluntary_campaigns(name,fund_code,description,start_date,end_date,created_by) VALUES(?,?,?,?,?,?)`,
+      [name, fundCode, description, startDate, endDate, actor.id],
+    );
+    const campaign = rowToCamel(
+      await one(
+        `SELECT *,DATE_FORMAT(start_date,'%Y-%m-%d') start_date,DATE_FORMAT(end_date,'%Y-%m-%d') end_date FROM voluntary_campaigns WHERE id=?`,
+        [result.insertId],
+        c,
+      ),
+    );
+    await recordAuditInTransaction(c, {
+      actorId: actor.id,
+      action: "CREATE",
+      entityType: "CAMPAIGN",
+      entityId: campaign.id,
+      afterData: campaign,
+      summary: "Tạo đợt vận động",
+    });
+    return { campaign };
+  });
+}
+export async function changeCampaignStatus(campaignId, status, actor) {
+  allow(actor, ["ADMIN", "BQT", "ACCOUNTANT"]);
+  if (status !== "CLOSED")
+    throw new AppError(400, "Chỉ cho phép đóng đợt; không mở lại đợt đã đóng.");
+  return transaction(async (c) => {
+    const n = id(campaignId),
+      before = await one(
+        "SELECT * FROM voluntary_campaigns WHERE id=? FOR UPDATE",
+        [n],
+        c,
+      );
+    if (!before) throw new AppError(404, "Không tìm thấy đợt.");
+    if (before.status === "CLOSED") return { campaign: rowToCamel(before) };
+    await c.query(`UPDATE voluntary_campaigns SET status='CLOSED' WHERE id=?`, [
+      n,
+    ]);
+    const campaign = rowToCamel(
+      await one("SELECT * FROM voluntary_campaigns WHERE id=?", [n], c),
+    );
+    await recordAuditInTransaction(c, {
+      actorId: actor.id,
+      action: "UPDATE",
+      entityType: "CAMPAIGN",
+      entityId: n,
+      beforeData: rowToCamel(before),
+      afterData: campaign,
+      summary: "Đóng đợt vận động",
+    });
+    return { campaign };
+  });
+}

@@ -112,6 +112,19 @@ export async function deleteEmptyApartmentById(id) {
       return { reason: "HAS_RESIDENTS" };
     }
 
+    const [bills] = await connection.query(
+      "SELECT id FROM apartment_bills WHERE apartment_id=? LIMIT 1",
+      [id],
+    );
+    const [contributions] = await connection.query(
+      "SELECT id FROM voluntary_contributions WHERE apartment_id=? LIMIT 1",
+      [id],
+    );
+    if (bills.length || contributions.length) {
+      const err = new Error("Căn hộ đã có chứng từ tài chính; không thể xóa.");
+      err.statusCode = 409;
+      throw err;
+    }
     await connection.query(
       `DELETE FROM apartments
        WHERE id = ?`,
@@ -127,5 +140,3 @@ export async function deleteEmptyApartmentById(id) {
     connection.release();
   }
 }
-
-

@@ -33,8 +33,11 @@ export async function exportResidents(status, search = "", options = {}) {
     throw new AppError(400, "Chọn trạng thái cư trú hợp lệ để xuất Excel.");
   }
 
-  if (options.apartmentId !== undefined &&
-      (!Number.isInteger(Number(options.apartmentId)) || Number(options.apartmentId) <= 0)) {
+  if (
+    options.apartmentId !== undefined &&
+    (!Number.isInteger(Number(options.apartmentId)) ||
+      Number(options.apartmentId) <= 0)
+  ) {
     throw new AppError(400, "Chọn căn hộ hợp lệ để xuất Excel.");
   }
   const residents = await listResidentsByStatus(status, search, options);
@@ -69,7 +72,7 @@ export async function exportResidents(status, search = "", options = {}) {
   return workbook.xlsx.writeBuffer();
 }
 
-export async function addResident(input) {
+export async function addResident(input, actorId = null) {
   const residentInput = {
     apartmentId: Number(input?.apartmentId),
     fullName: String(input?.fullName || "").trim(),
@@ -83,7 +86,7 @@ export async function addResident(input) {
     throw new AppError(400, validationError);
   }
 
-  const result = await createResident(residentInput);
+  const result = await createResident(residentInput, actorId);
   if (result.reason === "APARTMENT_NOT_FOUND") {
     throw new AppError(404, "Không tìm thấy căn hộ.");
   }
@@ -101,7 +104,7 @@ export async function addResident(input) {
   return result.resident;
 }
 
-export async function editResident(residentIdInput, input) {
+export async function editResident(residentIdInput, input, actorId = null) {
   const residentId = Number(residentIdInput);
   if (!Number.isInteger(residentId) || residentId <= 0) {
     throw new AppError(400, "Nhân khẩu không hợp lệ.");
@@ -121,7 +124,7 @@ export async function editResident(residentIdInput, input) {
     throw new AppError(400, validationError);
   }
 
-  const result = await updateResidentById(residentId, residentInput);
+  const result = await updateResidentById(residentId, residentInput, actorId);
   if (result.reason === "RESIDENT_NOT_FOUND") {
     throw new AppError(404, "Không tìm thấy nhân khẩu.");
   }
@@ -134,13 +137,13 @@ export async function editResident(residentIdInput, input) {
   return result.resident;
 }
 
-export async function removeResident(residentIdInput) {
+export async function removeResident(residentIdInput, actorId = null) {
   const residentId = Number(residentIdInput);
   if (!Number.isInteger(residentId) || residentId <= 0) {
     throw new AppError(400, "Nhân khẩu không hợp lệ.");
   }
 
-  const result = await deleteResidentById(residentId);
+  const result = await deleteResidentById(residentId, actorId);
   if (result.reason === "RESIDENT_NOT_FOUND") {
     throw new AppError(404, "Không tìm thấy nhân khẩu.");
   }

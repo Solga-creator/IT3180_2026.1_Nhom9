@@ -1,5 +1,9 @@
 # Tổng hợp Thay đổi (Changelog) — BlueMoon SE09
 
+## 08/12/2026 — Tích hợp SP2 trên nền SP1 của Vĩ (local)
+
+Nền `refactor/sprint1-review-and-sprint2-plan` (`7ae122f`), nguồn SP2 Nhật `feature/sprint2-billing-and-audit` (`a14b2d4`), nhánh tích hợp `integration/s2-all-on-s1`. Xử lý 16 conflict, giữ hardening/luồng SP1; triển khai cả 11 US SP2 theo DEC-01–11. Đưa schema về 6 bảng, preview/revision/snapshot, thu/VOID nguyên tử, chống trùng/đồng thời, quyền cư dân, công nợ/báo cáo và UI có panel. Đã kiểm unit/HTTP/frontend/MySQL thật, đo local và backup/restore. [Bàn giao](docs/sprint2-handover.md), [kết quả và việc còn nghiệm thu](docs/test-report-s2.md). Chưa commit/push/deploy hoặc đóng sprint. Các ghi chú ngày 28/11 bên dưới giữ nguyên làm lịch sử.
+
 > **Lần dọn Drive tiếp theo ngày 28/11/2026:** Theo yêu cầu lưu hiện vật ngoài GitHub, đã đưa 43 SVG trùng ở folder `figma-import` rời và 14 bản tài liệu repo cũ trong `01_Tai_lieu` của gói Drive vào thùng rác (57 file, không xóa vĩnh viễn). Hai folder chứa chúng còn rỗng do công cụ Trash chỉ hỗ trợ từng file. Đã sửa README native và index.html trên Drive, thêm `HUONG_DAN_THU_MUC_DRIVE.txt`. Bộ chuẩn 43 SVG và 18 Excel được đọc lại xác nhận còn đủ; nguồn sơ đồ/ảnh xuất không thiếu file theo đối chiếu danh sách local. Không tải thêm 9 tài liệu Markdown thuộc repo, không push GitHub, không sửa nội dung Excel. Bộ local đầy đủ vẫn giữ nguyên tài liệu; các ghi chú “chưa upload” bên dưới là trạng thái của lần đóng gói trước.
 
 > **Trạng thái cập nhật 28/11/2026:** Bản tổng hợp thay đổi local phục vụ rà soát. Chưa push GitHub hay đồng bộ Drive trong lần cập nhật này; các cột đóng gói ở Phần II chỉ là đề xuất. Sprint 2 vẫn là thiết kế/kế hoạch, chưa triển khai chức năng tài chính.

@@ -1,6 +1,6 @@
 # Hợp đồng HTTP Sprint 2 — Draft v0.1
 
-Cập nhật 28/11/2026. **Hợp đồng thiết kế đã chốt theo DEC-09, chưa phải API đang chạy.** FE/BE dùng chung tên trường, query, mã lỗi và phân trang bên dưới; mọi thay đổi cần cập nhật đồng bộ trước tích hợp. Không coi ví dụ JSON là dữ liệu đã trả từ server.
+Cập nhật 08/12/2026. **Hợp đồng DEC-09 đã được triển khai trong bản tích hợp local.** FE/BE dùng chung tên trường, query, mã lỗi và phân trang bên dưới. Ví dụ JSON là dữ liệu minh họa; xem báo cáo S2 cho kiểm chứng thực tế.
 
 Nguồn nghiệp vụ/schema/quyền: [thiết kế kỹ thuật](sprint2-technical-base.md). Luồng xử lý transaction, replay, token: [hướng dẫn S2](huong-dan-lam-sprint2.md). HTTP dùng camelCase, DB dùng snake_case và ánh xạ ở repository; không yêu cầu đổi response S1 trong đợt này.
 
@@ -66,7 +66,7 @@ Danh sách trả `{ success, items, pagination: { page, pageSize, totalItems, to
 - Bảng thu mặc định chỉ ISSUED. Lịch sử vẫn trả bản hủy với trạng thái rõ ràng. API quản trị đọc bản hủy theo ID không bị mất chứng từ.
 - `totals`: `totalDue`, `totalPaid`, `currentPeriodDebt`, `priorPeriodsDebt`, `totalAccumulatedDebt`. Ba trường đầu tính trên hóa đơn kỳ đang xem khớp filter. Prior là nợ trước kỳ của các hộ xuất hiện trong tập kết quả kỳ đó trước phân trang; không cộng lại ở mỗi dòng hay đưa vào totalDue kỳ này. Panel theo căn truy vấn các kỳ của hộ gắn với căn; không tách hộ cũ/mới theo DEC-03. Không cộng prior lặp lại cho từng dòng.
 - Lịch sử căn nhận `householdId`, `period` (chỉ lọc phần hóa đơn), `status=VALID|VOIDED`, page/pageSize; phần đóng góp không bị gán một kỳ hóa đơn giả. UI ghi rõ hai nhóm kết quả.
-- Audit dùng query `entityType`, `action`, `from`, `to`, page/pageSize; `from/to` là timestamp ISO, khoảng `[from,to)`. Trả `400` nếu khoảng đảo ngược.
+- Audit dùng query `entityType` (alias `entity`), `action`, `actorId?`, `from`, `to`, page/pageSize. Timestamp ISO dùng khoảng `[from,to)`; date `YYYY-MM-DD` được hiểu là trọn ngày VN, gồm ngày `to`. Trả `400` nếu khoảng đảo ngược.
 
 ## 4. Endpoint và body/response tối thiểu
 
@@ -86,11 +86,11 @@ Trường body không có dấu `?` là bắt buộc. Tên object response dư�
 | POST `/payments` | ADMIN, TREASURER | `billId, amount, paymentMethod, payerName, idempotencyKey, note?` | 201 mới / 200 replay: `payment, bill, replayed` |
 | POST `/payments/:paymentId/void` | ADMIN, TREASURER | `reason` | `payment, bill` đã tính lại |
 | GET `/payments/:paymentId/receipt` | Nội bộ | Không | `receipt` |
-| GET `/apartments/:id/payments` | Nội bộ | Bộ lọc lịch sử căn | `payments, contributions` mỗi nhóm có items/pagination *(bỏ tách hộ cũ/mới theo DEC-03)* |
+| GET `/apartments/:id/payments` | Nội bộ | Bộ lọc lịch sử căn | `payments, contributions` mỗi nhóm có items/pagination; thêm `items/pagination` gộp cho UI, `bills` gồm các revision và `totals` trên toàn tập lọc |
 | GET `/campaigns` | Nội bộ, RESIDENT | page/pageSize, `status?=OPEN|CLOSED` | `items` Campaign, pagination; không lộ danh sách người đóng cho RESIDENT |
 | POST `/campaigns` | ADMIN, BQT, ACCOUNTANT | `name, fundCode, startDate, endDate` | 201: `campaign` OPEN |
 | PATCH `/campaigns/:id/status` | ADMIN, BQT, ACCOUNTANT | `status: "CLOSED"` | `campaign`; không hỗ trợ mở lại |
-| POST `/contributions` | ADMIN, BQT, TREASURER | `campaignId, apartmentId, householdId, amount, paymentMethod, payerName, idempotencyKey` | 201 mới / 200 replay: `contribution, replayed` |
+| POST `/contributions` | ADMIN, BQT, TREASURER | `campaignId, apartmentId, householdId?, amount, paymentMethod, payerName, idempotencyKey, note?`; thiếu householdId thì suy từ căn và kiểm tra hộ hiện hữu | 201 mới / 200 replay: `contribution, replayed` |
 | POST `/contributions/:id/void` | ADMIN, BQT, TREASURER | `reason` | `contribution, campaign` với tổng mới |
 | GET `/contributions/:id/receipt` | Nội bộ | Không | `receipt` |
 | GET `/me/bills` | RESIDENT | page/pageSize, `period?, status?` | `items` Bill, pagination, totals của hộ được phép |
@@ -102,6 +102,8 @@ Trường body không có dấu `?` là bắt buộc. Tên object response dư�
 | GET `/reports/collections/export` | Nội bộ | Bộ lọc báo cáo mục 6 | Binary XLSX |
 
 `RateConfig`: id, serviceUnitPrice, managementUnitPrice, effectiveFrom, note. *(Endpoint `POST /apartments/:id/household-transfers` không thuộc phạm vi v1.0 theo DEC-03.)*
+
+Bổ sung API đọc dùng cùng quyền: `GET /bills/:billId/receipts` (nội bộ, items Receipt + pagination + bill), `GET /me/payments/:id/receipt` (cư dân chính hộ), `GET /contributions` và `GET /campaigns/:id/contributions` (nội bộ, campaignId?/pagination/totals), `GET /reports/collections` (nội bộ, tổng JSON cùng bộ lọc export). Receipt list có cả các trường payment trực tiếp để UI hiện có sử dụng; không tạo khoản thu. Notice có `priorPeriodsDebt` và `totalAccumulatedDebt` tại lúc tra cứu, tách khỏi snapshot bất biến của bill. `Payment.billId` là alias của `apartmentBillId`.
 
 `eligible` preview chứa `apartmentId, householdId, roomNumber, payerName, area, serviceUnitPrice, managementUnitPrice, serviceFee, managementFee, totalDue`; `skipped` chứa căn trống và lý do bỏ qua. Tổng preview gồm `eligibleCount, skippedCount, totalDue`. Chặn phát hành mới kỳ quá khứ theo DEC-02 (`422`) hoặc thiếu đơn giá hiệu lực (`422`). Preview thay thế (`replacesBillId`) chỉ có một hóa đơn đích; token ràng buộc actor/kỳ/mục đích/ID như hướng dẫn S2 *(giữ theo DEC-05)*.
 

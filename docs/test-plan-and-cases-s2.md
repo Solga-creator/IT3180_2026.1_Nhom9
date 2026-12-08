@@ -1,6 +1,6 @@
 # Kế hoạch Kiểm thử & Bộ Test Cases Chuẩn bị cho Sprint 2 (Test Plan & Cases S2 — Planned)
 
-> **Trạng thái:** Tài liệu chuẩn bị trước khi triển khai code Sprint 2 (TDD/BDD). Nhóm SE09 hiện đã hoàn thành **100% kiểm thử Sprint 1** và **chưa bắt đầu thực thi code Sprint 2 (`0/11 US`)**.
+> **Cập nhật 08/12/2026:** Đã triển khai bản tích hợp phạm vi 11 US SP2 trên nền SP1 của Vĩ. Các bảng Planned dưới đây giữ làm bộ ca gốc; kết quả chạy và phần nghiệm thu chưa hoàn tất ở [test-report-s2.md](test-report-s2.md), không lấy trạng thái kế hoạch làm số PASS. Kỳ mẫu được thay bằng kỳ hiện tại/tương lai trong fixture thực thi; UUID phải là v4 hợp lệ.
 
 ---
 
@@ -68,7 +68,7 @@ Các quy ước v1.0 dùng cho dữ liệu mong đợi nằm tại mục 3.5–3
 | `FTC-S2-44` | `US-012`, `014` | Áp dụng cùng bộ lọc ở bảng/thẻ/Excel; có hóa đơn và giao dịch hủy | Số liệu khớp; loại bản hủy khỏi tổng hợp, giữ trong lịch sử | Planned |
 | `FTC-S2-45` | `US-009` | In 10 giấy báo; chèn ID sai kỳ; xem biên lai VOIDED | Đúng snapshot và phân trang A4/A5; chặn ID sai; chứng từ hủy có dấu rõ | Planned |
 
-Các ca FTC-S2-27 và FTC-S2-30 giữ ID để truy vết nhưng ngoài phạm vi: còn **43 ca chức năng trong phạm vi + 2 ca ngoài phạm vi**, chưa ca nào thực thi. DEC-04/06/08/09/10/11 đã chốt; các trạng thái Planned không phải Pass.
+Các ca FTC-S2-27 và FTC-S2-30 giữ ID để truy vết nhưng ngoài phạm vi: còn **43 ca chức năng trong phạm vi + 2 ca ngoài phạm vi**. Kết quả từng ca được quản lý tại báo cáo S2; trạng thái Planned trong bộ ca gốc không phải Pass.
 
 ## 4. Nghiệm thu tích hợp và vận hành
 

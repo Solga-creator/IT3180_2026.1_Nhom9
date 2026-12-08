@@ -1,9 +1,12 @@
+import { useAuth } from "../contexts/useAuth.js";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../services/api.js";
 
 export default function IssueResidentAccountPage() {
   const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  const canEdit = ["ADMIN", "BQT"].includes(user.role);
   const preselectedResidentId = searchParams.get("residentId") || "";
   const preselectedRoom = searchParams.get("room") || "";
 
@@ -38,7 +41,9 @@ export default function IssueResidentAccountPage() {
     setCandidates(people.residents);
     setAccounts(issued.accounts);
     setResidentId((current) => {
-      const stillThere = people.residents.some((person) => String(person.id) === current);
+      const stillThere = people.residents.some(
+        (person) => String(person.id) === current,
+      );
       if (stillThere) return current;
       return people.residents[0] ? String(people.residents[0].id) : "";
     });
@@ -86,7 +91,9 @@ export default function IssueResidentAccountPage() {
           password,
         }),
       });
-      setMessage(`Đã cấp tài khoản ${data.account.username} (phòng ${data.account.roomNumber}).`);
+      setMessage(
+        `Đã cấp tài khoản ${data.account.username} (phòng ${data.account.roomNumber}).`,
+      );
       setUsername("");
       setPassword("");
       await load();
@@ -135,9 +142,12 @@ export default function IssueResidentAccountPage() {
     setMessage("");
     setActionId(account.id);
     try {
-      const data = await api(`/api/resident-accounts/${account.id}/reset-password`, {
-        method: "POST",
-      });
+      const data = await api(
+        `/api/resident-accounts/${account.id}/reset-password`,
+        {
+          method: "POST",
+        },
+      );
       const tempPw = data.temporaryPassword || data.defaultPassword;
       setMessage(
         `Đã cấp mật khẩu tạm thời "${tempPw}" cho tài khoản ${data.username} (đã thu hồi các phiên đăng nhập cũ và yêu cầu đổi mật khẩu khi đăng nhập).`,
@@ -168,7 +178,9 @@ export default function IssueResidentAccountPage() {
 
       {pendingAccounts.length > 0 && (
         <>
-          <h2>Yêu cầu cư dân tự đăng ký chờ duyệt ({pendingAccounts.length})</h2>
+          <h2>
+            Yêu cầu cư dân tự đăng ký chờ duyệt ({pendingAccounts.length})
+          </h2>
           <table>
             <thead>
               <tr>
@@ -181,14 +193,20 @@ export default function IssueResidentAccountPage() {
             <tbody>
               {pendingAccounts.map((account) => (
                 <tr key={account.id}>
-                  <td><strong>{account.username}</strong></td>
+                  <td>
+                    <strong>{account.username}</strong>
+                  </td>
                   <td>{account.fullName}</td>
                   <td>{account.roomNumber}</td>
                   <td>
                     <span className="row-actions">
                       <button
                         type="button"
-                        disabled={actionId === account.id || deletingId === account.id}
+                        disabled={
+                          !canEdit ||
+                          actionId === account.id ||
+                          deletingId === account.id
+                        }
                         onClick={() => onApprove(account)}
                       >
                         {actionId === account.id ? "Đang duyệt…" : "Duyệt"}
@@ -196,7 +214,11 @@ export default function IssueResidentAccountPage() {
                       <button
                         type="button"
                         className="danger"
-                        disabled={actionId === account.id || deletingId === account.id}
+                        disabled={
+                          !canEdit ||
+                          actionId === account.id ||
+                          deletingId === account.id
+                        }
                         onClick={() => onDelete(account)}
                       >
                         Từ chối
@@ -211,7 +233,9 @@ export default function IssueResidentAccountPage() {
       )}
 
       <details open={Boolean(preselectedResidentId)}>
-        <summary><strong>BQT chủ động cấp nhanh tài khoản cư dân</strong></summary>
+        <summary>
+          <strong>BQT chủ động cấp nhanh tài khoản cư dân</strong>
+        </summary>
         <form className="card form" onSubmit={onSubmit}>
           <label>
             Tìm nhanh nhân khẩu theo tên hoặc số phòng
@@ -245,11 +269,14 @@ export default function IssueResidentAccountPage() {
               disabled={filteredCandidates.length === 0}
             >
               {filteredCandidates.length === 0 ? (
-                <option value="">Không có nhân khẩu chưa cấp tài khoản khớp bộ lọc</option>
+                <option value="">
+                  Không có nhân khẩu chưa cấp tài khoản khớp bộ lọc
+                </option>
               ) : (
                 filteredCandidates.map((person) => (
                   <option key={person.id} value={person.id}>
-                    Phòng {person.roomNumber} · {person.fullName} ({person.relationship})
+                    Phòng {person.roomNumber} · {person.fullName} (
+                    {person.relationship})
                   </option>
                 ))
               )}
@@ -273,7 +300,10 @@ export default function IssueResidentAccountPage() {
               minLength={6}
             />
           </label>
-          <button type="submit" disabled={busy || filteredCandidates.length === 0}>
+          <button
+            type="submit"
+            disabled={!canEdit || busy || filteredCandidates.length === 0}
+          >
             Cấp ngay
           </button>
         </form>
@@ -306,7 +336,11 @@ export default function IssueResidentAccountPage() {
                     >
                       {deletingId === account.id ? "Đang xóa…" : "Xác nhận"}
                     </button>
-                    <button type="button" className="link" onClick={() => setConfirmId(null)}>
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => setConfirmId(null)}
+                    >
                       Hủy
                     </button>
                   </span>
@@ -315,12 +349,17 @@ export default function IssueResidentAccountPage() {
                     <button
                       type="button"
                       className="link"
-                      disabled={actionId === account.id}
+                      disabled={!canEdit || actionId === account.id}
                       onClick={() => onResetPassword(account)}
                     >
                       Đặt lại MK
                     </button>
-                    <button type="button" className="danger" onClick={() => setConfirmId(account.id)}>
+                    <button
+                      type="button"
+                      className="danger"
+                      disabled={!canEdit}
+                      onClick={() => setConfirmId(account.id)}
+                    >
                       Xóa
                     </button>
                   </span>

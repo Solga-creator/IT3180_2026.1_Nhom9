@@ -1,5 +1,7 @@
 # Tầm nhìn Sản phẩm, Product Backlog, Sprint Backlog & Kiến trúc (BlueMoon SE09)
 
+> **Trạng thái 08/12/2026:** Đã tích hợp code phạm vi 11 US Sprint 2 từ nhánh Nhật lên nền SP1/kế hoạch của Vĩ, đang bàn giao local. Các trạng thái backlog/kế hoạch gốc bên dưới chưa được tự đổi sang Done; kết quả thực thi và phần cần nghiệm thu ở [báo cáo S2](test-report-s2.md), bản đồ code ở [traceability](traceability-matrix-s2.md).
+
 Tài liệu này chính thức hóa trên GitHub các đầu mục: **Product Vision (Mục 1)**, **Product Backlog (Mục 2)**, **Sprint Backlogs (Mục 3)**, **User Stories (Mục 4)** và **Kiến trúc & Design Patterns (Mục 10)**.
 
 ---

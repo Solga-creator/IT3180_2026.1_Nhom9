@@ -1,3 +1,4 @@
+import { migrateSprint2 } from "./sprint2Migration.js";
 import mysql from "mysql2/promise";
 import { debug } from "../helpers/debug.js";
 
@@ -7,11 +8,20 @@ export const pool = mysql.createPool({
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "bluemoon_se09",
+  timezone: "Z",
+  dateStrings: ["DATE"],
   waitForConnections: true,
   connectionLimit: 10,
   ...(process.env.DB_SSL === "true"
     ? { ssl: { rejectUnauthorized: false } }
     : {}),
+});
+
+// TIMESTAMP storage and report month boundaries are UTC on every connection.
+pool.on("connection", (connection) => {
+  connection.query("SET time_zone = '+00:00'", (error) => {
+    if (error) connection.destroy();
+  });
 });
 
 export async function migrate() {
@@ -22,7 +32,7 @@ export async function migrate() {
       full_name VARCHAR(120) NOT NULL,
       phone VARCHAR(30) NULL,
       password_hash VARCHAR(255) NOT NULL,
-      role ENUM('ADMIN', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT',
+      role ENUM('ADMIN', 'ACCOUNTANT', 'TREASURER', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT',
       resident_id INT NULL,
       account_status ENUM('ACTIVE', 'PENDING') NOT NULL DEFAULT 'ACTIVE',
       failed_login_attempts INT NOT NULL DEFAULT 0,
@@ -51,9 +61,14 @@ export async function migrate() {
        AND table_name = 'users'
        AND column_name = 'role'`,
   );
-  if (roleColumn[0] && !String(roleColumn[0].columnType).includes("RESIDENT")) {
+  if (
+    roleColumn[0] &&
+    (!String(roleColumn[0].columnType).includes("RESIDENT") ||
+      !String(roleColumn[0].columnType).includes("ACCOUNTANT") ||
+      !String(roleColumn[0].columnType).includes("TREASURER"))
+  ) {
     await pool.query(
-      "ALTER TABLE users MODIFY role ENUM('ADMIN', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT'",
+      "ALTER TABLE users MODIFY role ENUM('ADMIN', 'ACCOUNTANT', 'TREASURER', 'BQT', 'RESIDENT') NOT NULL DEFAULT 'BQT'",
     );
   }
   const [residentColumn] = await pool.query(
@@ -241,9 +256,7 @@ export async function migrate() {
        AND column_name = 'end_date'`,
   );
   if (endDateCol[0] && endDateCol[0].isNullable === "NO") {
-    await pool.query(
-      "ALTER TABLE residency_events MODIFY end_date DATE NULL",
-    );
+    await pool.query("ALTER TABLE residency_events MODIFY end_date DATE NULL");
   }
   const [residentAccountFk] = await pool.query(
     `SELECT COUNT(*) AS n
@@ -260,4 +273,6 @@ export async function migrate() {
     `);
   }
   debug("migrated household and residency tables");
+
+  await migrateSprint2(pool);
 }

@@ -1,0 +1,30 @@
+{
+  "run": "S2-INTEGRATION-20261208",
+  "state": "local integration working tree; no commit or push",
+  "branch": "integration/s2-all-on-s1",
+  "baseline": "7ae122f25eea281591519ea1f6553587a5bfde04",
+  "source": "a14b2d431f99f895c750ad1f3e26a7f81e83c927",
+  "checks": [
+    {"directory":"backend","command":"npm test","exitCode":0,"pass":64,"fail":0},
+    {"directory":"backend","command":"npm run test:e2e","exitCode":0,"pass":10,"fail":0},
+    {"directory":"frontend","command":"node --test tests/*.test.mjs","exitCode":0,"pass":9,"fail":0},
+    {"directory":"frontend","command":"npm run lint","exitCode":0},
+    {"directory":"frontend","command":"npm run build","exitCode":0,"modules":50},
+    {"directory":"backend","command":"npm run test:db","exitCode":0,"pass":22,"fail":0,"businessSubtests":21,"includesParentTest":true}
+  ],
+  "manual": [
+    "Admin/accountant/resident synthetic logins and S1 household views",
+    "Partial collection, allocation, receipt and VOID with restored debt",
+    "Resident only sees own household; accountant S1 writes disabled",
+    "Campaign creation, 200000 contribution and 700000 combined report",
+    "Cancel then reissue; history retains v1 CANCELLED and v2 ISSUED",
+    "Two periods in same bill panel retain payer and method; separate receipts",
+    "Focus enters money/reason; Escape restores triggering button",
+    "390x844 viewport; no body overflow in billing view"
+  ],
+  "acceptancePending": [
+    "A4/A5 print preview and 10-page PDF output",
+    "Browser network cut immediately after commit",
+    "Final team review/demo and shared-environment rollout"
+  ]
+}

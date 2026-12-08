@@ -32,10 +32,17 @@ app.use("/api", apiRoutes);
 
 app.use((err, _req, res, _next) => {
   debug("unhandled", err.message);
-  res.status(err.statusCode || 500).json({
-    success: false,
-    message: err.statusCode ? err.message : "Lỗi máy chủ.",
-  });
+  res
+    .status(err.code === "ER_ROW_IS_REFERENCED_2" ? 409 : err.statusCode || 500)
+    .json({
+      success: false,
+      message:
+        err.code === "ER_ROW_IS_REFERENCED_2"
+          ? "Dữ liệu đã được chứng từ tham chiếu; không thể xóa."
+          : err.statusCode
+            ? err.message
+            : "Lỗi máy chủ.",
+    });
 });
 
 export default app;

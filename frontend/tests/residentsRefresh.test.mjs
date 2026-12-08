@@ -5,7 +5,12 @@ import { transformWithOxc } from "vite";
 
 // Execute the actual page handlers/effects with controlled hooks and network timing.
 // No DOM is needed: this regression concerns which request may update page state.
-const source = (await readFile(new URL("../src/pages/ResidentsPage.jsx", import.meta.url), "utf8"))
+const source = (
+  await readFile(
+    new URL("../src/pages/ResidentsPage.jsx", import.meta.url),
+    "utf8",
+  )
+)
   .replace(/^import .*;\r?\n/gm, "")
   .replace("export default function ResidentsPage", "function ResidentsPage")
   .replace(
@@ -37,17 +42,36 @@ const transformed = await transformWithOxc(source, "ResidentsPage.jsx", {
   jsx: { runtime: "classic" },
 });
 const createPage = new Function(
-  "useState", "useRef", "useEffect", "useNavigate", "useSearchParams", "api",
-  "getBusinessDate", "AddResidentForm", "ResidencyStatusForm", "React", "capture",
+  "useAuth",
+  "useState",
+  "useRef",
+  "useEffect",
+  "useNavigate",
+  "useSearchParams",
+  "api",
+  "getBusinessDate",
+  "AddResidentForm",
+  "ResidencyStatusForm",
+  "React",
+  "capture",
   `${transformed.code}\nreturn ResidentsPage;`,
 );
 
-const formsSource = (await readFile(new URL("../src/pages/ResidentForms.jsx", import.meta.url), "utf8"))
+const formsSource = (
+  await readFile(
+    new URL("../src/pages/ResidentForms.jsx", import.meta.url),
+    "utf8",
+  )
+)
   .replace(/^import .*;\r?\n/gm, "")
   .replace(/export function /g, "function ");
-const transformedForms = await transformWithOxc(formsSource, "ResidentForms.jsx", {
-  jsx: { runtime: "classic" },
-});
+const transformedForms = await transformWithOxc(
+  formsSource,
+  "ResidentForms.jsx",
+  {
+    jsx: { runtime: "classic" },
+  },
+);
 const createForms = new Function(
   "React",
   "getBusinessDate",
@@ -56,7 +80,9 @@ const createForms = new Function(
 
 function deferred() {
   let resolve;
-  const promise = new Promise((done) => { resolve = done; });
+  const promise = new Promise((done) => {
+    resolve = done;
+  });
   return { promise, resolve };
 }
 
@@ -68,10 +94,15 @@ function mountPage(api) {
   let pendingEffects = [];
   const useState = (initial) => {
     const index = cursor++;
-    if (!(index in slots)) slots[index] = typeof initial === "function" ? initial() : initial;
-    return [slots[index], (value) => {
-      slots[index] = typeof value === "function" ? value(slots[index]) : value;
-    }];
+    if (!(index in slots))
+      slots[index] = typeof initial === "function" ? initial() : initial;
+    return [
+      slots[index],
+      (value) => {
+        slots[index] =
+          typeof value === "function" ? value(slots[index]) : value;
+      },
+    ];
   };
   const useRef = (initial) => {
     const index = cursor++;
@@ -81,7 +112,10 @@ function mountPage(api) {
   const useEffect = (effect, deps) => {
     const index = cursor++;
     const previous = slots[index];
-    if (!previous || deps.some((value, i) => !Object.is(value, previous.deps[i]))) {
+    if (
+      !previous ||
+      deps.some((value, i) => !Object.is(value, previous.deps[i]))
+    ) {
       pendingEffects.push(() => {
         previous?.cleanup?.();
         slots[index] = { deps, cleanup: effect() };
@@ -89,10 +123,25 @@ function mountPage(api) {
     }
   };
   const page = createPage(
-    useState, useRef, useEffect, () => () => {},
-    () => [params, (next) => { params = new URLSearchParams(next); }], api,
-    () => "2026-11-28", () => null, () => null,
-    { createElement: () => null }, (state) => { pageState = state; },
+    () => ({ user: { role: "BQT" } }),
+    useState,
+    useRef,
+    useEffect,
+    () => () => {},
+    () => [
+      params,
+      (next) => {
+        params = new URLSearchParams(next);
+      },
+    ],
+    api,
+    () => "2026-11-28",
+    () => null,
+    () => null,
+    { createElement: () => null },
+    (state) => {
+      pageState = state;
+    },
   );
   return {
     render(status, nextParams) {
@@ -115,13 +164,20 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 test("slow residency save refreshes the current URL filter, not the handler's old filter", async () => {
   const save = deferred();
   const requests = [];
-  const currentRows = [{ id: 2, currentStatus: "Tạm vắng", residencyHistory: [] }];
+  const currentRows = [
+    { id: 2, currentStatus: "Tạm vắng", residencyHistory: [] },
+  ];
   const harness = mountPage(async (path, options = {}) => {
     requests.push(path);
     if (options.method === "POST") return save.promise;
     if (path === "/api/apartments") return { apartments: [] };
     const status = new URL(path, "http://local").searchParams.get("status");
-    return { residents: status === "Tạm vắng" ? currentRows : [{ id: 1, currentStatus: "Thường trú", residencyHistory: [] }] };
+    return {
+      residents:
+        status === "Tạm vắng"
+          ? currentRows
+          : [{ id: 1, currentStatus: "Thường trú", residencyHistory: [] }],
+    };
   });
   harness.render();
   await settle();
@@ -130,11 +186,16 @@ test("slow residency save refreshes the current URL filter, not the handler's ol
   harness.render("Tạm vắng");
   await settle();
   assert.deepEqual(harness.render().residents, currentRows);
-  save.resolve({ resident: { id: 1, fullName: "A", currentStatus: "Thường trú" } });
+  save.resolve({
+    resident: { id: 1, fullName: "A", currentStatus: "Thường trú" },
+  });
   await saving;
   harness.render();
   await settle();
-  assert.equal(new URL(requests.at(-1), "http://local").searchParams.get("status"), "Tạm vắng");
+  assert.equal(
+    new URL(requests.at(-1), "http://local").searchParams.get("status"),
+    "Tạm vắng",
+  );
   assert.deepEqual(harness.render().residents, currentRows);
   assert.equal(harness.render().loading, false);
 });
@@ -142,10 +203,13 @@ test("slow residency save refreshes the current URL filter, not the handler's ol
 test("a late response from the old filter cannot replace rows or finish the current load", async () => {
   const previousLoad = deferred();
   const currentLoad = deferred();
-  const currentRows = [{ id: 2, currentStatus: "Tạm vắng", residencyHistory: [] }];
+  const currentRows = [
+    { id: 2, currentStatus: "Tạm vắng", residencyHistory: [] },
+  ];
   const harness = mountPage(async (path) => {
     if (path === "/api/apartments") return { apartments: [] };
-    return new URL(path, "http://local").searchParams.get("status") === "Tạm vắng"
+    return new URL(path, "http://local").searchParams.get("status") ===
+      "Tạm vắng"
       ? currentLoad.promise
       : previousLoad.promise;
   });
@@ -166,8 +230,20 @@ test("post-save reload does not close a newly opened modal and does not refetch 
   let apartmentCalls = 0;
   let residentCalls = 0;
   const rows = [
-    { id: 1, fullName: "A", roomNumber: "101", currentStatus: "Thường trú", residencyHistory: [] },
-    { id: 2, fullName: "B", roomNumber: "101", currentStatus: "Thường trú", residencyHistory: [] },
+    {
+      id: 1,
+      fullName: "A",
+      roomNumber: "101",
+      currentStatus: "Thường trú",
+      residencyHistory: [],
+    },
+    {
+      id: 2,
+      fullName: "B",
+      roomNumber: "101",
+      currentStatus: "Thường trú",
+      residencyHistory: [],
+    },
   ];
   const harness = mountPage(async (path, options = {}) => {
     if (path === "/api/apartments") {
@@ -208,7 +284,13 @@ test("Back/Forward filter change sets loading, closes old actions, and clears ol
   const secondLoad = deferred();
   let apartmentCalls = 0;
   const initialRows = [
-    { id: 1, fullName: "A", roomNumber: "101", currentStatus: "Thường trú", residencyHistory: [] },
+    {
+      id: 1,
+      fullName: "A",
+      roomNumber: "101",
+      currentStatus: "Thường trú",
+      residencyHistory: [],
+    },
   ];
   const harness = mountPage(async (path) => {
     if (path === "/api/apartments") {
@@ -239,7 +321,9 @@ test("Back/Forward filter change sets loading, closes old actions, and clears ol
 
   // Reject the new filter request: old rows must not remain interactive under the new URL
   let rejectSecond;
-  const failingLoad = new Promise((_, rej) => { rejectSecond = rej; });
+  const failingLoad = new Promise((_, rej) => {
+    rejectSecond = rej;
+  });
   rejectSecond(new Error("Mất kết nối khi đổi bộ lọc."));
   secondLoad.resolve(failingLoad);
   await settle();
@@ -363,12 +447,27 @@ test("AddResidentForm locks inputs only while submitting, and page protects draf
     if (options.method === "POST") return postAdd.promise;
     const aptId = new URL(path, "http://local").searchParams.get("apartmentId");
     if (aptId === "1") {
-      return { residents: [{ id: 10, apartmentId: 1, relationship: "Chủ hộ", householdHeadId: 10, residencyHistory: [] }] };
+      return {
+        residents: [
+          {
+            id: 10,
+            apartmentId: 1,
+            relationship: "Chủ hộ",
+            householdHeadId: 10,
+            residencyHistory: [],
+          },
+        ],
+      };
     }
     return { residents: [] };
   });
 
-  harness.render(null, { search: "An", apartmentId: "1", room: "101", status: "Thường trú" });
+  harness.render(null, {
+    search: "An",
+    apartmentId: "1",
+    room: "101",
+    status: "Thường trú",
+  });
   await settle();
 
   // Opening add form via toggleAddForm triggers headCheck outside setShowAddForm updater
@@ -386,7 +485,9 @@ test("AddResidentForm locks inputs only while submitting, and page protects draf
   harness.render().handleApartmentSelect("2");
   assert.equal(harness.render().apartmentId, "1");
 
-  postAdd.resolve({ resident: { id: 11, fullName: "Nguyễn Văn Con", roomNumber: "101" } });
+  postAdd.resolve({
+    resident: { id: 11, fullName: "Nguyễn Văn Con", roomNumber: "101" },
+  });
   await adding;
   await settle();
   assert.equal(harness.render().addingResident, false);
