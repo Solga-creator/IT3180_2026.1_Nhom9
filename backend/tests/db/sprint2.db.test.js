@@ -1054,6 +1054,350 @@ test("Sprint 2 — real isolated MySQL journey and regressions", async (t) => {
       }
     },
   );
+  await t.test(
+    "S2-BUG-001 regression: commit -> 401 expiry -> re-login -> retry replays single payment & contribution",
+    async () => {
+      await setup();
+      const { bills } = await generate();
+      const b = bills[0];
+      const server = app.listen(0, "127.0.0.1");
+      await new Promise((r) => server.once("listening", r));
+      const base = `http://127.0.0.1:${server.address().port}`;
+      const payPayload = payment(b.id, 100000);
+      const camp = await campaign();
+      const contribPayload = {
+        campaignId: camp.id,
+        apartmentId: 1,
+        amount: 100000,
+        paymentMethod: "CASH",
+        payerName: "Nguyễn Văn An",
+        idempotencyKey: crypto.randomUUID(),
+      };
+      try {
+        const firstToken = signToken({
+          id: 3,
+          username: "treasurer",
+          role: "TREASURER",
+          token_version: 0,
+        });
+        const r1 = await fetch(base + "/api/payments", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + firstToken,
+          },
+          body: JSON.stringify(payPayload),
+        });
+        assert.equal(r1.status, 201);
+        const firstBody = await r1.json();
+
+        // Simulate session expiration / token version bump on server
+        await pool.query("UPDATE users SET token_version = 1 WHERE id = 3");
+        const expired = await fetch(base + "/api/payments", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + firstToken,
+          },
+          body: JSON.stringify(payPayload),
+        });
+        assert.equal(expired.status, 401);
+
+        // User re-logs in (new token with token_version = 1) and retries with the PRESERVED idempotencyKey
+        const freshToken = signToken({
+          id: 3,
+          username: "treasurer",
+          role: "TREASURER",
+          token_version: 1,
+        });
+        const replayRes = await fetch(base + "/api/payments", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + freshToken,
+          },
+          body: JSON.stringify(payPayload),
+        });
+        assert.equal(replayRes.status, 200);
+        const replayBody = await replayRes.json();
+        assert.equal(replayBody.replayed, true);
+        assert.equal(replayBody.payment.id, firstBody.payment.id);
+        const [payRows] = await pool.query(
+          "SELECT COUNT(*) n, COALESCE(SUM(amount),0) total FROM fee_payments WHERE apartment_bill_id=?",
+          [b.id],
+        );
+        assert.equal(Number(payRows[0].n), 1);
+        assert.equal(Number(payRows[0].total), 100000);
+
+        // Same check for voluntary contribution
+        const c1 = await fetch(base + "/api/contributions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + freshToken,
+          },
+          body: JSON.stringify(contribPayload),
+        });
+        assert.equal(c1.status, 201);
+        const c1Body = await c1.json();
+        await pool.query("UPDATE users SET token_version = 2 WHERE id = 3");
+        const cExpired = await fetch(base + "/api/contributions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + freshToken,
+          },
+          body: JSON.stringify(contribPayload),
+        });
+        assert.equal(cExpired.status, 401);
+        const freshToken2 = signToken({
+          id: 3,
+          username: "treasurer",
+          role: "TREASURER",
+          token_version: 2,
+        });
+        const cReplay = await fetch(base + "/api/contributions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + freshToken2,
+          },
+          body: JSON.stringify(contribPayload),
+        });
+        assert.equal(cReplay.status, 200);
+        const cReplayBody = await cReplay.json();
+        assert.equal(cReplayBody.replayed, true);
+        assert.equal(cReplayBody.contribution.id, c1Body.contribution.id);
+      } finally {
+        await new Promise((r) => server.close(r));
+      }
+    },
+  );
+  await t.test(
+    "S2-BUG-002 regression: moved-out head with active member blocks issuance with 422 until head reassigned",
+    async () => {
+      await setup();
+      // Add a second active resident in apartment 1 (room 050)
+      const [inserted] = await pool.query(
+        `INSERT INTO residents(household_id,full_name,birth_date,relationship_to_head,current_status) VALUES(1,'Nguyễn Văn Con','2000-01-01','Con','Thường trú')`,
+      );
+      const memberId = inserted.insertId;
+      // Head (resident id 1) moves out today while member stays
+      await pool.query(
+        `INSERT INTO residency_events(resident_id,status,start_date,end_date,recorded_by) VALUES(1,'Chuyển đi',?,NULL,1)`,
+        [today()],
+      );
+      const previewBlocked = await previewBills({ period: p }, accountant);
+      assert.equal(previewBlocked.blocked.length, 1);
+      assert.equal(previewBlocked.blocked[0].roomNumber, "050");
+      assert.equal(previewBlocked.totals.blockedCount, 1);
+      assert.equal(
+        previewBlocked.skipped.some((s) => s.roomNumber === "050"),
+        false,
+      );
+      await assert.rejects(
+        generateBillingPeriod(
+          { period: p, previewToken: previewBlocked.previewToken },
+          accountant,
+        ),
+        { statusCode: 422 },
+      );
+
+      // Reassign active member as Chủ hộ through SP1 flow
+      await editResident(
+        memberId,
+        {
+          fullName: "Nguyễn Văn Con",
+          birthDate: "2000-01-01",
+          relationship: "Chủ hộ",
+        },
+        1,
+      );
+      const previewFixed = await previewBills({ period: p }, accountant);
+      assert.equal(previewFixed.blocked.length, 0);
+      assert.equal(previewFixed.totals.blockedCount, 0);
+      const issued = await generateBillingPeriod(
+        { period: p, previewToken: previewFixed.previewToken },
+        accountant,
+      );
+      const bill050 = issued.bills.find((b) => b.roomNumberSnapshot === "050");
+      assert.ok(bill050);
+      assert.equal(bill050.totalDue, 810000);
+      assert.equal(bill050.payerNameSnapshot, "Nguyễn Văn Con");
+    },
+  );
+  await t.test(
+    "S2-BUG-003 regression: ADMIN with must_change_password=1 cannot assign role or create account",
+    async () => {
+      await setup();
+      await pool.query("UPDATE users SET must_change_password = 1 WHERE id = 1");
+      const [beforeTarget] = await pool.query(
+        "SELECT role, token_version FROM users WHERE id = 4",
+      );
+      const [beforeAudit] = await pool.query(
+        "SELECT COUNT(*) n FROM audit_logs WHERE action='ROLE_CHANGE'",
+      );
+      await assert.rejects(assignAccountRole(4, "TREASURER", 1), {
+        statusCode: 403,
+      });
+      const [afterTarget] = await pool.query(
+        "SELECT role, token_version FROM users WHERE id = 4",
+      );
+      const [afterAudit] = await pool.query(
+        "SELECT COUNT(*) n FROM audit_logs WHERE action='ROLE_CHANGE'",
+      );
+      assert.equal(afterTarget[0].role, beforeTarget[0].role);
+      assert.equal(
+        Number(afterTarget[0].token_version),
+        Number(beforeTarget[0].token_version),
+      );
+      assert.equal(Number(afterAudit[0].n), Number(beforeAudit[0].n));
+
+      // Also verify HTTP middleware blocks PATCH /api/accounts/4/role and POST /api/accounts
+      const server = app.listen(0, "127.0.0.1");
+      await new Promise((r) => server.once("listening", r));
+      const base = `http://127.0.0.1:${server.address().port}`;
+      const adminToken = signToken({
+        id: 1,
+        username: "admin",
+        role: "ADMIN",
+        token_version: 0,
+      });
+      try {
+        const patchRes = await fetch(base + "/api/accounts/4/role", {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + adminToken,
+          },
+          body: JSON.stringify({ role: "TREASURER" }),
+        });
+        assert.equal(patchRes.status, 403);
+        const postRes = await fetch(base + "/api/accounts", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + adminToken,
+          },
+          body: JSON.stringify({
+            username: "bypass_admin",
+            fullName: "Bypass Admin",
+            password: "secret123",
+            role: "ADMIN",
+          }),
+        });
+        assert.equal(postRes.status, 403);
+      } finally {
+        await new Promise((r) => server.close(r));
+      }
+    },
+  );
+  await t.test(
+    "S2-BUG-004 regression: active OPEN campaign behind >100 CLOSED campaigns is found via activeOnly & search/pagination",
+    async () => {
+      await setup();
+      const targetOpen = (
+        await createCampaign(
+          {
+            name: "Quỹ Khuyến học Cổ điển",
+            fundCode: "KHUYEN_HOC",
+            startDate: today(),
+            endDate: today(),
+          },
+          bqt,
+        )
+      ).campaign;
+      // Insert 105 newer CLOSED campaigns
+      const values = Array.from({ length: 105 }, (_, i) => [
+        `Đợt đã đóng ${i + 1}`,
+        "TU_THIEN",
+        "",
+        today(),
+        today(),
+        "CLOSED",
+        1,
+      ]);
+      await pool.query(
+        `INSERT INTO voluntary_campaigns(name,fund_code,description,start_date,end_date,status,created_by) VALUES ?`,
+        [values],
+      );
+      const activeOnlyRes = await getCampaigns(
+        { activeOnly: "true", pageSize: 100 },
+        treasurer,
+      );
+      assert.equal(activeOnlyRes.items.length, 1);
+      assert.equal(activeOnlyRes.items[0].id, targetOpen.id);
+
+      // Insert 105 more OPEN campaigns to test >100 OPEN pagination & search
+      const openValues = Array.from({ length: 105 }, (_, i) => [
+        `Đợt đang mở ${i + 1}`,
+        "BIEN_DAO",
+        "",
+        today(),
+        today(),
+        "OPEN",
+        1,
+      ]);
+      await pool.query(
+        `INSERT INTO voluntary_campaigns(name,fund_code,description,start_date,end_date,status,created_by) VALUES ?`,
+        [openValues],
+      );
+      const page1 = await getCampaigns(
+        { activeOnly: "true", page: 1, pageSize: 100 },
+        treasurer,
+      );
+      const page2 = await getCampaigns(
+        { activeOnly: "true", page: 2, pageSize: 100 },
+        treasurer,
+      );
+      assert.equal(page1.items.length, 100);
+      assert.equal(page2.items.length, 6);
+      assert.equal(page2.pagination.totalItems, 106);
+
+      const searched = await getCampaigns(
+        { activeOnly: "true", search: "Cổ điển", pageSize: 20 },
+        treasurer,
+      );
+      assert.equal(searched.items.length, 1);
+      assert.equal(searched.items[0].id, targetOpen.id);
+    },
+  );
+  await t.test(
+    "Finding 5 regression: getApartmentPaymentHistory filters voluntary contributions by period month",
+    async () => {
+      await setup();
+      const c = await campaign();
+      const currentContrib = await recordContribution(
+        {
+          campaignId: c.id,
+          apartmentId: 1,
+          amount: 150000,
+          paymentMethod: "CASH",
+          payerName: "Nguyễn Văn An",
+          idempotencyKey: crypto.randomUUID(),
+        },
+        bqt,
+      );
+      // Insert an older contribution from 2025-01
+      await pool.query(
+        `INSERT INTO voluntary_contributions(campaign_id,apartment_id,household_id,room_number_snapshot,payer_name_snapshot,campaign_name_snapshot,fund_code_snapshot,amount,payment_method,note,idempotency_key,request_fingerprint,receipt_number,recorded_by,contributed_at)
+         VALUES(?,1,1,'050','Nguyễn Văn An','Quỹ cũ','TU_THIEN',999000,'CASH','',?, ?, ?, 1, '2025-01-15 03:00:00')`,
+        [
+          c.id,
+          crypto.randomUUID(),
+          "f".repeat(64),
+          "QY-202501-" + crypto.randomBytes(6).toString("hex"),
+        ],
+      );
+      const filtered = await getApartmentPaymentHistory(1, bqt, { period: p });
+      assert.equal(filtered.contributions.items.length, 1);
+      assert.equal(
+        filtered.contributions.items[0].id,
+        currentContrib.contribution.id,
+      );
+      assert.equal(filtered.totals.voluntaryCollected, 150000);
+    },
+  );
 });
 test.after(async () => {
   await pool.end();

@@ -101,7 +101,8 @@ async function source(p, c, replacesBillId = null) {
   if (replacesBillId && (!existing || existing.period !== p))
     throw new AppError(404, "Không tìm thấy hóa đơn thay thế đúng kỳ.");
   const eligible = [],
-    skipped = [];
+    skipped = [],
+    blocked = [];
   for (const apt of apartments) {
     if (existing && apt.id !== existing.apartmentId) continue;
     const h = households.find((h) => h.apartment_id === apt.id),
@@ -118,11 +119,20 @@ async function source(p, c, replacesBillId = null) {
     const head =
       members.find((r) => r.id === h?.head_resident_id) ||
       members.find((r) => r.relationship_to_head === "Chủ hộ");
-    if (!h || !head || !members.length) {
+    if (!h || !members.length) {
       skipped.push({
         apartmentId: apt.id,
         roomNumber: apt.room_number,
-        reason: "Căn trống hoặc chưa có chủ hộ đang cư trú",
+        reason: "Căn hộ trống (không có nhân khẩu đang cư trú)",
+      });
+      continue;
+    }
+    if (!head) {
+      blocked.push({
+        apartmentId: apt.id,
+        roomNumber: apt.room_number,
+        activeMemberCount: members.length,
+        reason: "Còn nhân khẩu đang cư trú nhưng thiếu Chủ hộ đang cư trú",
       });
       continue;
     }
@@ -157,12 +167,14 @@ async function source(p, c, replacesBillId = null) {
   return {
     eligible,
     skipped,
+    blocked,
     totals: {
       eligibleCount: eligible.length,
       skippedCount: skipped.length,
+      blockedCount: blocked.length,
       totalDue: eligible.reduce((a, b) => a + b.totalDue, 0),
     },
-    fingerprint: fingerprint({ p, rateId: rate.id, eligible, skipped }),
+    fingerprint: fingerprint({ p, rateId: rate.id, eligible, skipped, blocked }),
   };
 }
 export async function previewBills(input, actor) {
@@ -219,6 +231,11 @@ export async function generateBillingPeriod(input, actor) {
       verify(input?.previewToken, actor, p, null);
       if (data.fingerprint !== claims.fingerprint)
         throw new AppError(409, "Dữ liệu đã thay đổi; vui lòng xem trước lại.");
+      if (data.blocked.length > 0)
+        throw new AppError(
+          422,
+          `Không thể phát hành: căn ${data.blocked.map((b) => b.roomNumber).join(", ")} còn nhân khẩu cư trú nhưng thiếu Chủ hộ đang cư trú. Vui lòng cập nhật Chủ hộ trước.`,
+        );
       if (
         await one(
           `SELECT id FROM apartment_bills WHERE period_code=? LIMIT 1 FOR UPDATE`,
@@ -304,6 +321,11 @@ export async function replaceBill(billId, input, actor) {
     verify(input?.previewToken, actor, original.period, target);
     if (data.fingerprint !== claims.fingerprint)
       throw new AppError(409, "Dữ liệu đã thay đổi; vui lòng xem trước lại.");
+    if (data.blocked.length > 0)
+      throw new AppError(
+        422,
+        `Không thể phát hành: căn ${data.blocked.map((b) => b.roomNumber).join(", ")} còn nhân khẩu cư trú nhưng thiếu Chủ hộ đang cư trú. Vui lòng cập nhật Chủ hộ trước.`,
+      );
     if (data.eligible.length !== 1)
       throw new AppError(422, "Căn hộ không đủ điều kiện phát hành thay thế.");
     const b = await billById(target, c, true);

@@ -5,6 +5,7 @@ import {
   id,
   text,
   date,
+  today,
   transaction,
   rowToCamel,
 } from "../helpers/financial.js";
@@ -16,10 +17,30 @@ import { residentHousehold } from "./residentBillingService.js";
 export async function getCampaigns(query = {}, actor) {
   allow(actor, ["ADMIN", "BQT", "ACCOUNTANT", "TREASURER", "RESIDENT"]);
   if (actor.role === "RESIDENT") await residentHousehold(actor);
-  if (query.status && !["OPEN", "CLOSED"].includes(query.status))
-    throw new AppError(400, "Trạng thái đợt không hợp lệ.");
-  const filter = query.status ? "WHERE c.status=?" : "",
-    params = query.status ? [query.status] : [];
+  const where = [],
+    params = [];
+  if (query.status) {
+    if (!["OPEN", "CLOSED"].includes(query.status))
+      throw new AppError(400, "Trạng thái đợt không hợp lệ.");
+    where.push("c.status=?");
+    params.push(query.status);
+  }
+  if (query.activeOnly !== undefined && query.activeOnly !== "") {
+    if (!["true", "false", true, false].includes(query.activeOnly))
+      throw new AppError(400, "Tham số activeOnly không hợp lệ.");
+    if (query.activeOnly === true || query.activeOnly === "true") {
+      where.push("c.status='OPEN'", "c.start_date<=?", "c.end_date>=?");
+      params.push(today(), today());
+    }
+  }
+  if (query.search) {
+    const q = text(query.search, "Từ khóa", 120);
+    if (q) {
+      where.push("(c.name LIKE ? OR c.fund_code LIKE ?)");
+      params.push(`%${q}%`, `%${q.toUpperCase()}%`);
+    }
+  }
+  const filter = where.length ? "WHERE " + where.join(" AND ") : "";
   const result = await paginated(
     `SELECT c.*,
  (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.status='VALID') total_contributed

@@ -12,6 +12,7 @@ import {
   rowToCamel,
   pageOf,
   period,
+  monthRangeVn,
 } from "../helpers/financial.js";
 import {
   one,
@@ -203,6 +204,8 @@ export async function getApartmentPaymentHistory(
     const p = period(query.period);
     paymentWhere.push("b.period_code=?");
     paymentParams.push(p);
+    contributionWhere.push("contributed_at>=? AND contributed_at<?");
+    contributionParams.push(...monthRangeVn(p));
     billWhere.push("period_code=?");
     billParams.push(p);
   }

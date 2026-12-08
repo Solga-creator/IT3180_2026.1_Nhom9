@@ -92,3 +92,45 @@ test("S2 HTTP returns pagination contract for allowed list endpoint", async (t) 
     });
   });
 });
+test("S2 HTTP blocks account mutations when ADMIN has temporary password", async (t) => {
+  t.mock.method(pool, "query", async (sql) => {
+    if (/FROM users/i.test(sql))
+      return [
+        [
+          {
+            id: 1,
+            username: "admin",
+            role: "ADMIN",
+            account_status: "ACTIVE",
+            must_change_password: 1,
+            token_version: 0,
+          },
+        ],
+        [],
+      ];
+    throw new Error("Temporary password mutations must not reach business SQL");
+  });
+  await server(async (base) => {
+    const token = signToken({
+      id: 1,
+      username: "admin",
+      role: "ADMIN",
+      token_version: 0,
+    });
+    for (const [method, path] of [
+      ["PATCH", "/api/accounts/2/role"],
+      ["POST", "/api/accounts"],
+    ]) {
+      const result = await fetch(base + path, {
+        method,
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      });
+      assert.equal(result.status, 403, `${method} ${path}`);
+      assert.equal((await result.json()).success, false);
+    }
+  });
+});

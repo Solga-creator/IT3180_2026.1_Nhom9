@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  allow,
   money,
   areaFee,
   period,
+  monthRangeVn,
   date,
   key,
   pagination,
@@ -51,4 +53,19 @@ test("S2 services enforce permission before DB or replay", async () => {
     statusCode: 403,
   });
   await assert.rejects(getCollectionSummary({}, resident), { statusCode: 403 });
+});
+test("S2 allow blocks temporary password in both camelCase and snake_case", () => {
+  assert.throws(
+    () => allow({ id: 1, role: "ADMIN", must_change_password: 1 }, ["ADMIN"]),
+    { statusCode: 403 },
+  );
+  assert.throws(
+    () => allow({ id: 1, role: "ADMIN", mustChangePassword: true }, ["ADMIN"]),
+    { statusCode: 403 },
+  );
+});
+test("S2 monthRangeVn computes exact Vietnam UTC+7 month boundaries", () => {
+  const [start, end] = monthRangeVn("2026-11");
+  assert.equal(start.toISOString(), "2026-10-31T17:00:00.000Z");
+  assert.equal(end.toISOString(), "2026-11-30T17:00:00.000Z");
 });

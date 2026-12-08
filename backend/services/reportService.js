@@ -1,17 +1,15 @@
 import ExcelJS from "exceljs";
 import { AppError } from "../helpers/AppError.js";
-import { allow, period, currentPeriod } from "../helpers/financial.js";
+import {
+  allow,
+  period,
+  currentPeriod,
+  monthRangeVn,
+} from "../helpers/financial.js";
 import { rows } from "../repositories/billingRepository.js";
 import { billFilters } from "./billingQueryService.js";
 import { collectionReportStrategies } from "../strategies/collectionReportExportStrategy.js";
 
-function monthRange(p) {
-  const [y, m] = p.split("-").map(Number);
-  return [
-    new Date(`${p}-01T00:00:00+07:00`),
-    new Date(Date.UTC(y, m, 1) - 7 * 3600000),
-  ];
-}
 export async function getCollectionSummary(query = {}, actor) {
   allow(actor);
   const mode = query.mode ?? "period";
@@ -28,7 +26,7 @@ export async function getCollectionSummary(query = {}, actor) {
   const p = period(
       (mode === "period" ? query.period : query.month) || currentPeriod(),
     ),
-    range = monthRange(p),
+    range = monthRangeVn(p),
     f = billFilters(query),
     conditions = [
       `fp.status='VALID'`,

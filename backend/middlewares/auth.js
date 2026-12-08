@@ -81,11 +81,22 @@ export async function requireAuth(req, res, next) {
 
 export const STAFF_ROLES = ["ADMIN", "ACCOUNTANT", "TREASURER", "BQT"];
 
+function hasTemporaryPassword(user) {
+  return Boolean(user?.mustChangePassword || user?.must_change_password);
+}
+
 export function requireStaff(req, res, next) {
   if (!STAFF_ROLES.includes(req.user?.role)) {
     return res.status(403).json({
       success: false,
       message: "Cư dân không được vào màn hình này.",
+    });
+  }
+  if (req.method !== "GET" && hasTemporaryPassword(req.user)) {
+    return res.status(403).json({
+      success: false,
+      message:
+        "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
     });
   }
   return next();
@@ -102,6 +113,13 @@ export function requireRoles(
         message,
       });
     }
+    if (req.method !== "GET" && hasTemporaryPassword(req.user)) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
+      });
+    }
     return next();
   };
 }
@@ -111,6 +129,13 @@ export function requireAdmin(req, res, next) {
     return res.status(403).json({
       success: false,
       message: "Chỉ quản trị viên được thao tác tài khoản.",
+    });
+  }
+  if (req.method !== "GET" && hasTemporaryPassword(req.user)) {
+    return res.status(403).json({
+      success: false,
+      message:
+        "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
     });
   }
   return next();

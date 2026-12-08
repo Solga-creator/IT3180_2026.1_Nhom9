@@ -9,7 +9,7 @@ export const STAFF = ["ADMIN", "BQT", "ACCOUNTANT", "TREASURER"];
 export function allow(actor, roles = STAFF) {
   if (!actor || !roles.includes(actor.role))
     throw new AppError(403, "Bạn không có quyền thực hiện thao tác này.");
-  if (actor.mustChangePassword)
+  if (Boolean(actor.mustChangePassword || actor.must_change_password))
     throw new AppError(
       403,
       "Vui lòng đổi mật khẩu tạm thời trước khi dùng chức năng tài chính.",
@@ -64,6 +64,14 @@ export function period(value) {
   )
     throw new AppError(400, "Kỳ thu phải có định dạng YYYY-MM.");
   return value;
+}
+export function monthRangeVn(p) {
+  const valid = period(p);
+  const [y, m] = valid.split("-").map(Number);
+  return [
+    new Date(`${valid}-01T00:00:00+07:00`),
+    new Date(Date.UTC(y, m, 1) - 7 * 3600000),
+  ];
 }
 export function key(value) {
   if (
