@@ -1,4 +1,5 @@
 import { pool } from "../config/database.js";
+import { recordAuditInTransaction } from "./billingRepository.js";
 
 export function toApartment(row) {
   if (!row) return null;
@@ -63,26 +64,7 @@ export async function updateApartmentById(id, { roomNumber, area }) {
   return findApartmentById(id);
 }
 
-export async function countResidentsByApartmentId(apartmentId) {
-  const [rows] = await pool.query(
-    `SELECT COUNT(*) AS n
-     FROM residents r
-     JOIN households h ON h.id = r.household_id
-     WHERE h.apartment_id = ?`,
-    [apartmentId],
-  );
-  return Number(rows[0]?.n || 0);
-}
-
-export async function deleteApartmentById(id) {
-  await pool.query(
-    `DELETE FROM apartments
-     WHERE id = ?`,
-    [id],
-  );
-}
-
-export async function deleteEmptyApartmentById(id) {
+export async function deleteEmptyApartmentById(id, actorId = null) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -130,6 +112,17 @@ export async function deleteEmptyApartmentById(id) {
        WHERE id = ?`,
       [id],
     );
+    if (actorId) {
+      await recordAuditInTransaction(connection, {
+        actorId,
+        action: "DELETE",
+        entityType: "APARTMENT",
+        entityId: id,
+        beforeData: toApartment(rows[0]),
+        afterData: null,
+        summary: "Xóa căn hộ trống",
+      });
+    }
 
     await connection.commit();
     return { apartment: toApartment(rows[0]) };

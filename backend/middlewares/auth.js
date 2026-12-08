@@ -52,7 +52,9 @@ export async function requireAuth(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, getSigningSecret());
+    const payload = jwt.verify(token, getSigningSecret(), {
+      algorithms: ["HS256"],
+    });
     const user = await findUserById(payload.sub);
     if (!user || user.account_status === "PENDING") {
       return res.status(401).json({
@@ -81,8 +83,19 @@ export async function requireAuth(req, res, next) {
 
 export const STAFF_ROLES = ["ADMIN", "ACCOUNTANT", "TREASURER", "BQT"];
 
-function hasTemporaryPassword(user) {
+export function hasTemporaryPassword(user) {
   return Boolean(user?.mustChangePassword || user?.must_change_password);
+}
+
+export function requirePasswordChanged(req, res, next) {
+  if (hasTemporaryPassword(req.user)) {
+    return res.status(403).json({
+      success: false,
+      message:
+        "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
+    });
+  }
+  return next();
 }
 
 export function requireStaff(req, res, next) {
@@ -92,14 +105,7 @@ export function requireStaff(req, res, next) {
       message: "Cư dân không được vào màn hình này.",
     });
   }
-  if (req.method !== "GET" && hasTemporaryPassword(req.user)) {
-    return res.status(403).json({
-      success: false,
-      message:
-        "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
-    });
-  }
-  return next();
+  return requirePasswordChanged(req, res, next);
 }
 
 export function requireRoles(
@@ -113,14 +119,7 @@ export function requireRoles(
         message,
       });
     }
-    if (req.method !== "GET" && hasTemporaryPassword(req.user)) {
-      return res.status(403).json({
-        success: false,
-        message:
-          "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
-      });
-    }
-    return next();
+    return requirePasswordChanged(req, res, next);
   };
 }
 
@@ -131,12 +130,5 @@ export function requireAdmin(req, res, next) {
       message: "Chỉ quản trị viên được thao tác tài khoản.",
     });
   }
-  if (req.method !== "GET" && hasTemporaryPassword(req.user)) {
-    return res.status(403).json({
-      success: false,
-      message:
-        "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
-    });
-  }
-  return next();
+  return requirePasswordChanged(req, res, next);
 }

@@ -1202,6 +1202,15 @@ input[type="radio"] {
     display: none;
   }
 
+  body:has(dialog.financial-modal[open] .printable-doc)
+    > *:not(dialog.financial-modal[open]) {
+    display: none !important;
+  }
+
+  dialog.financial-modal[open]:not(:has(.printable-doc)) {
+    display: none !important;
+  }
+
   .printable-doc {
     border: 0;
     padding: 0;

@@ -12,60 +12,7 @@ function mapEvent(row) {
   };
 }
 
-export function resolveEffectiveResidencyStatus(
-  row,
-  events = [],
-  referenceDate = getBusinessDate(),
-) {
-  const fallback = {
-    currentStatus: row?.current_status || "Thường trú",
-    statusStartDate: row?.status_start_date || null,
-    statusEndDate: row?.status_end_date || null,
-  };
-
-  if (Array.isArray(events) && events.length > 0) {
-    const activeEvent = events.find((ev) => {
-      const start = String(ev.start_date || ev.startDate || "");
-      const end = ev.end_date ?? ev.endDate ?? null;
-      return (
-        start &&
-        start <= referenceDate &&
-        (!end || String(end) >= referenceDate)
-      );
-    });
-    if (activeEvent) {
-      return {
-        currentStatus: activeEvent.status,
-        statusStartDate:
-          activeEvent.start_date || activeEvent.startDate || null,
-        statusEndDate: activeEvent.end_date ?? activeEvent.endDate ?? null,
-      };
-    }
-
-    const pastEvents = events.filter((ev) => {
-      const start = String(ev.start_date || ev.startDate || "");
-      return start && start <= referenceDate;
-    });
-    if (pastEvents.length > 0) {
-      const baseEvent = pastEvents.find((ev) =>
-        ["Thường trú", "Chuyển đến", "Chuyển đi"].includes(ev.status),
-      );
-      if (baseEvent) {
-        return {
-          currentStatus: baseEvent.status,
-          statusStartDate: baseEvent.start_date || baseEvent.startDate || null,
-          statusEndDate: baseEvent.end_date ?? baseEvent.endDate ?? null,
-        };
-      }
-      return {
-        currentStatus: "Thường trú",
-        statusStartDate: null,
-        statusEndDate: null,
-      };
-    }
-    return fallback;
-  }
-
+function normalizeExpiredFallback(fallback, referenceDate) {
   if (
     fallback.statusEndDate &&
     String(fallback.statusEndDate) < referenceDate &&
@@ -78,8 +25,65 @@ export function resolveEffectiveResidencyStatus(
       statusEndDate: null,
     };
   }
-
   return fallback;
+}
+
+export function resolveEffectiveResidencyStatus(
+  row,
+  events = [],
+  referenceDate = getBusinessDate(),
+) {
+  const fallback = {
+    currentStatus: row?.current_status || "Thường trú",
+    statusStartDate: row?.status_start_date || null,
+    statusEndDate: row?.status_end_date || null,
+  };
+
+  if (Array.isArray(events) && events.length > 0) {
+    const pastEvents = events.filter((ev) => {
+      const start = String(ev.start_date || ev.startDate || "");
+      return start && start <= referenceDate;
+    });
+    if (pastEvents.length === 0) {
+      return normalizeExpiredFallback(fallback, referenceDate);
+    }
+
+    // Never let older open-ended events resurrect past the most recent base transition
+    const baseIdx = pastEvents.findIndex((ev) =>
+      ["Thường trú", "Chuyển đến", "Chuyển đi"].includes(ev.status),
+    );
+    const windowEvents =
+      baseIdx === -1 ? pastEvents : pastEvents.slice(0, baseIdx + 1);
+
+    const activeEvent = windowEvents.find((ev) => {
+      const end = ev.end_date ?? ev.endDate ?? null;
+      return !end || String(end) >= referenceDate;
+    });
+    if (activeEvent) {
+      return {
+        currentStatus: activeEvent.status,
+        statusStartDate:
+          activeEvent.start_date || activeEvent.startDate || null,
+        statusEndDate: activeEvent.end_date || activeEvent.endDate || null,
+      };
+    }
+
+    if (baseIdx !== -1) {
+      const baseEvent = pastEvents[baseIdx];
+      return {
+        currentStatus: baseEvent.status,
+        statusStartDate: baseEvent.start_date || baseEvent.startDate || null,
+        statusEndDate: baseEvent.end_date || baseEvent.endDate || null,
+      };
+    }
+    return {
+      currentStatus: "Thường trú",
+      statusStartDate: null,
+      statusEndDate: null,
+    };
+  }
+
+  return normalizeExpiredFallback(fallback, referenceDate);
 }
 
 function mapResident(
@@ -385,8 +389,60 @@ export async function createResident(input, actorId = null) {
       );
       householdId = result.insertId;
     } else if (input.relationship === "Chủ hộ") {
-      await connection.rollback();
-      return { reason: "HOUSEHOLD_HEAD_EXISTS" };
+      const [householdResidents] = await connection.query(
+        `SELECT id, relationship_to_head, current_status,
+                DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
+                DATE_FORMAT(status_end_date, '%Y-%m-%d') AS status_end_date
+         FROM residents
+         WHERE household_id = ?
+         ORDER BY id
+         FOR UPDATE`,
+        [householdId],
+      );
+      if (
+        householdResidents.length === 0 &&
+        households[0].head_resident_id != null
+      ) {
+        await connection.rollback();
+        return { reason: "HOUSEHOLD_HEAD_EXISTS" };
+      }
+      let activeHead = null;
+      if (householdResidents.length > 0) {
+        const memberIds = householdResidents.map((r) => r.id);
+        const placeholders = memberIds.map(() => "?").join(", ");
+        const [memberEvents] = await connection.query(
+          `SELECT id, resident_id, status,
+                  DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+                  DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
+           FROM residency_events
+           WHERE resident_id IN (${placeholders})
+           ORDER BY start_date DESC, id DESC`,
+          memberIds,
+        );
+        const activeMembers = householdResidents.filter(
+          (r) =>
+            resolveEffectiveResidencyStatus(
+              r,
+              memberEvents.filter((e) => e.resident_id === r.id),
+            ).currentStatus !== "Chuyển đi",
+        );
+        activeHead = activeMembers.find(
+          (r) =>
+            r.id === households[0].head_resident_id ||
+            r.relationship_to_head === "Chủ hộ",
+        );
+      }
+      if (activeHead) {
+        await connection.rollback();
+        return { reason: "HOUSEHOLD_HEAD_EXISTS" };
+      }
+      await connection.query(
+        `UPDATE residents
+         SET relationship_to_head = 'Khác'
+         WHERE household_id = ?
+           AND relationship_to_head = 'Chủ hộ'`,
+        [householdId],
+      );
     }
 
     const [result] = await connection.query(
@@ -578,7 +634,9 @@ export async function updateResidentById(residentId, input, actorId = null) {
     await connection.beginTransaction();
 
     const [residents] = await connection.query(
-      `SELECT id, household_id, relationship_to_head
+      `SELECT id, household_id, relationship_to_head, current_status,
+              DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
+              DATE_FORMAT(status_end_date, '%Y-%m-%d') AS status_end_date
        FROM residents
        WHERE id = ?
        FOR UPDATE`,
@@ -606,6 +664,21 @@ export async function updateResidentById(residentId, input, actorId = null) {
     ) {
       await connection.rollback();
       return { reason: "CANNOT_DEMOTE_HEAD_DIRECTLY" };
+    }
+
+    if (
+      input.relationship === "Chủ hộ" &&
+      current.relationship_to_head !== "Chủ hộ" &&
+      household?.head_resident_id !== residentId
+    ) {
+      const currentEvents = await getResidencyEvents(residentId, connection);
+      if (
+        resolveEffectiveResidencyStatus(current, currentEvents)
+          .currentStatus === "Chuyển đi"
+      ) {
+        await connection.rollback();
+        return { reason: "CANNOT_PROMOTE_MOVED_OUT_RESIDENT" };
+      }
     }
 
     if (

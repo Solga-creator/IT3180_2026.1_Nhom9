@@ -2,7 +2,11 @@ import { useFinancialQuery } from "../hooks/useFinancialQuery.js";
 import { useState } from "react";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
-import { formatVnd, todayIsoDate } from "../utils/format.js";
+import {
+  formatVnd,
+  getCampaignBadgeMeta,
+  todayIsoDate,
+} from "../utils/format.js";
 import { Feedback, Pager, Modal } from "../components/billing/FinancialUI.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 
@@ -34,8 +38,10 @@ export default function FeeRatesAndCampaignsPage() {
       await api(path, { method, body: JSON.stringify(values) });
       setMessage("Đã lưu thành công.");
       setRefresh((v) => v + 1);
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -128,15 +134,17 @@ export default function FeeRatesAndCampaignsPage() {
             <form
               className="surface-card financial-form"
               style={{ margin: 0 }}
-              onSubmit={(e) => {
-                const f = new FormData(e.currentTarget);
-                save(e, "/api/campaigns", "POST", {
+              onSubmit={async (e) => {
+                const form = e.currentTarget;
+                const f = new FormData(form);
+                const ok = await save(e, "/api/campaigns", "POST", {
                   name: f.get("name"),
                   fundCode: f.get("code"),
                   startDate: f.get("start"),
                   endDate: f.get("end"),
                   description: f.get("description"),
                 });
+                if (ok) form.reset();
               }}
             >
               <h2>Tạo đợt vận động</h2>
@@ -242,7 +250,9 @@ export default function FeeRatesAndCampaignsPage() {
                 </tr>
               </thead>
               <tbody>
-                {campaigns.data.items.map((c) => (
+                {campaigns.data.items.map((c) => {
+                  const badge = getCampaignBadgeMeta(c);
+                  return (
                   <tr key={c.id}>
                     <td>
                       <strong>{c.name}</strong>
@@ -252,7 +262,11 @@ export default function FeeRatesAndCampaignsPage() {
                       {c.startDate} — {c.endDate}
                     </td>
                     <td>
-                      <StatusBadge status={c.status} />
+                      <StatusBadge
+                        status={badge.status}
+                        label={badge.label}
+                        tone={badge.tone}
+                      />
                     </td>
                     <td className="num-col">
                       {formatVnd(c.totalContributed)}
@@ -269,7 +283,8 @@ export default function FeeRatesAndCampaignsPage() {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -297,10 +312,15 @@ export default function FeeRatesAndCampaignsPage() {
               className="danger"
               disabled={busy}
               onClick={async (e) => {
-                await save(e, `/api/campaigns/${closing.id}/status`, "PATCH", {
-                  status: "CLOSED",
-                });
-                setClosing(null);
+                const ok = await save(
+                  e,
+                  `/api/campaigns/${closing.id}/status`,
+                  "PATCH",
+                  {
+                    status: "CLOSED",
+                  },
+                );
+                if (ok) setClosing(null);
               }}
             >
               {busy ? "Đang xử lý…" : "Xác nhận đóng"}

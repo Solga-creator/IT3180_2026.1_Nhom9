@@ -32,17 +32,22 @@ app.use("/api", apiRoutes);
 
 app.use((err, _req, res, _next) => {
   debug("unhandled", err.message);
-  res
-    .status(err.code === "ER_ROW_IS_REFERENCED_2" ? 409 : err.statusCode || 500)
-    .json({
-      success: false,
-      message:
-        err.code === "ER_ROW_IS_REFERENCED_2"
-          ? "Dữ liệu đã được chứng từ tham chiếu; không thể xóa."
-          : err.statusCode
-            ? err.message
-            : "Lỗi máy chủ.",
-    });
+  const status =
+    err.code === "ER_ROW_IS_REFERENCED_2" || err.code === "ER_DUP_ENTRY"
+      ? 409
+      : err.statusCode || 500;
+  const message =
+    err.code === "ER_ROW_IS_REFERENCED_2"
+      ? "Dữ liệu đã được chứng từ tham chiếu; không thể xóa."
+      : err.code === "ER_DUP_ENTRY"
+        ? "Dữ liệu bị trùng lặp với bản ghi hiện có."
+        : err.statusCode
+          ? err.message
+          : "Lỗi máy chủ.";
+  res.status(status).json({
+    success: false,
+    message,
+  });
 });
 
 export default app;

@@ -78,13 +78,14 @@ export default function ProfilePage() {
   }
 
   const isResident = user.role === "RESIDENT";
+  const showContactForm = !isResident && !user.mustChangePassword;
 
   return (
     <section>
       <div className="page-header">
         <div>
           <h1 className="page-title">
-            {isResident ? "Đổi mật khẩu" : "Hồ sơ cá nhân"}
+            {showContactForm ? "Hồ sơ cá nhân" : "Đổi mật khẩu"}
           </h1>
           <p className="page-subtitle" style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
             <span>Tài khoản:</span>
@@ -94,8 +95,8 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <div className={isResident ? "" : "two-col"}>
-        {!isResident && (
+      <div className={showContactForm ? "two-col" : ""}>
+        {showContactForm && (
           <form className="surface-card" onSubmit={saveProfile}>
             <h2>Thông tin liên hệ</h2>
             <p className="hint">
@@ -143,7 +144,7 @@ export default function ProfilePage() {
         <form
           className="surface-card"
           onSubmit={changePassword}
-          style={isResident ? { maxWidth: 520 } : undefined}
+          style={!showContactForm ? { maxWidth: 520 } : undefined}
         >
           <h2>Đổi mật khẩu</h2>
           <p className="hint">

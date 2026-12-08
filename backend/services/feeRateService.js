@@ -22,10 +22,10 @@ export async function getFeeRates(query = {}, actor) {
   );
 }
 
-export async function findRateForPeriod(p, c) {
+export async function findRateForPeriod(p, c, lock = Boolean(c)) {
   return rowToCamel(
     await one(
-      `SELECT *,DATE_FORMAT(effective_from,'%Y-%m-%d') effective_from FROM fee_rate_configs WHERE effective_from<=? ORDER BY effective_from DESC,id DESC LIMIT 1${c ? " FOR UPDATE" : ""}`,
+      `SELECT *,DATE_FORMAT(effective_from,'%Y-%m-%d') effective_from FROM fee_rate_configs WHERE effective_from<=? ORDER BY effective_from DESC,id DESC LIMIT 1${lock ? " FOR UPDATE" : ""}`,
       [p + "-01"],
       c,
     ),

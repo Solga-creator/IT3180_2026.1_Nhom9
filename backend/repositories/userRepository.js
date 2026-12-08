@@ -64,14 +64,29 @@ export async function updateAccountStatus(id, accountStatus) {
   );
 }
 
-export async function recordFailedLogin(id, attempts, lockedUntil) {
+export async function recordFailedLogin(
+  id,
+  maxAttempts = 5,
+  lockMinutes = 5,
+) {
+  // MySQL evaluates SET assignments left-to-right, so locked_until reads the
+  // already-updated failed_login_attempts value.
   await pool.query(
     `UPDATE users
-     SET failed_login_attempts = ?,
-         locked_until = ?
+     SET failed_login_attempts = CASE
+           WHEN locked_until IS NOT NULL AND locked_until <= CURRENT_TIMESTAMP THEN 1
+           ELSE COALESCE(failed_login_attempts, 0) + 1
+         END,
+         locked_until = CASE
+           WHEN locked_until IS NOT NULL AND locked_until > CURRENT_TIMESTAMP THEN locked_until
+           WHEN failed_login_attempts >= ?
+             THEN DATE_ADD(CURRENT_TIMESTAMP, INTERVAL ? MINUTE)
+           ELSE NULL
+         END
      WHERE id = ?`,
-    [attempts, lockedUntil, id],
+    [maxAttempts, lockMinutes, id],
   );
+  return findUserById(id);
 }
 
 export async function clearFailedLogin(id) {
@@ -97,16 +112,6 @@ export async function listUsers() {
      ORDER BY id ASC`,
   );
   return rows;
-}
-
-export async function updateUserRole(id, role) {
-  await pool.query(
-    `UPDATE users
-     SET role = ?
-     WHERE id = ?`,
-    [role, id],
-  );
-  return findUserById(id);
 }
 
 export async function updateProfile(id, { fullName, phone }) {

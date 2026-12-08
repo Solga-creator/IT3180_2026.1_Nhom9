@@ -7,7 +7,7 @@ import {
 } from "../../services/accountService.js";
 
 export async function issueAccount(req, res) {
-  const user = await createAccount(req.body);
+  const user = await createAccount(req.body, req.user || null);
   return res.status(201).json({
     success: true,
     user,
@@ -31,7 +31,11 @@ export async function removeAccount(req, res) {
 }
 
 export async function resetStaffPassword(req, res) {
-  const result = await resetPassword(req.params.id, req.body?.newPassword);
+  const result = await resetPassword(
+    req.params.id,
+    req.body?.newPassword,
+    req.user || null,
+  );
   return res.json({
     success: true,
     ...result,

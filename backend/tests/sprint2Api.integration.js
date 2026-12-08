@@ -120,6 +120,10 @@ test("S2 HTTP blocks account mutations when ADMIN has temporary password", async
     for (const [method, path] of [
       ["PATCH", "/api/accounts/2/role"],
       ["POST", "/api/accounts"],
+      ["PATCH", "/api/auth/profile"],
+      ["GET", "/api/residents"],
+      ["GET", "/api/residents/export?status=Th%C6%B0%E1%BB%9Dng%20tr%C3%BA"],
+      ["GET", "/api/accounts"],
     ]) {
       const result = await fetch(base + path, {
         method,
@@ -127,10 +131,122 @@ test("S2 HTTP blocks account mutations when ADMIN has temporary password", async
           Authorization: "Bearer " + token,
           "Content-Type": "application/json",
         },
-        body: "{}",
+        ...(method === "GET" ? {} : { body: "{}" }),
       });
       assert.equal(result.status, 403, `${method} ${path}`);
       assert.equal((await result.json()).success, false);
     }
+
+    // GET /api/auth/me and POST /api/auth/password remain accessible so the user can rotate temporary password
+    const meRes = await fetch(base + "/api/auth/me", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    assert.equal(meRes.status, 200);
+
+    const pwRes = await fetch(base + "/api/auth/password", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ currentPassword: "", newPassword: "" }),
+    });
+    assert.equal(pwRes.status, 400);
+  });
+});
+
+test("S2 HTTP blocks GET /api/auth/residence when RESIDENT has temporary password", async (t) => {
+  t.mock.method(pool, "query", async (sql) => {
+    if (/FROM users/i.test(sql))
+      return [
+        [
+          {
+            id: 5,
+            username: "cudan050",
+            role: "RESIDENT",
+            account_status: "ACTIVE",
+            must_change_password: 1,
+            token_version: 0,
+          },
+        ],
+        [],
+      ];
+    throw new Error("Temporary password resident reads must not reach business SQL");
+  });
+  await server(async (base) => {
+    const token = signToken({
+      id: 5,
+      username: "cudan050",
+      role: "RESIDENT",
+      token_version: 0,
+    });
+    const res = await fetch(base + "/api/auth/residence", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    assert.equal(res.status, 403);
+    assert.equal((await res.json()).success, false);
+  });
+});
+
+
+test("S2 HTTP GET /api/me/bills/:billId/notice returns notice with priorPeriodsDebt for RESIDENT and blocks ADMIN with 403", async (t) => {
+  t.mock.method(pool, "query", async (sql, params = []) => {
+    if (/FROM users\s+WHERE id = \?/i.test(sql) || /FROM users WHERE id=\?/i.test(sql)) {
+      const uid = Number(params[0]);
+      if (uid === 1) {
+        return [[{ id: 1, username: "admin", role: "ADMIN", account_status: "ACTIVE", token_version: 0 }], []];
+      }
+      return [[{ id: 5, username: "cudan050", role: "RESIDENT", account_status: "ACTIVE", token_version: 0 }], []];
+    }
+    if (/FROM apartment_bills WHERE id=\?/i.test(sql)) {
+      return [[{
+        id: 101,
+        period_code: "2026-12",
+        apartment_id: 50,
+        household_id: 501,
+        room_number_snapshot: "050",
+        payer_name_snapshot: "Nguyễn Văn An",
+        area_snapshot: "60.00",
+        service_unit_price: "6000",
+        management_unit_price: "7500",
+        service_fee: "360000",
+        management_fee: "450000",
+        total_due: "810000",
+        service_paid: "0",
+        management_paid: "0",
+        total_paid: "0",
+        debt_amount: "810000",
+        status: "UNPAID",
+        lifecycle_status: "ISSUED",
+        revision: 1,
+      }], []];
+    }
+    if (/FROM users u JOIN residents r/i.test(sql)) {
+      return [[{ id: 50, household_id: 501, current_status: "Thường trú", status_start_date: null, status_end_date: null }], []];
+    }
+    if (/FROM residency_events/i.test(sql)) return [[], []];
+    if (/SELECT COALESCE\(SUM\(debt_amount\),0\) n FROM apartment_bills/i.test(sql)) {
+      return [[{ n: "250000" }], []];
+    }
+    return [[], []];
+  });
+
+  await server(async (base) => {
+    const residentToken = signToken({ id: 5, username: "cudan050", role: "RESIDENT", token_version: 0 });
+    const adminToken = signToken({ id: 1, username: "admin", role: "ADMIN", token_version: 0 });
+
+    const res = await fetch(base + "/api/me/bills/101/notice", {
+      headers: { Authorization: "Bearer " + residentToken },
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.success, true);
+    assert.equal(body.notice.priorPeriodsDebt, 250000);
+    assert.equal(body.notice.totalAccumulatedDebt, 1060000);
+
+    const forbidden = await fetch(base + "/api/me/bills/101/notice", {
+      headers: { Authorization: "Bearer " + adminToken },
+    });
+    assert.equal(forbidden.status, 403);
   });
 });

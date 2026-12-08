@@ -229,6 +229,7 @@ export async function getApartmentPaymentHistory(
     `SELECT * FROM apartment_bills WHERE ${billWhere.join(" AND ")} ORDER BY period_code DESC,revision DESC`,
     billParams,
   );
+  for (const b of bills) b.period = b.periodCode;
   const items = [
     ...payments.map((p) => ({ ...p, kind: "MANDATORY", timestamp: p.paidAt })),
     ...contributions.map((p) => ({

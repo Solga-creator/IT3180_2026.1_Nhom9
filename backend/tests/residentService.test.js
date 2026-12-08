@@ -606,3 +606,134 @@ test("US-004 Service: Ghi bù Chuyển đi trước start_date của sự kiện
   assert.equal(residentRow.current_status, "Chuyển đến");
   assert.equal(released, 4);
 });
+
+test("US-002 & US-004 Security/S2-BUG-002: Không hồi sinh Tạm trú cũ sau Chuyển đi, chuẩn hóa fallback khi chỉ có sự kiện tương lai, cho phép thêm Chủ hộ mới khi Chủ hộ cũ đã Chuyển đi và chặn đặt người đã Chuyển đi làm Chủ hộ", async (t) => {
+  // 1. Bounded Chuyển đi must NOT resurrect an older open-ended Tạm trú/Tạm vắng
+  const resurrectedCheck = resolveEffectiveResidencyStatus(
+    { current_status: "Chuyển đi", status_start_date: "2026-11-07", status_end_date: "2026-11-30" },
+    [
+      { id: 2, status: "Chuyển đi", start_date: "2026-11-07", end_date: "2026-11-30" },
+      { id: 1, status: "Tạm trú", start_date: "2026-10-01", end_date: null },
+    ],
+    "2026-12-08",
+  );
+  assert.equal(resurrectedCheck.currentStatus, "Chuyển đi");
+
+  // 2. Expired fallback with only a future event normalizes back to Thường trú
+  const futureOnlyFallback = resolveEffectiveResidencyStatus(
+    { current_status: "Tạm vắng", status_start_date: "2026-11-01", status_end_date: "2026-11-20" },
+    [{ id: 3, status: "Tạm vắng", start_date: "2099-01-01", end_date: "2099-01-10" }],
+    "2026-12-08",
+  );
+  assert.equal(futureOnlyFallback.currentStatus, "Thường trú");
+
+  // 3. Adding a new Chủ hộ succeeds when the existing head moved out (Chuyển đi)
+  let demotedOldHead = false;
+  let updatedHeadId = null;
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    rollback: async () => {},
+    commit: async () => {},
+    release: () => {},
+    query: async (sql, params = []) => {
+      if (/FROM apartments/i.test(sql)) return [[{ id: 2 }], []];
+      if (/FROM households/i.test(sql) && /SELECT/i.test(sql))
+        return [[{ id: 20, head_resident_id: 50 }], []];
+      if (/FROM residents\s+WHERE household_id = \?/i.test(sql)) {
+        return [
+          [
+            {
+              id: 50,
+              relationship_to_head: "Chủ hộ",
+              current_status: "Chuyển đi",
+              status_start_date: "2026-11-07",
+              status_end_date: null,
+            },
+          ],
+          [],
+        ];
+      }
+      if (/FROM residency_events\s+WHERE resident_id IN/i.test(sql)) return [[], []];
+      if (/UPDATE residents\s+SET relationship_to_head = 'Khác'/i.test(sql)) {
+        demotedOldHead = true;
+        return [{ affectedRows: 1 }, []];
+      }
+      if (/INSERT INTO residents/i.test(sql)) return [{ insertId: 51 }, []];
+      if (/UPDATE households\s+SET head_resident_id = \?/i.test(sql)) {
+        updatedHeadId = params[0];
+        return [{ affectedRows: 1 }, []];
+      }
+      if (/FROM residents r/i.test(sql)) {
+        return [
+          [
+            {
+              id: 51,
+              household_id: 20,
+              apartment_id: 2,
+              head_resident_id: 51,
+              head_full_name: "Chủ Hộ Mới",
+              room_number: "202",
+              full_name: "Chủ Hộ Mới",
+              birth_date: "1990-01-01",
+              relationship_to_head: "Chủ hộ",
+              current_status: "Thường trú",
+              status_start_date: null,
+              status_end_date: null,
+              created_at: new Date(),
+            },
+          ],
+          [],
+        ];
+      }
+      if (/FROM residency_events/i.test(sql)) return [[], []];
+      return [[], []];
+    },
+  }));
+
+  const newHead = await addResident({
+    apartmentId: 2,
+    fullName: "Chủ Hộ Mới",
+    birthDate: "1990-01-01",
+    relationship: "Chủ hộ",
+  });
+  assert.equal(demotedOldHead, true);
+  assert.equal(updatedHeadId, 51);
+  assert.equal(newHead.relationship, "Chủ hộ");
+
+  // 4. Promoting a moved-out resident to Chủ hộ via editResident is rejected with 400
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    rollback: async () => {},
+    commit: async () => {},
+    release: () => {},
+    query: async (sql) => {
+      if (/SELECT id, household_id, relationship_to_head/i.test(sql)) {
+        return [
+          [
+            {
+              id: 60,
+              household_id: 20,
+              relationship_to_head: "Con",
+              current_status: "Chuyển đi",
+              status_start_date: "2026-11-01",
+              status_end_date: null,
+            },
+          ],
+          [],
+        ];
+      }
+      if (/SELECT id, head_resident_id/i.test(sql)) return [[{ id: 20, head_resident_id: 51 }], []];
+      if (/FROM residency_events/i.test(sql)) return [[], []];
+      return [[], []];
+    },
+  }));
+
+  await assert.rejects(
+    editResident(60, {
+      fullName: "Người Đã Chuyển Đi",
+      birthDate: "1995-05-05",
+      relationship: "Chủ hộ",
+    }),
+    { statusCode: 400 },
+  );
+});

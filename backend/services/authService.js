@@ -19,7 +19,7 @@ import {
 import { getEffectiveResidencyStatuses } from "../repositories/residentRepository.js";
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
-const LOCK_DURATION_MS = 5 * 60 * 1000;
+const LOCK_DURATION_MINUTES = 5;
 
 export async function login(usernameInput, passwordInput) {
   const username = String(usernameInput || "").trim();
@@ -41,13 +41,15 @@ export async function login(usernameInput, passwordInput) {
     : false;
   if (!validPassword) {
     if (user?.id) {
-      const nextAttempts = Number(user.failed_login_attempts || 0) + 1;
-      const lockedUntil =
-        nextAttempts >= MAX_FAILED_LOGIN_ATTEMPTS
-          ? new Date(Date.now() + LOCK_DURATION_MS)
-          : null;
-      await recordFailedLogin(user.id, nextAttempts, lockedUntil);
-      if (lockedUntil) {
+      const updated = await recordFailedLogin(
+        user.id,
+        MAX_FAILED_LOGIN_ATTEMPTS,
+        LOCK_DURATION_MINUTES,
+      );
+      if (
+        updated?.locked_until &&
+        new Date(updated.locked_until).getTime() > Date.now()
+      ) {
         throw new AppError(
           423,
           "Tài khoản đang tạm khóa 5 phút do nhập sai mật khẩu quá 5 lần. Vui lòng thử lại sau.",
@@ -117,7 +119,35 @@ export async function changePassword(userId, input) {
     throw new AppError(400, error);
   }
 
-  const currentHash = await findPasswordHash(userId);
+  const existingUser = await findUserById(userId);
+  if (existingUser) {
+    if (existingUser.account_status === "PENDING") {
+      throw new AppError(
+        403,
+        "Tài khoản đang chờ Ban quản trị phê duyệt. Vui lòng quay lại sau.",
+      );
+    }
+    if (existingUser.role === "RESIDENT") {
+      const residentId = Number(existingUser.resident_id);
+      if (!Number.isInteger(residentId) || residentId <= 0) {
+        throw new AppError(
+          403,
+          "Tài khoản chưa gắn với nhân khẩu đang cư trú hợp lệ.",
+        );
+      }
+      const statusMap = await getEffectiveResidencyStatuses([residentId]);
+      const effectiveStatus = statusMap.get(residentId);
+      if (!effectiveStatus || effectiveStatus === "Chuyển đi") {
+        throw new AppError(
+          403,
+          "Nhân khẩu đã chuyển đi, quyền truy cập thông tin hộ gia đình cũ đã kết thúc.",
+        );
+      }
+    }
+  }
+
+  const currentHash =
+    existingUser?.password_hash ?? (await findPasswordHash(userId));
   const currentPasswordIsValid = currentHash
     ? await bcrypt.compare(currentPassword, currentHash)
     : false;

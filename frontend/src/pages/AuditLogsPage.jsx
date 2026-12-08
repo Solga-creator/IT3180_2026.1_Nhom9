@@ -7,6 +7,7 @@ import { Icon } from "../components/ui/Icons.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 
 const ENTITY_OPTIONS = [
+  { value: "APARTMENT", label: "Căn hộ" },
   { value: "FEE_RATE", label: "Đơn giá phí" },
   { value: "APARTMENT_BILL", label: "Hóa đơn căn hộ" },
   { value: "FEE_PAYMENT", label: "Biên lai thu phí" },
@@ -26,7 +27,13 @@ function actionTone(action = "") {
   if (upper.includes("VOID") || upper.includes("CANCEL") || upper.includes("DELETE")) {
     return "danger";
   }
-  if (upper.includes("CREATE") || upper.includes("ISSUE") || upper.includes("RECORD")) {
+  if (
+    upper.includes("CREATE") ||
+    upper.includes("ISSUE") ||
+    upper.includes("RECORD") ||
+    upper.includes("PAYMENT") ||
+    upper.includes("GENERATE")
+  ) {
     return "positive";
   }
   if (upper.includes("UPDATE") || upper.includes("REPLACE") || upper.includes("CLOSE")) {

@@ -255,7 +255,7 @@ test("US-016 Security: Khóa tạm tài khoản 5 phút sau 5 lần đăng nhậ
   let accountStatus = "ACTIVE";
 
   t.mock.method(pool, "query", async (sql) => {
-    if (/WHERE username = \?/i.test(sql)) {
+    if (/WHERE username = \?/i.test(sql) || /SELECT \*\s+FROM users\s+WHERE id = \?/i.test(sql)) {
       return [[{
         id: 5,
         username: "cudan050",
@@ -267,7 +267,7 @@ test("US-016 Security: Khóa tạm tài khoản 5 phút sau 5 lần đăng nhậ
         locked_until: lockedUntil,
       }], []];
     }
-    if (/SET failed_login_attempts = \?/i.test(sql)) {
+    if (/UPDATE users[\s\S]*SET failed_login_attempts/i.test(sql)) {
       attempts += 1;
       lockedUntil = new Date(Date.now() + 5 * 60 * 1000);
       return [{ affectedRows: 1 }, []];
@@ -697,11 +697,16 @@ test("US-015 & US-016: approveResidentAccount và login kiểm tra trạng thái
       if (hit) hit.account_status = params[0];
       return [{ affectedRows: 1 }, []];
     }
-    if (/SET failed_login_attempts = \?/i.test(sql)) {
+    if (/UPDATE users[\s\S]*SET failed_login_attempts/i.test(sql)) {
+      const maxAttempts = Number(params[0]);
+      const lockMinutes = Number(params[1]);
       const hit = users.get(Number(params[2]));
       if (hit) {
-        hit.failed_login_attempts = params[0];
-        hit.locked_until = params[1];
+        hit.failed_login_attempts = Number(hit.failed_login_attempts || 0) + 1;
+        hit.locked_until =
+          hit.failed_login_attempts >= maxAttempts
+            ? new Date(Date.now() + lockMinutes * 60 * 1000)
+            : null;
       }
       return [{ affectedRows: 1 }, []];
     }
@@ -761,4 +766,177 @@ test("US-015 & US-016: approveResidentAccount và login kiểm tra trạng thái
   assert.ok(adminLogin.token);
   assert.ok(bqtLogin.token);
   assert.equal(residencyQueries, 0);
+});
+
+test("US-016 & US-017 Security: Hết 5 phút khóa đăng nhập lại sai 1 lần không bị khóa lại ngay, đăng nhập sai song song vẫn khóa nguyên tử và cư dân Chuyển đi không thể đổi mật khẩu để gia hạn JWT", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-08T10:00:00Z") });
+  const pwHash = await bcrypt.hash("matkhau123", 4);
+
+  const users = new Map([
+    [
+      71,
+      {
+        id: 71,
+        username: "expired_lock",
+        full_name: "Expired Lock",
+        role: "BQT",
+        password_hash: pwHash,
+        account_status: "ACTIVE",
+        failed_login_attempts: 5,
+        locked_until: new Date("2026-12-08T09:50:00Z"),
+        token_version: 0,
+      },
+    ],
+    [
+      72,
+      {
+        id: 72,
+        username: "parallel_user",
+        full_name: "Parallel User",
+        role: "BQT",
+        password_hash: pwHash,
+        account_status: "ACTIVE",
+        failed_login_attempts: 0,
+        locked_until: null,
+        token_version: 0,
+      },
+    ],
+    [
+      73,
+      {
+        id: 73,
+        username: "moved_resident",
+        full_name: "Đã chuyển đi",
+        role: "RESIDENT",
+        resident_id: 401,
+        password_hash: pwHash,
+        account_status: "ACTIVE",
+        failed_login_attempts: 0,
+        locked_until: null,
+        token_version: 0,
+      },
+    ],
+  ]);
+
+  let sawAtomicUpdate = false;
+  t.mock.method(pool, "query", async (sql, params = []) => {
+    if (/WHERE username = \?/i.test(sql)) {
+      const hit = [...users.values()].find((u) => u.username === params[0]);
+      return [hit ? [{ ...hit }] : [], []];
+    }
+    if (/SELECT \*\s+FROM users\s+WHERE id = \?/i.test(sql)) {
+      const hit = users.get(Number(params[0]));
+      return [hit ? [{ ...hit }] : [], []];
+    }
+    if (/SELECT password_hash\s+FROM users\s+WHERE id = \?/i.test(sql)) {
+      const hit = users.get(Number(params[0]));
+      return [hit ? [{ password_hash: hit.password_hash }] : [], []];
+    }
+    if (/UPDATE users[\s\S]*SET failed_login_attempts\s*=\s*CASE/i.test(sql)) {
+      sawAtomicUpdate = true;
+      assert.match(
+        sql,
+        /WHEN failed_login_attempts >= \?/,
+        "locked_until must compare updated failed_login_attempts directly (MySQL evaluates SET left-to-right)",
+      );
+      const maxAttempts = Number(params[0]);
+      const lockMinutes = Number(params[1]);
+      const hit = users.get(Number(params[2]));
+      if (hit) {
+        const lockExpired =
+          hit.locked_until && new Date(hit.locked_until).getTime() <= Date.now();
+        const lockActive =
+          hit.locked_until && new Date(hit.locked_until).getTime() > Date.now();
+        hit.failed_login_attempts = lockExpired
+          ? 1
+          : Number(hit.failed_login_attempts || 0) + 1;
+        if (!lockActive) {
+          hit.locked_until =
+            hit.failed_login_attempts >= maxAttempts
+              ? new Date(Date.now() + lockMinutes * 60 * 1000)
+              : null;
+        }
+      }
+      return [{ affectedRows: 1 }, []];
+    }
+    if (/FROM residents\s+WHERE id IN/i.test(sql)) {
+      return [
+        [
+          {
+            id: 401,
+            current_status: "Chuyển đi",
+            status_start_date: "2026-12-01",
+            status_end_date: null,
+          },
+        ],
+        [],
+      ];
+    }
+    if (/FROM residency_events\s+WHERE resident_id IN/i.test(sql)) {
+      return [[], []];
+    }
+    if (/UPDATE users[\s\S]*SET password_hash/i.test(sql)) {
+      return [{ affectedRows: 1 }, []];
+    }
+    return [[], []];
+  });
+
+  // 1. After 5-minute lock expires, 1st wrong attempt returns 401 (resets count to 1) instead of immediately re-locking 423
+  await assert.rejects(login("expired_lock", "sai_mk"), { statusCode: 401 });
+  assert.equal(sawAtomicUpdate, true);
+  assert.equal(users.get(71).failed_login_attempts, 1);
+  assert.equal(users.get(71).locked_until, null);
+
+  // 2. 6 parallel wrong-password attempts accumulate atomically and lock the account without overwriting locked_until to null
+  const results = await Promise.allSettled(
+    Array.from({ length: 6 }, () => login("parallel_user", "sai_mk")),
+  );
+  assert.ok(results.some((r) => r.status === "rejected" && r.reason.statusCode === 423));
+  assert.ok(users.get(72).failed_login_attempts >= 5);
+  assert.ok(users.get(72).locked_until instanceof Date);
+
+  // 3. Moved-out, PENDING, or unlinked RESIDENT cannot call changePassword to mint a fresh JWT
+  await assert.rejects(
+    changePassword(73, {
+      currentPassword: "matkhau123",
+      newPassword: "newpassword456",
+    }),
+    { statusCode: 403 },
+  );
+
+  users.set(74, {
+    id: 74,
+    username: "pending_resident",
+    full_name: "Pending",
+    role: "RESIDENT",
+    resident_id: 402,
+    password_hash: pwHash,
+    account_status: "PENDING",
+    token_version: 0,
+  });
+  await assert.rejects(
+    changePassword(74, {
+      currentPassword: "matkhau123",
+      newPassword: "newpassword456",
+    }),
+    { statusCode: 403 },
+  );
+
+  users.set(75, {
+    id: 75,
+    username: "unlinked_resident",
+    full_name: "Unlinked",
+    role: "RESIDENT",
+    resident_id: null,
+    password_hash: pwHash,
+    account_status: "ACTIVE",
+    token_version: 0,
+  });
+  await assert.rejects(
+    changePassword(75, {
+      currentPassword: "matkhau123",
+      newPassword: "newpassword456",
+    }),
+    { statusCode: 403 },
+  );
 });

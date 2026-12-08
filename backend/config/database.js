@@ -13,7 +13,12 @@ export const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   ...(process.env.DB_SSL === "true"
-    ? { ssl: { rejectUnauthorized: false } }
+    ? {
+        ssl: {
+          rejectUnauthorized:
+            process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false",
+        },
+      }
     : {}),
 });
 

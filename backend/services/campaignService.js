@@ -16,21 +16,28 @@ import {
 import { residentHousehold } from "./residentBillingService.js";
 export async function getCampaigns(query = {}, actor) {
   allow(actor, ["ADMIN", "BQT", "ACCOUNTANT", "TREASURER", "RESIDENT"]);
-  if (actor.role === "RESIDENT") await residentHousehold(actor);
+  const residentHouseholdId =
+    actor.role === "RESIDENT" ? await residentHousehold(actor) : null;
+  const currentDay = today();
   const where = [],
     params = [];
   if (query.status) {
     if (!["OPEN", "CLOSED"].includes(query.status))
       throw new AppError(400, "Trạng thái đợt không hợp lệ.");
-    where.push("c.status=?");
-    params.push(query.status);
+    if (query.status === "OPEN") {
+      where.push("c.status='OPEN'", "c.end_date>=?");
+      params.push(currentDay);
+    } else {
+      where.push("(c.status='CLOSED' OR c.end_date<?)");
+      params.push(currentDay);
+    }
   }
   if (query.activeOnly !== undefined && query.activeOnly !== "") {
     if (!["true", "false", true, false].includes(query.activeOnly))
       throw new AppError(400, "Tham số activeOnly không hợp lệ.");
     if (query.activeOnly === true || query.activeOnly === "true") {
       where.push("c.status='OPEN'", "c.start_date<=?", "c.end_date>=?");
-      params.push(today(), today());
+      params.push(currentDay, currentDay);
     }
   }
   if (query.search) {
@@ -41,14 +48,33 @@ export async function getCampaigns(query = {}, actor) {
     }
   }
   const filter = where.length ? "WHERE " + where.join(" AND ") : "";
+  const mySelect =
+    residentHouseholdId !== null
+      ? `,\n (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.household_id=? AND v.status='VALID') my_contributed`
+      : "";
+  const sqlParams =
+    residentHouseholdId !== null ? [residentHouseholdId, ...params] : params;
   const result = await paginated(
     `SELECT c.*,
- (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.status='VALID') total_contributed
+ (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.status='VALID') total_contributed${mySelect}
  FROM voluntary_campaigns c ${filter} ORDER BY c.start_date DESC,c.id DESC`,
-    params,
+    sqlParams,
     query,
   );
-  for (const c of result.items) c.totalContributed = Number(c.totalContributed);
+  for (const c of result.items) {
+    c.totalContributed = Number(c.totalContributed);
+    if (
+      c.status === "OPEN" &&
+      c.endDate &&
+      String(c.endDate).slice(0, 10) < currentDay
+    ) {
+      c.status = "CLOSED";
+    }
+    if (residentHouseholdId !== null) {
+      c.myContributed = Number(c.myContributed || 0);
+      delete c.createdBy;
+    }
+  }
   return result;
 }
 

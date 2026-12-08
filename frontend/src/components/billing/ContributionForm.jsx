@@ -249,6 +249,13 @@ export default function ContributionForm({
           </select>
         </label>
 
+        {!campaignsLoading && !campaignsError && campaignItems.length === 0 && (
+          <p className="hint" style={{ marginTop: 0 }}>
+            Chưa có đợt vận động nào đang mở và trong thời hạn nhận đóng góp hôm
+            nay.
+          </p>
+        )}
+
         {hasMoreCampaigns && (
           <div className="row-actions">
             <button

@@ -45,7 +45,7 @@ export async function getResidentBills(actor, query = {}) {
   if (query.status) {
     if (!["UNPAID", "PARTIAL", "PAID"].includes(query.status))
       throw new AppError(400, "Trạng thái không hợp lệ.");
-    where.push("status=?");
+    where.push("lifecycle_status='ISSUED'", "status=?");
     params.push(query.status);
   }
   const filter = where.join(" AND "),

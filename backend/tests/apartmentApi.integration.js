@@ -30,7 +30,7 @@ test("US-001 API: Chặn 401 khi chưa đăng nhập (không có token)", async 
 test("US-001 API: Thành viên BQT đăng nhập có thể lưu căn hộ '050' (60 m²) và hiển thị danh mục", async (t) => {
   const token = signToken(mockBqtUser);
 
-  t.mock.method(pool, "query", async (sql, params) => {
+  const mockQuery = async (sql, params) => {
     if (/from\s+users\s+where\s+id\s*=\s*\?/i.test(sql)) {
       return [[mockBqtUser], []];
     }
@@ -41,6 +41,9 @@ test("US-001 API: Thành viên BQT đăng nhập có thể lưu căn hộ '050' 
       assert.equal(params[0], "050");
       assert.equal(params[1], 60);
       return [{ insertId: 50 }, []];
+    }
+    if (/insert\s+into\s+audit_logs/i.test(sql)) {
+      return [{ insertId: 1 }, []];
     }
     if (/from\s+apartments\s+where\s+id\s*=\s*\?/i.test(sql)) {
       return [
@@ -71,7 +74,16 @@ test("US-001 API: Thành viên BQT đăng nhập có thể lưu căn hộ '050' 
       ];
     }
     return [[], []];
-  });
+  };
+
+  t.mock.method(pool, "query", mockQuery);
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {},
+    query: mockQuery,
+  }));
 
   const server = app.listen(0);
   const port = server.address().port;
@@ -116,7 +128,7 @@ test("US-001 API: Thành viên BQT đăng nhập có thể lưu căn hộ '050' 
 test("US-001 API: Trả lỗi 409 khi lưu trùng số phòng", async (t) => {
   const token = signToken(mockBqtUser);
 
-  t.mock.method(pool, "query", async (sql) => {
+  const mockQuery = async (sql) => {
     if (/from\s+users\s+where\s+id\s*=\s*\?/i.test(sql)) {
       return [[mockBqtUser], []];
     }
@@ -133,8 +145,20 @@ test("US-001 API: Trả lỗi 409 khi lưu trùng số phòng", async (t) => {
         [],
       ];
     }
+    if (/insert\s+into\s+audit_logs/i.test(sql)) {
+      return [{ insertId: 1 }, []];
+    }
     return [[], []];
-  });
+  };
+
+  t.mock.method(pool, "query", mockQuery);
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {},
+    query: mockQuery,
+  }));
 
   const server = app.listen(0);
   const port = server.address().port;

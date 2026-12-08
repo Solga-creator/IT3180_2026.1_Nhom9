@@ -15,8 +15,10 @@ import {
 } from "../helpers/financial.js";
 import {
   one,
+  rows,
   recordAuditInTransaction,
 } from "../repositories/billingRepository.js";
+import { resolveEffectiveResidencyStatus } from "../repositories/residentRepository.js";
 import { checkDocumentAccess } from "./residentBillingService.js";
 export async function getContributions(query = {}, actor) {
   allow(actor);
@@ -114,6 +116,39 @@ export async function recordContribution(input, actor) {
       if (!apt || !h) throw new AppError(422, "Căn hộ chưa có hộ gia đình.");
       if (householdId && householdId !== Number(h.id))
         throw new AppError(400, "Hộ không thuộc căn hộ.");
+      const members = await rows(
+        `SELECT id, current_status,
+                DATE_FORMAT(status_start_date,'%Y-%m-%d') status_start_date,
+                DATE_FORMAT(status_end_date,'%Y-%m-%d') status_end_date
+         FROM residents WHERE household_id=? FOR UPDATE`,
+        [h.id],
+        c,
+      );
+      let hasActiveMember = false;
+      if (members.length > 0) {
+        const memberIds = members.map((m) => m.id);
+        const placeholders = memberIds.map(() => "?").join(",");
+        const memberEvents = await rows(
+          `SELECT id, resident_id, status,
+                  DATE_FORMAT(start_date,'%Y-%m-%d') start_date,
+                  DATE_FORMAT(end_date,'%Y-%m-%d') end_date
+           FROM residency_events
+           WHERE resident_id IN (${placeholders})
+           ORDER BY start_date DESC, id DESC`,
+          memberIds,
+          c,
+        );
+        hasActiveMember = members.some(
+          (m) =>
+            resolveEffectiveResidencyStatus(
+              m,
+              memberEvents.filter((e) => e.resident_id === m.id),
+              today(),
+            ).currentStatus !== "Chuyển đi",
+        );
+      }
+      if (!hasActiveMember)
+        throw new AppError(422, "Căn hộ hiện không có nhân khẩu đang cư trú.");
       const [result] = await c.query(
         `INSERT INTO voluntary_contributions(campaign_id,apartment_id,household_id,room_number_snapshot,payer_name_snapshot,campaign_name_snapshot,fund_code_snapshot,amount,payment_method,note,idempotency_key,request_fingerprint,receipt_number,recorded_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         [
@@ -203,6 +238,18 @@ export async function voidContribution(contributionId, input, actor) {
       reason,
       summary: "Hủy đóng góp nhầm",
     });
-    return { contribution };
+    const campaign = rowToCamel(
+      await one(
+        `SELECT c.*,
+                DATE_FORMAT(c.start_date,'%Y-%m-%d') start_date,
+                DATE_FORMAT(c.end_date,'%Y-%m-%d') end_date,
+                (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.status='VALID') total_contributed
+         FROM voluntary_campaigns c WHERE c.id=?`,
+        [original.campaign_id],
+        c,
+      ),
+    );
+    if (campaign) campaign.totalContributed = Number(campaign.totalContributed);
+    return { contribution, campaign };
   });
 }

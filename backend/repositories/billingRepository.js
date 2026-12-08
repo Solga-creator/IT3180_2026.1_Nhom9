@@ -51,7 +51,7 @@ export async function recordAuditInTransaction(
     actorId,
     action,
     entityType,
-    entityId,
+    entityId = null,
     beforeData = null,
     afterData = null,
     reason = null,

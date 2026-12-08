@@ -1,7 +1,12 @@
 import { useFinancialQuery } from "../../hooks/useFinancialQuery.js";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAuth } from "../../contexts/useAuth.js";
 import { api } from "../../services/api.js";
+import {
+  defaultIntentStorage,
+  pendingKey,
+  readIntent,
+} from "../../services/billingRequests.mjs";
 import {
   formatVnd,
   formatDateTime,
@@ -86,8 +91,14 @@ export default function BillPanel({
   const { user } = useAuth();
   const canCollect = ["ADMIN", "TREASURER"].includes(user.role);
   const canFix = ["ADMIN", "ACCOUNTANT"].includes(user.role);
+  const storage = useMemo(() => defaultIntentStorage(), []);
 
   const [bill, setBill] = useState(initial);
+  const [, setIntentVersion] = useState(0);
+  const pendingIntent = readIntent(storage, pendingKey(user.id, "payment"));
+  const hasPendingForBill = Boolean(
+    pendingIntent && pendingIntent.payload.billId === bill.id,
+  );
   const [refresh, setRefresh] = useState(0);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
@@ -255,21 +266,30 @@ export default function BillPanel({
           )}
         </div>
 
-        {canCollect && bill.lifecycleStatus === "ISSUED" && (
+        {((canCollect && bill.lifecycleStatus === "ISSUED") ||
+          hasPendingForBill) && (
           <CollectionForm
             key={`${bill.id}:${bill.totalPaid}:${bill.lifecycleStatus}`}
             bill={bill}
             preferences={preferences}
+            onIntentCleared={() => {
+              setIntentVersion((v) => v + 1);
+              onChange();
+            }}
             onSaved={(data) => {
               setPreferences({
                 payerName: data.payment.payerNameSnapshot,
                 paymentMethod: data.payment.paymentMethod,
               });
-              setBill(data.bill);
+              if (!data.submittedOtherBill) setBill(data.bill);
               setRefresh((v) => v + 1);
               onChange();
               onPrint([
-                { payment: data.payment, bill: data.bill, voided: false },
+                {
+                  payment: data.payment,
+                  bill: data.bill,
+                  voided: data.payment?.status === "VOIDED",
+                },
               ]);
             }}
           />

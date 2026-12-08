@@ -29,6 +29,11 @@ export default function ReportsAndHistoryPage() {
   const status = params.get("status") || "";
 
   const [searchDraft, setSearchDraft] = useState(search);
+  const [prevSearch, setPrevSearch] = useState(search);
+  if (prevSearch !== search) {
+    setPrevSearch(search);
+    setSearchDraft(search);
+  }
   const debouncedSearch = useDebouncedValue(searchDraft, 250);
 
   const [page, setPage] = useState(1);
@@ -39,18 +44,18 @@ export default function ReportsAndHistoryPage() {
   const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    if (debouncedSearch === search) return;
+    if (debouncedSearch !== searchDraft || debouncedSearch === search) return;
     const next = new URLSearchParams(params);
     if (debouncedSearch) next.set("search", debouncedSearch);
     else next.delete("search");
     setParams(next, { replace: true });
-  }, [debouncedSearch, search, params, setParams]);
+  }, [debouncedSearch, searchDraft, search, params, setParams]);
 
   const query = buildQuery({
     mode,
     [mode === "period" ? "period" : "month"]: value,
     apartmentId,
-    search: debouncedSearch,
+    search,
     status,
   });
 
@@ -183,7 +188,7 @@ export default function ReportsAndHistoryPage() {
               setSearchDraft(e.target.value);
               setPage(1);
             }}
-            placeholder="Tìm phòng, chủ hộ hoặc tên quỹ…"
+            placeholder="Tìm theo số phòng hoặc người nộp…"
             maxLength={120}
           />
         </label>

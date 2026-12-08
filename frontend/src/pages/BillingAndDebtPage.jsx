@@ -29,6 +29,11 @@ export default function BillingAndDebtPage() {
   const status = params.get("status") || "";
 
   const [searchDraft, setSearchDraft] = useState(search);
+  const [prevSearch, setPrevSearch] = useState(search);
+  if (prevSearch !== search) {
+    setPrevSearch(search);
+    setSearchDraft(search);
+  }
   const debouncedSearch = useDebouncedValue(searchDraft, 250);
 
   const [refresh, setRefresh] = useState(0);
@@ -41,18 +46,18 @@ export default function BillingAndDebtPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (debouncedSearch === search) return;
+    if (debouncedSearch !== searchDraft || debouncedSearch === search) return;
     const next = new URLSearchParams(params);
     if (debouncedSearch) next.set("search", debouncedSearch);
     else next.delete("search");
     next.delete("page");
     setParams(next, { replace: true });
-  }, [debouncedSearch, search, params, setParams]);
+  }, [debouncedSearch, searchDraft, search, params, setParams]);
 
   const query = useFinancialQuery(
     `/api/billing-periods/${p}/bills?${buildQuery({
       page,
-      search: debouncedSearch,
+      search,
       status,
     })}`,
     refresh,
@@ -348,14 +353,16 @@ export default function BillingAndDebtPage() {
                   gap: "var(--space-2)",
                 }}
               >
-                {preview.blocked.map((b) => (
+                {preview.blocked.map((b) => {
+                  const activeCount = b.activeMemberCount ?? b.activeResidentCount;
+                  return (
                   <li key={b.apartmentId}>
                     <div className="row-actions">
                       <RoomBadge roomNumber={b.roomNumber} />
                       <span>
                         {b.reason}
-                        {b.activeResidentCount !== undefined
-                          ? ` (${b.activeResidentCount} nhân khẩu đang cư trú)`
+                        {activeCount != null
+                          ? ` (${activeCount} nhân khẩu đang cư trú)`
                           : ""}
                       </span>
                       <Link
@@ -366,7 +373,8 @@ export default function BillingAndDebtPage() {
                       </Link>
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           )}

@@ -303,24 +303,33 @@ export function Totals({ totals }) {
   );
 }
 
-export function CollectionForm({ bill, onSaved, preferences }) {
+export function CollectionForm({
+  bill,
+  onSaved,
+  onIntentCleared,
+  preferences,
+}) {
   const { user, logout } = useAuth();
   const storage = useMemo(() => defaultIntentStorage(), []);
   const storageKey = pendingKey(user.id, "payment");
 
   const [intent, setIntent] = useState(() => readIntent(storage, storageKey));
+  const matchingIntent =
+    intent?.payload.billId === bill.id ? intent : null;
   const [amount, setAmount] = useState(
-    String(intent?.payload.amount ?? bill.debtAmount),
+    String(matchingIntent?.payload.amount ?? bill.debtAmount),
   );
   const [payer, setPayer] = useState(
-    intent?.payload.payerName ??
+    matchingIntent?.payload.payerName ??
       preferences?.payerName ??
       bill.payerNameSnapshot,
   );
   const [method, setMethod] = useState(
-    intent?.payload.paymentMethod ?? preferences?.paymentMethod ?? "CASH",
+    matchingIntent?.payload.paymentMethod ??
+      preferences?.paymentMethod ??
+      "CASH",
   );
-  const [note, setNote] = useState(intent?.payload.note ?? "");
+  const [note, setNote] = useState(matchingIntent?.payload.note ?? "");
   const [confirm, setConfirm] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
@@ -332,7 +341,7 @@ export function CollectionForm({ bill, onSaved, preferences }) {
   try {
     allocation = paymentAllocation(
       bill,
-      integerAmount(intent?.payload.amount ?? amount),
+      integerAmount(matchingIntent?.payload.amount ?? amount),
     );
   } catch {
     /* Validation is displayed on submit. */
@@ -342,10 +351,15 @@ export function CollectionForm({ bill, onSaved, preferences }) {
   function discardPendingIntent() {
     clearIntent(storage, storageKey);
     setIntent(null);
+    setAmount(String(bill.debtAmount));
+    setPayer(preferences?.payerName ?? bill.payerNameSnapshot);
+    setMethod(preferences?.paymentMethod ?? "CASH");
+    setNote("");
     setConfirm(false);
     setConfirmDiscard(false);
     setSessionExpired(false);
     setError("");
+    onIntentCleared?.();
   }
 
   async function submit() {
@@ -370,18 +384,22 @@ export function CollectionForm({ bill, onSaved, preferences }) {
         method: "POST",
         body: JSON.stringify(next.payload),
       });
+      const submittedOtherBill = next.payload.billId !== bill.id;
       clearIntent(storage, storageKey);
       setIntent(null);
       setConfirm(false);
       setConfirmDiscard(false);
-      setAmount(String(data.bill.debtAmount));
-      await onSaved(data);
+      if (!submittedOtherBill) {
+        setAmount(String(data.bill.debtAmount));
+      }
+      await onSaved({ ...data, submittedOtherBill });
     } catch (err) {
       if (shouldClearPendingIntent(err.status)) {
         clearIntent(storage, storageKey);
         setIntent(null);
         setConfirm(false);
         setError(err.message);
+        onIntentCleared?.();
       } else if (err.status === 401) {
         setSessionExpired(true);
         setError(

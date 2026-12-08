@@ -9,6 +9,7 @@ import {
   formatDateTime,
 } from "../utils/format.js";
 import {
+  clearIntent,
   defaultIntentStorage,
   readIntent,
   pendingKey,
@@ -25,6 +26,7 @@ import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 
 export default function PaymentsAndContributionsPage() {
   const { user } = useAuth();
+  const canCollect = ["ADMIN", "TREASURER"].includes(user.role);
   const canContribute = ["ADMIN", "BQT", "TREASURER"].includes(user.role);
   const [params, setParams] = useSearchParams();
   const p = params.get("period") || currentPeriodCode();
@@ -32,6 +34,8 @@ export default function PaymentsAndContributionsPage() {
   const [page, setPage] = useState(1);
   const [contributionPage, setContributionPage] = useState(1);
   const [refresh, setRefresh] = useState(0);
+  const [, setIntentVersion] = useState(0);
+  const [confirmDiscardPending, setConfirmDiscardPending] = useState(false);
   const [active, setActive] = useState(null);
   const [documents, setDocuments] = useState(null);
   const [voiding, setVoiding] = useState(null);
@@ -84,22 +88,61 @@ export default function PaymentsAndContributionsPage() {
               <strong className="mono">#{pending.payload.billId}</strong> đang
               chờ xác định kết quả.
             </span>
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  setActive(
-                    (await api(`/api/bills/${pending.payload.billId}/notice`))
-                      .notice.bill,
-                  );
-                } catch (err) {
-                  setError(err.message);
-                }
-              }}
-            >
-              Tiếp tục đúng yêu cầu đang chờ
-            </button>
+            <div className="row-actions">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    setActive(
+                      (await api(`/api/bills/${pending.payload.billId}/notice`))
+                        .notice.bill,
+                    );
+                  } catch (err) {
+                    setError(err.message);
+                  }
+                }}
+              >
+                Tiếp tục đúng yêu cầu đang chờ
+              </button>
+              {!canCollect && !confirmDiscardPending && (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => setConfirmDiscardPending(true)}
+                >
+                  Hủy yêu cầu treo
+                </button>
+              )}
+            </div>
           </div>
+          {!canCollect && confirmDiscardPending && (
+            <div style={{ marginTop: "var(--space-3)" }}>
+              <p style={{ marginBottom: "var(--space-2)" }}>
+                Tài khoản của bạn hiện không còn quyền thu phí. Chỉ hủy yêu cầu
+                treo sau khi đã đối soát lịch sử hóa đơn.
+              </p>
+              <div className="row-actions">
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => {
+                    clearIntent(storage, pendingKey(user.id, "payment"));
+                    setConfirmDiscardPending(false);
+                    setIntentVersion((v) => v + 1);
+                  }}
+                >
+                  Xác nhận hủy yêu cầu treo
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => setConfirmDiscardPending(false)}
+                >
+                  Giữ lại
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

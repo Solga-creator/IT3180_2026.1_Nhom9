@@ -2,11 +2,12 @@ import ExcelJS from "exceljs";
 import { AppError } from "../helpers/AppError.js";
 import {
   allow,
+  id,
   period,
   currentPeriod,
   monthRangeVn,
 } from "../helpers/financial.js";
-import { rows } from "../repositories/billingRepository.js";
+import { one, rows } from "../repositories/billingRepository.js";
 import { billFilters } from "./billingQueryService.js";
 import { collectionReportStrategies } from "../strategies/collectionReportExportStrategy.js";
 
@@ -27,8 +28,15 @@ export async function getCollectionSummary(query = {}, actor) {
       (mode === "period" ? query.period : query.month) || currentPeriod(),
     ),
     range = monthRangeVn(p),
-    f = billFilters(query),
-    conditions = [
+    f = billFilters(query);
+  if (query.apartmentId && query.householdId) {
+    const h = await one("SELECT apartment_id FROM households WHERE id=?", [
+      id(query.householdId),
+    ]);
+    if (!h || Number(h.apartment_id) !== id(query.apartmentId))
+      throw new AppError(400, "Hộ không thuộc căn hộ đã chọn.");
+  }
+  const conditions = [
       `fp.status='VALID'`,
       `b.lifecycle_status='ISSUED'`,
       ...f.where,

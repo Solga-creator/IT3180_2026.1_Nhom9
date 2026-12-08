@@ -501,3 +501,91 @@ test("AddResidentForm locks inputs only while submitting, and page protects draf
   assert.equal(harness.getParams().get("search"), "An");
   assert.equal(harness.getParams().get("status"), "Thường trú");
 });
+
+test("Task 6 ResidentsPage: inspectApartmentHead ignores moved-out Chủ hộ and hides quick Đặt chủ hộ for moved-out residents", async () => {
+  const page = mountPage(async (path) => {
+    if (path === "/api/apartments") return { apartments: [{ id: 50, roomNumber: "050" }] };
+    if (path.includes("apartmentId=50") && path.includes("includeHistory=false")) {
+      return {
+        residents: [
+          {
+            id: 101,
+            apartmentId: 50,
+            fullName: "Chủ Hộ Cũ",
+            relationship: "Chủ hộ",
+            householdHeadId: 101,
+            currentStatus: "Chuyển đi",
+          },
+          {
+            id: 102,
+            apartmentId: 50,
+            fullName: "Thành Viên Đang Ở",
+            relationship: "Con",
+            householdHeadId: 101,
+            currentStatus: "Thường trú",
+          },
+        ],
+      };
+    }
+    return { residents: [] };
+  });
+
+  let state = page.render("Thường trú");
+  await new Promise((r) => setTimeout(r, 0));
+  state = page.render("Thường trú");
+
+  state.handleApartmentSelect("50");
+  await new Promise((r) => setTimeout(r, 0));
+  state = page.render("Thường trú");
+
+  assert.equal(state.headCheck.status, "ready");
+  assert.equal(state.headCheck.apartmentId, "50");
+  assert.equal(
+    state.headCheck.hasHead,
+    false,
+    "apartment whose only Chủ hộ has currentStatus === 'Chuyển đi' must have hasHead === false",
+  );
+
+  const residentsSrc = await readFile(
+    new URL("../src/pages/ResidentsPage.jsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    residentsSrc,
+    /resident\.relationship\s*!==\s*["']Chủ hộ["']\s*&&\s*resident\.currentStatus\s*!==\s*["']Chuyển đi["']/,
+    "quick Đặt chủ hộ button must be hidden when resident.currentStatus === 'Chuyển đi'",
+  );
+});
+
+test("Task 6 IssueResidentAccountPage & ResidentHomePage: sync select with filtered candidates and avoid wrong head fallback", async () => {
+  const issueSrc = await readFile(
+    new URL("../src/pages/IssueResidentAccountPage.jsx", import.meta.url),
+    "utf8",
+  );
+  const homeSrc = await readFile(
+    new URL("../src/pages/ResidentHomePage.jsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(
+    issueSrc,
+    /const\s+effectiveResidentId\s*=\s*filteredCandidates\.some/,
+    "IssueResidentAccountPage must derive effectiveResidentId from filteredCandidates",
+  );
+  assert.match(
+    issueSrc,
+    /value=\{effectiveResidentId\}/,
+    "select element must bind to effectiveResidentId",
+  );
+  assert.match(
+    issueSrc,
+    /residentId:\s*Number\(effectiveResidentId\)/,
+    "onSubmit must send Number(effectiveResidentId)",
+  );
+
+  assert.match(
+    homeSrc,
+    /\{residence\.headName\s*\|\|\s*["']Chưa cập nhật Chủ hộ["']\}/,
+    "ResidentHomePage must display 'Chưa cập nhật Chủ hộ' when headName is null/empty",
+  );
+});

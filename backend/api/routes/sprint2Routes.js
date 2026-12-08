@@ -189,6 +189,13 @@ router.get(
   }),
 );
 router.get(
+  "/me/bills/:billId/notice",
+  json((r) => {
+    allow(r.user, ["RESIDENT"]);
+    return getBillNotice(r.params.billId, r.user);
+  }),
+);
+router.get(
   "/me/bills/:billId/receipts",
   json((r) => {
     allow(r.user, ["RESIDENT"]);

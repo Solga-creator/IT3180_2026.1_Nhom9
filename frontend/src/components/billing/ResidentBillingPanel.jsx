@@ -1,13 +1,22 @@
 import { useFinancialQuery } from "../../hooks/useFinancialQuery.js";
 import { useState } from "react";
 import { api } from "../../services/api.js";
-import { formatVnd } from "../../utils/format.js";
+import { buildQuery } from "../../services/billingRequests.mjs";
+import {
+  formatDateTime,
+  formatFundName,
+  formatPaymentMethod,
+  formatVnd,
+  getCampaignBadgeMeta,
+} from "../../utils/format.js";
 import { Feedback, Pager, Modal, PrintDialog } from "./FinancialUI.jsx";
 import { RoomBadge } from "../ui/RoomBadge.jsx";
 import { StatusBadge } from "../ui/StatusBadge.jsx";
 
 export default function ResidentBillingPanel() {
   const [billPage, setBillPage] = useState(1);
+  const [campaignPage, setCampaignPage] = useState(1);
+  const [campaignStatus, setCampaignStatus] = useState("");
   const [contributionPage, setContributionPage] = useState(1);
   const [receipts, setReceipts] = useState(null);
   const [documents, setDocuments] = useState(null);
@@ -15,6 +24,13 @@ export default function ResidentBillingPanel() {
   const [receiptPage, setReceiptPage] = useState(1);
 
   const bills = useFinancialQuery(`/api/me/bills?page=${billPage}`);
+  const campaignQuery = buildQuery({
+    page: campaignPage,
+    status: campaignStatus,
+  });
+  const campaigns = useFinancialQuery(
+    `/api/campaigns${campaignQuery ? `?${campaignQuery}` : ""}`,
+  );
   const contributions = useFinancialQuery(
     `/api/me/contributions?page=${contributionPage}`,
   );
@@ -32,7 +48,9 @@ export default function ResidentBillingPanel() {
   return (
     <section className="resident-financial">
       <h2>Hóa đơn & Biên nhận của hộ</h2>
-      <Feedback error={error || bills.error || contributions.error} />
+      <Feedback
+        error={error || bills.error || campaigns.error || contributions.error}
+      />
 
       {bills.data && (
         <div className="kpi-grid">
@@ -106,14 +124,17 @@ export default function ResidentBillingPanel() {
                         <button
                           type="button"
                           className="link"
-                          onClick={() =>
-                            setDocuments([
-                              {
-                                bill: b,
-                                cancelled: b.lifecycleStatus === "CANCELLED",
-                              },
-                            ])
-                          }
+                          onClick={async () => {
+                            try {
+                              setError("");
+                              const data = await api(
+                                `/api/me/bills/${b.id}/notice`,
+                              );
+                              setDocuments([data.notice]);
+                            } catch (err) {
+                              setError(err.message);
+                            }
+                          }}
                         >
                           Giấy báo
                         </button>
@@ -135,11 +156,120 @@ export default function ResidentBillingPanel() {
         </>
       )}
 
-      <h3 style={{ marginTop: "var(--space-6)" }}>Đóng góp tự nguyện</h3>
+      <div
+        className="row-actions"
+        style={{
+          justifyContent: "space-between",
+          marginTop: "var(--space-6)",
+          marginBottom: "var(--space-2)",
+        }}
+      >
+        <h3 style={{ margin: 0 }}>Các đợt vận động đóng góp tự nguyện</h3>
+        <select
+          aria-label="Lọc trạng thái đợt vận động"
+          value={campaignStatus}
+          onChange={(e) => {
+            setCampaignStatus(e.target.value);
+            setCampaignPage(1);
+          }}
+          style={{ width: "auto", minWidth: 160 }}
+        >
+          <option value="">Tất cả đợt</option>
+          <option value="OPEN">Đang mở</option>
+          <option value="CLOSED">Đã đóng</option>
+        </select>
+      </div>
+      <p className="hint">
+        Khoản đóng góp tự nguyện tách riêng hoàn toàn khỏi công nợ phí bắt buộc.
+        Cư dân ủng hộ qua Thủ quỹ hoặc Ban quản trị (tiền mặt/chuyển khoản) để
+        được ghi nhận biên nhận cho hộ.
+      </p>
+      {campaigns.loading ? (
+        <p className="muted">Đang tải danh sách đợt vận động…</p>
+      ) : !campaigns.data?.items?.length ? (
+        <div className="empty-state">
+          Hiện chưa có đợt vận động đóng góp tự nguyện nào phù hợp bộ lọc.
+        </div>
+      ) : (
+        <>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Đợt vận động / Quỹ</th>
+                  <th>Thời gian</th>
+                  <th>Trạng thái</th>
+                  <th className="num-col">Hộ đã ủng hộ</th>
+                  <th className="num-col">Tổng quỹ tiếp nhận</th>
+                </tr>
+              </thead>
+              <tbody>
+                {campaigns.data.items.map((c) => {
+                  const fundLabel = formatFundName(c.fundCode);
+                  const badge = getCampaignBadgeMeta(c);
+                  return (
+                  <tr key={c.id}>
+                    <td>
+                      <strong>{c.name}</strong>
+                      <div
+                        className="muted"
+                        style={{ fontSize: "0.85rem", marginTop: 2 }}
+                      >
+                        {fundLabel}
+                        {c.fundCode && fundLabel !== c.fundCode && (
+                          <>
+                            {" "}
+                            <span className="mono">({c.fundCode})</span>
+                          </>
+                        )}
+                      </div>
+                      {c.description && (
+                        <p
+                          className="hint"
+                          style={{ margin: "var(--space-1) 0 0" }}
+                        >
+                          {c.description}
+                        </p>
+                      )}
+                    </td>
+                    <td className="mono">
+                      {c.startDate} — {c.endDate}
+                    </td>
+                    <td>
+                      <StatusBadge
+                        status={badge.status}
+                        label={badge.label}
+                        tone={badge.tone}
+                      />
+                    </td>
+                    <td className="num-col">
+                      {c.myContributed > 0 ? (
+                        <strong>{formatVnd(c.myContributed)}</strong>
+                      ) : (
+                        <span className="muted">Chưa đóng góp</span>
+                      )}
+                    </td>
+                    <td className="num-col">{formatVnd(c.totalContributed)}</td>
+                  </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Pager
+            pagination={campaigns.data?.pagination}
+            onPage={setCampaignPage}
+          />
+        </>
+      )}
+
+      <h3 style={{ marginTop: "var(--space-6)" }}>Biên nhận đóng góp của hộ</h3>
       {contributions.loading ? (
         <p className="muted">Đang tải danh sách đóng góp…</p>
       ) : !contributions.data?.items.length ? (
-        <div className="empty-state">Chưa có khoản đóng góp tự nguyện nào.</div>
+        <div className="empty-state">
+          Hộ gia đình chưa có khoản đóng góp tự nguyện nào được ghi nhận.
+        </div>
       ) : (
         <>
           <div className="table-scroll">
@@ -147,6 +277,7 @@ export default function ResidentBillingPanel() {
               <thead>
                 <tr>
                   <th>Đợt vận động</th>
+                  <th>Người nộp / Thời gian</th>
                   <th className="num-col">Số tiền</th>
                   <th>Trạng thái</th>
                   <th />
@@ -155,7 +286,19 @@ export default function ResidentBillingPanel() {
               <tbody>
                 {contributions.data.items.map((c) => (
                   <tr key={c.id}>
-                    <td>{c.campaignNameSnapshot}</td>
+                    <td>
+                      <strong>{c.campaignNameSnapshot}</strong>
+                      {c.fundCodeSnapshot && (
+                        <small className="mono">{c.fundCodeSnapshot}</small>
+                      )}
+                    </td>
+                    <td>
+                      <div>{c.payerNameSnapshot || "—"}</div>
+                      <small className="mono">
+                        {formatPaymentMethod(c.paymentMethod)} ·{" "}
+                        {formatDateTime(c.contributedAt)}
+                      </small>
+                    </td>
                     <td className="num-col">{formatVnd(c.amount)}</td>
                     <td>
                       <StatusBadge status={c.status} />

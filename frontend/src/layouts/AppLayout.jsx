@@ -131,7 +131,12 @@ export default function AppLayout() {
         aria-label="Điều hướng chính"
       >
         <div className="sidebar-header">
-          <NavLink to="/" className="brand-lockup" end>
+          <NavLink
+            to="/"
+            className="brand-lockup"
+            end
+            onClick={() => setOpenedAtRoute(null)}
+          >
             <BrandMark />
             <span className="brand-text">
               <span className="brand-name">BlueMoon</span>
@@ -157,6 +162,7 @@ export default function AppLayout() {
                   key={item.to}
                   to={item.to}
                   end={item.end}
+                  onClick={() => setOpenedAtRoute(null)}
                   className={({ isActive }) =>
                     isActive ? "nav-item active" : "nav-item"
                   }

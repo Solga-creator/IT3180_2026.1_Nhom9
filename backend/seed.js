@@ -151,7 +151,7 @@ if (existingResidents.length === 0) {
       event: {
         status: "Chuyển đi",
         startDate: "2026-11-07",
-        endDate: "2026-11-30",
+        endDate: "",
       },
     },
     {

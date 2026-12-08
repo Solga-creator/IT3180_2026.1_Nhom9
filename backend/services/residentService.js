@@ -134,6 +134,12 @@ export async function editResident(residentIdInput, input, actorId = null) {
       "Hãy chọn một nhân khẩu khác trong hộ đặt làm Chủ hộ để thay thế.",
     );
   }
+  if (result.reason === "CANNOT_PROMOTE_MOVED_OUT_RESIDENT") {
+    throw new AppError(
+      400,
+      "Nhân khẩu đã chuyển đi, không thể đặt làm Chủ hộ.",
+    );
+  }
   return result.resident;
 }
 

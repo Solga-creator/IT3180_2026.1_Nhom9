@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./contexts/useAuth.js";
 import LoginPage from "./pages/LoginPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -23,8 +23,12 @@ function GuestOnly({ children }) {
 
 function RequireAuth({ children }) {
   const { user, ready } = useAuth();
+  const location = useLocation();
   if (!ready) return <p className="muted">Đang tải…</p>;
   if (!user) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword && location.pathname !== "/profile") {
+    return <Navigate to="/profile" replace />;
+  }
   return children;
 }
 

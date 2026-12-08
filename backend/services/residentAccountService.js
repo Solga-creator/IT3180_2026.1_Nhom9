@@ -1,5 +1,7 @@
 import bcrypt from "bcrypt";
 import { AppError } from "../helpers/AppError.js";
+import { allow, transaction } from "../helpers/financial.js";
+import { recordAuditInTransaction } from "../repositories/billingRepository.js";
 import { debug } from "../helpers/debug.js";
 import { validateResidentAccount } from "../validators/accountValidation.js";
 import { generateTemporaryPassword } from "./accountService.js";
@@ -110,14 +112,27 @@ export async function registerResidentAccount(input) {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const id = await createUser({
-    username,
-    fullName: resident.full_name,
-    passwordHash,
-    role: "RESIDENT",
-    residentId: resident.id,
-    accountStatus: "PENDING",
-  });
+  let id;
+  try {
+    id = await createUser({
+      username,
+      fullName: resident.full_name,
+      passwordHash,
+      role: "RESIDENT",
+      residentId: resident.id,
+      accountStatus: "PENDING",
+    });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      throw new AppError(
+        409,
+        String(err.message || "").includes("uq_users_resident")
+          ? "Nhân khẩu này đã có tài khoản hoặc đang chờ duyệt."
+          : "Tên đăng nhập đã tồn tại.",
+      );
+    }
+    throw err;
+  }
   debug("registered pending resident account", username);
   return {
     id,
@@ -128,7 +143,8 @@ export async function registerResidentAccount(input) {
   };
 }
 
-export async function approveResidentAccount(idInput) {
+export async function approveResidentAccount(idInput, actor = null) {
+  if (actor) allow(actor, ["ADMIN", "BQT"]);
   const id = Number(idInput);
   if (!Number.isInteger(id) || id <= 0) {
     throw new AppError(400, "Tài khoản không hợp lệ.");
@@ -154,7 +170,35 @@ export async function approveResidentAccount(idInput) {
     );
   }
 
-  await updateAccountStatus(id, "ACTIVE");
+  if (actor) {
+    await transaction(async (c) => {
+      const [lockedRows] = await c.query(
+        `SELECT * FROM users WHERE id = ? FOR UPDATE`,
+        [id],
+      );
+      const liveTarget = lockedRows[0];
+      if (!liveTarget || liveTarget.role !== "RESIDENT") {
+        throw new AppError(404, "Tài khoản cư dân không tồn tại.");
+      }
+      await c.query(`UPDATE users SET account_status = 'ACTIVE' WHERE id = ?`, [
+        id,
+      ]);
+      await recordAuditInTransaction(c, {
+        actorId: actor.id,
+        action: "UPDATE",
+        entityType: "USER_ROLE",
+        entityId: id,
+        beforeData: {
+          username: liveTarget.username,
+          accountStatus: liveTarget.account_status,
+        },
+        afterData: { username: liveTarget.username, accountStatus: "ACTIVE" },
+        summary: "Phê duyệt tài khoản cư dân",
+      });
+    });
+  } else {
+    await updateAccountStatus(id, "ACTIVE");
+  }
   debug("approved resident account", target.username);
   return {
     id: target.id,
@@ -163,7 +207,12 @@ export async function approveResidentAccount(idInput) {
   };
 }
 
-export async function resetResidentPassword(idInput, newPasswordInput) {
+export async function resetResidentPassword(
+  idInput,
+  newPasswordInput,
+  actor = null,
+) {
+  if (actor) allow(actor, ["ADMIN", "BQT"]);
   const id = Number(idInput);
   if (!Number.isInteger(id) || id <= 0) {
     throw new AppError(400, "Tài khoản không hợp lệ.");
@@ -182,8 +231,44 @@ export async function resetResidentPassword(idInput, newPasswordInput) {
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 10);
-  await updatePassword(id, passwordHash, { mustChangePassword: true });
-  await clearFailedLogin(id);
+  if (actor) {
+    await transaction(async (c) => {
+      const [lockedRows] = await c.query(
+        `SELECT * FROM users WHERE id = ? FOR UPDATE`,
+        [id],
+      );
+      const liveTarget = lockedRows[0];
+      if (!liveTarget || liveTarget.role !== "RESIDENT") {
+        throw new AppError(404, "Tài khoản cư dân không tồn tại.");
+      }
+      await c.query(
+        `UPDATE users
+         SET password_hash = ?,
+             token_version = COALESCE(token_version, 0) + 1,
+             must_change_password = 1,
+             failed_login_attempts = 0,
+             locked_until = NULL
+         WHERE id = ?`,
+        [passwordHash, id],
+      );
+      await recordAuditInTransaction(c, {
+        actorId: actor.id,
+        action: "UPDATE",
+        entityType: "USER_ROLE",
+        entityId: id,
+        beforeData: { username: liveTarget.username, role: "RESIDENT" },
+        afterData: {
+          username: liveTarget.username,
+          role: "RESIDENT",
+          mustChangePassword: true,
+        },
+        summary: "Đặt lại mật khẩu tạm thời cho cư dân",
+      });
+    });
+  } else {
+    await updatePassword(id, passwordHash, { mustChangePassword: true });
+    await clearFailedLogin(id);
+  }
   debug("reset resident password", target.username);
   return {
     username: target.username,
@@ -193,7 +278,8 @@ export async function resetResidentPassword(idInput, newPasswordInput) {
   };
 }
 
-export async function issueResidentAccount(input) {
+export async function issueResidentAccount(input, actor = null) {
+  if (actor) allow(actor, ["ADMIN", "BQT"]);
   const residentId = Number(input?.residentId);
   const username = String(input?.username || "").trim();
   const password = String(input?.password || "");
@@ -229,14 +315,53 @@ export async function issueResidentAccount(input) {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const id = await createUser({
-    username,
-    fullName: resident.full_name,
-    passwordHash,
-    role: "RESIDENT",
-    residentId,
-    accountStatus: "ACTIVE",
-  });
+  let id;
+  try {
+    if (actor) {
+      id = await transaction(async (c) => {
+        const [result] = await c.query(
+          `INSERT INTO users (username, full_name, password_hash, role, resident_id, account_status)
+           VALUES (?, ?, ?, 'RESIDENT', ?, 'ACTIVE')`,
+          [username, resident.full_name, passwordHash, residentId],
+        );
+        await recordAuditInTransaction(c, {
+          actorId: actor.id,
+          action: "CREATE",
+          entityType: "USER_ROLE",
+          entityId: result.insertId,
+          beforeData: null,
+          afterData: {
+            username,
+            fullName: resident.full_name,
+            roomNumber: resident.room_number,
+            role: "RESIDENT",
+            accountStatus: "ACTIVE",
+          },
+          summary: "Cấp tài khoản cư dân",
+        });
+        return result.insertId;
+      });
+    } else {
+      id = await createUser({
+        username,
+        fullName: resident.full_name,
+        passwordHash,
+        role: "RESIDENT",
+        residentId,
+        accountStatus: "ACTIVE",
+      });
+    }
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      throw new AppError(
+        409,
+        String(err.message || "").includes("uq_users_resident")
+          ? "Nhân khẩu này đã có tài khoản."
+          : "Tên đăng nhập đã được cấp.",
+      );
+    }
+    throw err;
+  }
   debug("issued resident account", username);
   return {
     id,
@@ -248,7 +373,8 @@ export async function issueResidentAccount(input) {
   };
 }
 
-export async function removeResidentAccount(idInput) {
+export async function removeResidentAccount(idInput, actor = null) {
+  if (actor) allow(actor, ["ADMIN", "BQT"]);
   const id = Number(idInput);
   if (!Number.isInteger(id) || id <= 0) {
     throw new AppError(400, "Tài khoản không hợp lệ.");
@@ -259,7 +385,34 @@ export async function removeResidentAccount(idInput) {
     throw new AppError(404, "Tài khoản cư dân không tồn tại.");
   }
 
-  await deleteUser(id);
+  if (actor) {
+    await transaction(async (c) => {
+      const [lockedRows] = await c.query(
+        `SELECT * FROM users WHERE id = ? FOR UPDATE`,
+        [id],
+      );
+      const liveTarget = lockedRows[0];
+      if (!liveTarget || liveTarget.role !== "RESIDENT") {
+        throw new AppError(404, "Tài khoản cư dân không tồn tại.");
+      }
+      await c.query(`DELETE FROM users WHERE id = ?`, [id]);
+      await recordAuditInTransaction(c, {
+        actorId: actor.id,
+        action: "DELETE",
+        entityType: "USER_ROLE",
+        entityId: id,
+        beforeData: {
+          username: liveTarget.username,
+          role: liveTarget.role,
+          accountStatus: liveTarget.account_status,
+        },
+        afterData: null,
+        summary: "Xóa hoặc từ chối tài khoản cư dân",
+      });
+    });
+  } else {
+    await deleteUser(id);
+  }
   debug("deleted resident account", target.username);
   return target.username;
 }
@@ -306,7 +459,12 @@ export async function getMyResidence(user) {
   const activeMembers = membersWithEffectiveStatus.filter(
     (m) => m.current_status !== "Chuyển đi",
   );
-  const head = activeMembers.find((m) => m.relationship_to_head === "Chủ hộ");
+  const head = activeMembers.find(
+    (m) =>
+      m.relationship_to_head === "Chủ hộ" ||
+      (residence.head_resident_id &&
+        Number(m.id) === Number(residence.head_resident_id)),
+  );
 
   return {
     fullName: residence.full_name,
@@ -316,7 +474,7 @@ export async function getMyResidence(user) {
     area: residence.area ? Number(residence.area) : null,
     relationship: residence.relationship_to_head,
     currentStatus: selfEffective.currentStatus || "Thường trú",
-    headName: head ? head.full_name : residence.full_name,
+    headName: head ? head.full_name : null,
     memberCount: activeMembers.length || 1,
     members: activeMembers.map((m) => ({
       id: m.id,

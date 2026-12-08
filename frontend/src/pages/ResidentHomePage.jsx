@@ -89,7 +89,7 @@ export default function ResidentHomePage() {
                   className="kpi-value"
                   style={{ fontFamily: "var(--font-sans)", fontSize: "1.05rem" }}
                 >
-                  {residence.headName || residence.fullName || user.fullName}
+                  {residence.headName || "Chưa cập nhật Chủ hộ"}
                 </span>
               </div>
               <div className="kpi-card">

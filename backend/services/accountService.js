@@ -35,7 +35,8 @@ export function generateTemporaryPassword(length = 8) {
   return out;
 }
 
-export async function issueAccount(input) {
+export async function issueAccount(input, actor = null) {
+  if (actor) allow(actor, ["ADMIN"]);
   const username = String(input?.username || "").trim();
   const fullName = String(input?.fullName || "").trim();
   const password = String(input?.password || "");
@@ -44,27 +45,70 @@ export async function issueAccount(input) {
     throw new AppError(400, error);
   }
 
-  if (await findUserByUsername(username)) {
-    throw new AppError(409, "Tên đăng nhập đã được cấp.");
-  }
-
   const role = String(input?.role || "BQT");
   const roleError = validateAccountRole(role);
   if (roleError) throw new AppError(400, roleError);
   const passwordHash = await bcrypt.hash(password, 10);
-  const id = await createUser({
-    username,
-    fullName,
-    passwordHash,
-    role,
-  });
-  debug("issued account", username);
-  return {
-    id,
-    username,
-    fullName,
-    role,
-  };
+
+  try {
+    if (actor) {
+      return await transaction(async (c) => {
+        const existing = await one(
+          "SELECT id FROM users WHERE username = ? FOR UPDATE",
+          [username],
+          c,
+        );
+        if (existing) {
+          throw new AppError(409, "Tên đăng nhập đã được cấp.");
+        }
+        const [result] = await c.query(
+          `INSERT INTO users (username, full_name, password_hash, role, resident_id, account_status)
+           VALUES (?, ?, ?, ?, NULL, 'ACTIVE')`,
+          [username, fullName, passwordHash, role],
+        );
+        const created = {
+          id: result.insertId,
+          username,
+          fullName,
+          role,
+        };
+        await recordAuditInTransaction(c, {
+          actorId: actor.id,
+          action: "CREATE",
+          entityType: "USER_ROLE",
+          entityId: created.id,
+          beforeData: null,
+          afterData: created,
+          summary: "Cấp tài khoản nhân sự",
+        });
+        debug("issued account", username);
+        return created;
+      });
+    }
+
+    if (await findUserByUsername(username)) {
+      throw new AppError(409, "Tên đăng nhập đã được cấp.");
+    }
+
+    const id = await createUser({
+      username,
+      fullName,
+      passwordHash,
+      role,
+    });
+    debug("issued account", username);
+    return {
+      id,
+      username,
+      fullName,
+      role,
+    };
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      throw new AppError(409, "Tên đăng nhập đã được cấp.");
+    }
+    throw err;
+  }
 }
 
 export async function getAccounts() {
@@ -142,7 +186,12 @@ export async function removeAccount(idInput, currentUserId) {
   return target.username;
 }
 
-export async function resetStaffPassword(idInput, newPasswordInput) {
+export async function resetStaffPassword(
+  idInput,
+  newPasswordInput,
+  actor = null,
+) {
+  if (actor) allow(actor, ["ADMIN"]);
   const id = Number(idInput);
   if (!Number.isInteger(id) || id <= 0) {
     throw new AppError(400, "Tài khoản không hợp lệ.");
@@ -155,12 +204,56 @@ export async function resetStaffPassword(idInput, newPasswordInput) {
     throw new AppError(400, "Mật khẩu đặt lại tối thiểu 6 ký tự.");
   }
 
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+
+  if (actor) {
+    return transaction(async (c) => {
+      const target = await one(
+        "SELECT * FROM users WHERE id = ? FOR UPDATE",
+        [id],
+        c,
+      );
+      if (!target || target.role === "RESIDENT") {
+        throw new AppError(404, "Tài khoản không tồn tại.");
+      }
+      await c.query(
+        `UPDATE users
+         SET password_hash = ?,
+             token_version = COALESCE(token_version, 0) + 1,
+             must_change_password = 1,
+             failed_login_attempts = 0,
+             locked_until = NULL
+         WHERE id = ?`,
+        [passwordHash, id],
+      );
+      await recordAuditInTransaction(c, {
+        actorId: actor.id,
+        action: "UPDATE",
+        entityType: "USER_ROLE",
+        entityId: id,
+        beforeData: { username: target.username, role: target.role },
+        afterData: {
+          username: target.username,
+          role: target.role,
+          mustChangePassword: true,
+        },
+        summary: "Đặt lại mật khẩu tạm thời cho nhân sự",
+      });
+      debug("reset staff password", target.username);
+      return {
+        username: target.username,
+        temporaryPassword: newPassword,
+        defaultPassword: newPassword,
+        mustChangePassword: true,
+      };
+    });
+  }
+
   const target = await findUserById(id);
   if (!target || target.role === "RESIDENT") {
     throw new AppError(404, "Tài khoản không tồn tại.");
   }
 
-  const passwordHash = await bcrypt.hash(newPassword, 10);
   await updatePassword(id, passwordHash, { mustChangePassword: true });
   await clearFailedLogin(id);
   debug("reset staff password", target.username);

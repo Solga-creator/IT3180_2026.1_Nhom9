@@ -172,8 +172,13 @@ export default function ResidentsPage() {
       const data = await api(`/api/residents${suffix}`);
       if (reqId !== headCheckSeqRef.current) return;
       const aptResidents = data.residents || [];
-      const hasHead = aptResidents.some(
-        (r) => Boolean(r.householdHeadId) || r.relationship === "Chủ hộ",
+      const activeResidents = aptResidents.filter(
+        (r) => r.currentStatus !== "Chuyển đi",
+      );
+      const hasHead = activeResidents.some(
+        (r) =>
+          r.relationship === "Chủ hộ" ||
+          (r.householdHeadId && Number(r.id) === Number(r.householdHeadId)),
       );
       setHeadCheck({
         apartmentId: normalizedId,
@@ -1120,7 +1125,8 @@ export default function ResidentsPage() {
                             className="row-actions"
                             style={{ marginTop: "0.35rem" }}
                           >
-                            {resident.relationship !== "Chủ hộ" && (
+                            {resident.relationship !== "Chủ hộ" &&
+                              resident.currentStatus !== "Chuyển đi" && (
                               <button
                                 type="button"
                                 className="link"

@@ -48,6 +48,20 @@ export function formatBillStatus(status) {
   return "Chưa nộp";
 }
 
+const FUND_NAMES = {
+  KHUYEN_HOC: "Quỹ Khuyến học",
+  VI_NGUOI_NGHEO: "Quỹ Vì người nghèo",
+  BIEN_DAO: "Quỹ Vì biển đảo",
+  TU_THIEN: "Quỹ Từ thiện",
+  NGUOI_CAO_TUOI: "Quỹ Chăm sóc người cao tuổi",
+};
+
+export function formatFundName(fundCode) {
+  if (!fundCode) return "—";
+  const key = String(fundCode).trim().toUpperCase();
+  return FUND_NAMES[key] || String(fundCode);
+}
+
 export function currentPeriodCode() {
   return getBusinessDate().slice(0, 7);
 }
@@ -64,6 +78,8 @@ const STATUS_MAP = {
   TAM_TRU: { label: "Tạm trú", tone: "info" },
   "Tạm vắng": { label: "Tạm vắng", tone: "warning" },
   TAM_VANG: { label: "Tạm vắng", tone: "warning" },
+  "Chuyển đến": { label: "Chuyển đến", tone: "info" },
+  CHUYEN_DEN: { label: "Chuyển đến", tone: "info" },
   "Chuyển đi": { label: "Chuyển đi", tone: "neutral" },
   CHUYEN_DI: { label: "Chuyển đi", tone: "neutral" },
 
@@ -106,4 +122,18 @@ export function getStatusMeta(status) {
   }
   const key = String(status);
   return STATUS_MAP[key] || { label: key, tone: "neutral" };
+}
+
+export function getCampaignBadgeMeta(campaign, today = todayIsoDate()) {
+  if (
+    !campaign ||
+    campaign.status === "CLOSED" ||
+    (campaign.endDate && today > String(campaign.endDate).slice(0, 10))
+  ) {
+    return { status: "CLOSED", label: "Đã đóng", tone: "neutral" };
+  }
+  if (campaign.startDate && today < String(campaign.startDate).slice(0, 10)) {
+    return { status: "UPCOMING", label: "Sắp mở", tone: "info" };
+  }
+  return { status: "OPEN", label: "Đang mở", tone: "positive" };
 }

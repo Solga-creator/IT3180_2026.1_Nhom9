@@ -9,14 +9,17 @@ import {
   getMyResidence,
   registerResidentAccount,
 } from "../handlers/residentAccountHandlers.js";
-import { requireAuth } from "../../middlewares/auth.js";
+import {
+  requireAuth,
+  requirePasswordChanged,
+} from "../../middlewares/auth.js";
 
 const router = Router();
 router.post("/login", login);
 router.post("/register-resident", registerResidentAccount);
 router.get("/me", requireAuth, currentUser);
-router.get("/residence", requireAuth, getMyResidence);
-router.patch("/profile", requireAuth, saveProfile);
+router.get("/residence", requireAuth, requirePasswordChanged, getMyResidence);
+router.patch("/profile", requireAuth, requirePasswordChanged, saveProfile);
 router.post("/password", requireAuth, changePassword);
 
 export default router;

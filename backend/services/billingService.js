@@ -10,6 +10,7 @@ import {
   fingerprint,
   text,
   today,
+  rowToCamel,
 } from "../helpers/financial.js";
 import {
   rows,
@@ -66,40 +67,57 @@ function verify(token, actor, p, replaces) {
     );
   }
 }
-async function source(p, c, replacesBillId = null) {
+async function source(p, c, replacesBillId = null, lock = true) {
   if (!replacesBillId && p < currentPeriod())
     throw new AppError(
       422,
       "Chỉ phát hành mới cho kỳ hiện tại hoặc tương lai.",
     );
-  const rate = await findRateForPeriod(p, c);
+  const rate = await findRateForPeriod(p, c, lock);
   if (!rate) throw new AppError(422, "Thiếu đơn giá hiệu lực tại đầu kỳ.");
-  // Lock source records in a stable order; re-read under these locks after preview.
-  const apartments = await rows(
-      `SELECT * FROM apartments ORDER BY id FOR UPDATE`,
-      [],
-      c,
-    ),
-    households = await rows(
-      `SELECT * FROM households ORDER BY id FOR UPDATE`,
-      [],
-      c,
-    ),
-    residents = await rows(
-      `SELECT * FROM residents ORDER BY id FOR UPDATE`,
-      [],
-      c,
-    );
-  const events = await rows(
-    `SELECT *,DATE_FORMAT(start_date,'%Y-%m-%d') start_date,DATE_FORMAT(end_date,'%Y-%m-%d') end_date FROM residency_events ORDER BY start_date DESC,id DESC FOR UPDATE`,
-    [],
-    c,
-  );
+  const lockSql = lock ? " FOR UPDATE" : "";
   const existing = replacesBillId
-    ? await billById(replacesBillId, c, true)
+    ? await billById(replacesBillId, c, lock)
     : null;
   if (replacesBillId && (!existing || existing.period !== p))
     throw new AppError(404, "Không tìm thấy hóa đơn thay thế đúng kỳ.");
+  // Lock source records in a stable order; re-read under these locks after preview.
+  const apartments = await rows(
+      existing
+        ? `SELECT * FROM apartments WHERE id=? ORDER BY id${lockSql}`
+        : `SELECT * FROM apartments ORDER BY id${lockSql}`,
+      existing ? [existing.apartmentId] : [],
+      c,
+    ),
+    households = await rows(
+      existing
+        ? `SELECT * FROM households WHERE apartment_id=? ORDER BY id${lockSql}`
+        : `SELECT * FROM households ORDER BY id${lockSql}`,
+      existing ? [existing.apartmentId] : [],
+      c,
+    ),
+    householdIds = households.map((h) => h.id),
+    residents =
+      existing && householdIds.length === 0
+        ? []
+        : await rows(
+            existing
+              ? `SELECT * FROM residents WHERE household_id IN (${householdIds.map(() => "?").join(",")}) ORDER BY id${lockSql}`
+              : `SELECT * FROM residents ORDER BY id${lockSql}`,
+            existing ? householdIds : [],
+            c,
+          );
+  const residentIds = residents.map((r) => r.id);
+  const events =
+    existing && residentIds.length === 0
+      ? []
+      : await rows(
+          existing
+            ? `SELECT *,DATE_FORMAT(start_date,'%Y-%m-%d') start_date,DATE_FORMAT(end_date,'%Y-%m-%d') end_date FROM residency_events WHERE resident_id IN (${residentIds.map(() => "?").join(",")}) ORDER BY start_date DESC,id DESC${lockSql}`
+            : `SELECT *,DATE_FORMAT(start_date,'%Y-%m-%d') start_date,DATE_FORMAT(end_date,'%Y-%m-%d') end_date FROM residency_events ORDER BY start_date DESC,id DESC${lockSql}`,
+          existing ? residentIds : [],
+          c,
+        );
   const eligible = [],
     skipped = [],
     blocked = [];
@@ -132,6 +150,7 @@ async function source(p, c, replacesBillId = null) {
         apartmentId: apt.id,
         roomNumber: apt.room_number,
         activeMemberCount: members.length,
+        activeResidentCount: members.length,
         reason: "Còn nhân khẩu đang cư trú nhưng thiếu Chủ hộ đang cư trú",
       });
       continue;
@@ -182,7 +201,7 @@ export async function previewBills(input, actor) {
   const p = period(input?.period),
     replaces = input?.replacesBillId ? id(input.replacesBillId) : null;
   return transaction(async (c) => {
-    const data = await source(p, c, replaces),
+    const data = await source(p, c, replaces, false),
       expiresAt = Date.now() + 600000;
     return {
       ...data,
@@ -399,12 +418,50 @@ export async function getNotices(p, input, actor) {
     .map(id);
   if (!ids.length || ids.length > 100 || new Set(ids).size !== ids.length)
     throw new AppError(400, "Chọn từ 1 đến 100 hóa đơn khác nhau.");
-  const notices = [];
-  for (const n of ids) {
-    const { notice } = await getBillNotice(n, actor);
-    if (notice.bill.period !== p)
-      throw new AppError(400, "Hóa đơn không cùng kỳ.");
-    notices.push(notice);
+  const placeholders = ids.map(() => "?").join(",");
+  const billRows = await rows(
+    `SELECT * FROM apartment_bills WHERE id IN (${placeholders})`,
+    ids,
+  );
+  const byId = new Map();
+  for (const row of billRows) {
+    const b = rowToCamel(row);
+    b.period = b.periodCode;
+    byId.set(b.id, b);
   }
+  const orderedBills = [];
+  for (const n of ids) {
+    const bill = byId.get(n);
+    if (!bill) throw new AppError(404, "Không tìm thấy hóa đơn.");
+    if (bill.period !== p)
+      throw new AppError(400, "Hóa đơn không cùng kỳ.");
+    orderedBills.push(bill);
+  }
+  const householdIds = [...new Set(orderedBills.map((b) => b.householdId))];
+  const priorRows = await rows(
+    `SELECT household_id, COALESCE(SUM(debt_amount),0) n
+     FROM apartment_bills
+     WHERE household_id IN (${householdIds.map(() => "?").join(",")})
+       AND period_code<?
+       AND lifecycle_status='ISSUED'
+     GROUP BY household_id`,
+    [...householdIds, p],
+  );
+  const priorMap = new Map(
+    priorRows.map((r) => [Number(r.household_id), Number(r.n)]),
+  );
+  const generatedAt = new Date().toISOString();
+  const notices = orderedBills.map((bill) => {
+    const priorPeriodsDebt = priorMap.get(Number(bill.householdId)) || 0;
+    return {
+      bill,
+      generatedAt,
+      cancelled: bill.lifecycleStatus === "CANCELLED",
+      priorPeriodsDebt,
+      totalAccumulatedDebt:
+        priorPeriodsDebt +
+        (bill.lifecycleStatus === "ISSUED" ? Number(bill.debtAmount) : 0),
+    };
+  });
   return { notices };
 }

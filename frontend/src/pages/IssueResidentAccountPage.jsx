@@ -38,6 +38,14 @@ export default function IssueResidentAccountPage() {
       })
     : candidates;
 
+  const effectiveResidentId = filteredCandidates.some(
+    (person) => String(person.id) === String(residentId),
+  )
+    ? String(residentId)
+    : filteredCandidates[0]
+      ? String(filteredCandidates[0].id)
+      : "";
+
   async function load() {
     const [people, issued] = await Promise.all([
       api("/api/resident-accounts/candidates"),
@@ -87,6 +95,7 @@ export default function IssueResidentAccountPage() {
 
   async function onSubmit(event) {
     event.preventDefault();
+    if (!effectiveResidentId) return;
     setError("");
     setMessage("");
     setBusy(true);
@@ -94,7 +103,7 @@ export default function IssueResidentAccountPage() {
       const data = await api("/api/resident-accounts", {
         method: "POST",
         body: JSON.stringify({
-          residentId: Number(residentId),
+          residentId: Number(effectiveResidentId),
           username,
           password,
         }),
@@ -402,7 +411,7 @@ export default function IssueResidentAccountPage() {
           <label>
             Nhân khẩu ({filteredCandidates.length} người phù hợp)
             <select
-              value={residentId}
+              value={effectiveResidentId}
               onChange={(event) => setResidentId(event.target.value)}
               required
               disabled={filteredCandidates.length === 0}
@@ -445,7 +454,7 @@ export default function IssueResidentAccountPage() {
           <div style={{ marginTop: "var(--space-4)" }}>
             <button
               type="submit"
-              disabled={!canEdit || busy || filteredCandidates.length === 0}
+              disabled={!canEdit || busy || !effectiveResidentId}
               style={{ width: "100%" }}
             >
               <Icon name="userPlus" size={16} />
