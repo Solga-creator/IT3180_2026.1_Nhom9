@@ -15,6 +15,8 @@
 - **US-017:** Thành viên cập nhật hồ sơ của mình và đổi mật khẩu sau khi xác minh mật khẩu hiện tại.
 - **US-018 – US-019:** Quản trị viên gán vai trò chi tiết (`ADMIN`, `ACCOUNTANT`, `TREASURER`, `BQT`) và theo dõi nhật ký kiểm toán hệ thống.
 
+> **Dành cho thành viên pull nhánh Sprint 2 về làm tiếp / chỉnh sửa:** xem bản đồ file theo từng US, quy tắc phân quyền RBAC và những phần đã làm/cần làm tiếp tại [docs/sprint2-handover.md](./docs/sprint2-handover.md).
+
 ## Kiến trúc và công nghệ
 
 Dự án dùng kiến trúc **client–server**. Frontend React là client; backend Express là server cung cấp REST API và trao đổi dữ liệu JSON. Frontend không render từ template của Express.
@@ -150,7 +152,7 @@ Các lệnh dưới đây giả định terminal bắt đầu tại thư mục g
    | `DEBUG` | Bật/tắt log debug | `true` hoặc `false` |
    | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` | Thông tin ADMIN tạo bởi seed | `admin`, `admin123`, `Quản trị viên SE09` |
 
-   Mỗi thành viên dùng file `.env` riêng vì thông tin MySQL có thể khác nhau. Không commit hoặc gửi mật khẩu lên Git. Khi backend khởi động, migration tự tạo/cập nhật các bảng `users`, `apartments`, `households`, `residents` và `residency_events`; không cần tự tạo bảng bằng tay.
+   Mỗi thành viên dùng file `.env` riêng vì thông tin MySQL có thể khác nhau. Không commit hoặc gửi mật khẩu lên Git. Khi backend khởi động, migration tự tạo/cập nhật đủ **15 bảng** (`users`, `apartments`, `households`, `residents`, `residency_events` của Sprint 1 và 10 bảng thu phí, quỹ tự nguyện, nhật ký kiểm toán của Sprint 2); không cần tự tạo bảng bằng tay.
 
 3. Trong terminal thứ nhất, cài dependency, tạo tài khoản admin mẫu và chạy backend:
 
