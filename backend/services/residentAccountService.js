@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import { AppError } from "../helpers/AppError.js";
-import { allow, transaction } from "../helpers/financial.js";
+import { allow, date as parseDate, transaction } from "../helpers/financial.js";
 import { recordAuditInTransaction } from "../repositories/billingRepository.js";
 import { debug } from "../helpers/debug.js";
 import { validateResidentAccount } from "../validators/accountValidation.js";
@@ -13,7 +13,7 @@ import {
   clearFailedLogin,
   createUser,
   deleteUser,
-  findResidentByRoomAndName,
+  findResidentsByRoomAndName,
   findResidentIdentity,
   findResidenceForUser,
   findUserById,
@@ -26,6 +26,35 @@ import {
   updateAccountStatus,
   updatePassword,
 } from "../repositories/userRepository.js";
+
+async function verifyActiveResidentInTx(c, residentId, movedOutMessage) {
+  const [resRows] = await c.query(
+    `SELECT id, current_status,
+            DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
+            DATE_FORMAT(status_end_date, '%Y-%m-%d') AS status_end_date
+     FROM residents
+     WHERE id = ?
+     FOR UPDATE`,
+    [residentId],
+  );
+  if (!resRows[0]) {
+    throw new AppError(404, "Nhân khẩu không tồn tại.");
+  }
+  const [evRows] = await c.query(
+    `SELECT id, resident_id, status,
+            DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+            DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
+     FROM residency_events
+     WHERE resident_id = ?
+     ORDER BY start_date DESC, id DESC`,
+    [residentId],
+  );
+  const eff = resolveEffectiveResidencyStatus(resRows[0], evRows);
+  if (eff.currentStatus === "Chuyển đi") {
+    throw new AppError(400, movedOutMessage);
+  }
+  return resRows[0];
+}
 
 export function maskCccd(cccd, isSelf = false) {
   const raw = String(cccd || "").trim();
@@ -70,41 +99,56 @@ export async function getResidentAccounts() {
 export async function registerResidentAccount(input) {
   const roomNumber = String(input?.roomNumber || "").trim();
   const fullName = String(input?.fullName || "").trim();
+  const birthDateRaw = String(input?.birthDate || "").trim();
   const username = String(input?.username || "").trim();
   const password = String(input?.password || "");
 
-  if (!roomNumber || !fullName) {
-    throw new AppError(400, "Nhập số phòng và họ tên nhân khẩu đã đăng ký với BQT.");
+  if (!roomNumber || !fullName || !birthDateRaw) {
+    throw new AppError(
+      400,
+      "Nhập đầy đủ số phòng, họ tên và ngày sinh nhân khẩu đã đăng ký với BQT.",
+    );
   }
+  const birthDate = parseDate(birthDateRaw, "Ngày sinh");
 
   const error = validateResidentAccount(username, password);
   if (error) {
     throw new AppError(400, error);
   }
 
-  const resident = await findResidentByRoomAndName(roomNumber, fullName);
-  if (!resident) {
-    throw new AppError(
-      404,
-      "Không tìm thấy nhân khẩu khớp số phòng và họ tên. Vui lòng liên hệ Ban quản trị.",
-    );
-  }
-  const statusMap = await getEffectiveResidencyStatuses([resident.id]);
-  const effectiveStatus = statusMap.get(resident.id);
-  if (!effectiveStatus) {
-    throw new AppError(
-      404,
-      "Không tìm thấy nhân khẩu khớp số phòng và họ tên. Vui lòng liên hệ Ban quản trị.",
-    );
-  }
-  if (effectiveStatus === "Chuyển đi") {
+  const candidates = await findResidentsByRoomAndName(roomNumber, fullName);
+  const matchedByDob = candidates.filter(
+    (c) => String(c.birth_date || "").slice(0, 10) === birthDate,
+  );
+  if (matchedByDob.length === 0) {
     throw new AppError(
       400,
-      "Nhân khẩu đã chuyển đi, không thể đăng ký tài khoản cư dân.",
+      "Thông tin đăng ký chưa khớp hồ sơ đang cư trú hoặc không đủ điều kiện. Vui lòng kiểm tra lại hoặc liên hệ Ban quản trị.",
     );
   }
 
-  if (await findUserByResidentId(resident.id)) {
+  const statusMap = await getEffectiveResidencyStatuses(
+    matchedByDob.map((c) => c.id),
+  );
+  const activeMatches = matchedByDob.filter((c) => {
+    const eff = statusMap.get(c.id);
+    return Boolean(eff) && eff !== "Chuyển đi";
+  });
+  if (activeMatches.length === 0) {
+    throw new AppError(
+      400,
+      "Thông tin đăng ký chưa khớp hồ sơ đang cư trú hoặc không đủ điều kiện. Vui lòng kiểm tra lại hoặc liên hệ Ban quản trị.",
+    );
+  }
+
+  let resident = null;
+  for (const candidate of activeMatches) {
+    if (!(await findUserByResidentId(candidate.id))) {
+      resident = candidate;
+      break;
+    }
+  }
+  if (!resident) {
     throw new AppError(409, "Nhân khẩu này đã có tài khoản hoặc đang chờ duyệt.");
   }
   if (await findUserByUsername(username)) {
@@ -131,6 +175,9 @@ export async function registerResidentAccount(input) {
           : "Tên đăng nhập đã tồn tại.",
       );
     }
+    if (err.code === "ER_NO_REFERENCED_ROW_2") {
+      throw new AppError(404, "Nhân khẩu không tồn tại.");
+    }
     throw err;
   }
   debug("registered pending resident account", username);
@@ -154,20 +201,12 @@ export async function approveResidentAccount(idInput, actor = null) {
   if (!target || target.role !== "RESIDENT") {
     throw new AppError(404, "Tài khoản cư dân không tồn tại.");
   }
+  if (target.account_status === "ACTIVE") {
+    throw new AppError(409, "Tài khoản này đã được phê duyệt trước đó.");
+  }
   const residentId = Number(target.resident_id);
   if (!Number.isInteger(residentId) || residentId <= 0) {
     throw new AppError(404, "Nhân khẩu không tồn tại.");
-  }
-  const statusMap = await getEffectiveResidencyStatuses([residentId]);
-  const effectiveStatus = statusMap.get(residentId);
-  if (!effectiveStatus) {
-    throw new AppError(404, "Nhân khẩu không tồn tại.");
-  }
-  if (effectiveStatus === "Chuyển đi") {
-    throw new AppError(
-      400,
-      "Nhân khẩu đã chuyển đi, không thể duyệt tài khoản cư dân.",
-    );
   }
 
   if (actor) {
@@ -180,6 +219,18 @@ export async function approveResidentAccount(idInput, actor = null) {
       if (!liveTarget || liveTarget.role !== "RESIDENT") {
         throw new AppError(404, "Tài khoản cư dân không tồn tại.");
       }
+      if (liveTarget.account_status !== "PENDING") {
+        throw new AppError(409, "Tài khoản này đã được phê duyệt trước đó.");
+      }
+      const liveResidentId = Number(liveTarget.resident_id);
+      if (!Number.isInteger(liveResidentId) || liveResidentId <= 0) {
+        throw new AppError(404, "Nhân khẩu không tồn tại.");
+      }
+      await verifyActiveResidentInTx(
+        c,
+        liveResidentId,
+        "Nhân khẩu đã chuyển đi, không thể duyệt tài khoản cư dân.",
+      );
       await c.query(`UPDATE users SET account_status = 'ACTIVE' WHERE id = ?`, [
         id,
       ]);
@@ -197,6 +248,17 @@ export async function approveResidentAccount(idInput, actor = null) {
       });
     });
   } else {
+    const statusMap = await getEffectiveResidencyStatuses([residentId]);
+    const effectiveStatus = statusMap.get(residentId);
+    if (!effectiveStatus) {
+      throw new AppError(404, "Nhân khẩu không tồn tại.");
+    }
+    if (effectiveStatus === "Chuyển đi") {
+      throw new AppError(
+        400,
+        "Nhân khẩu đã chuyển đi, không thể duyệt tài khoản cư dân.",
+      );
+    }
     await updateAccountStatus(id, "ACTIVE");
   }
   debug("approved resident account", target.username);
@@ -319,6 +381,11 @@ export async function issueResidentAccount(input, actor = null) {
   try {
     if (actor) {
       id = await transaction(async (c) => {
+        await verifyActiveResidentInTx(
+          c,
+          residentId,
+          "Nhân khẩu đã chuyển đi, không thể cấp tài khoản cư dân.",
+        );
         const [result] = await c.query(
           `INSERT INTO users (username, full_name, password_hash, role, resident_id, account_status)
            VALUES (?, ?, ?, 'RESIDENT', ?, 'ACTIVE')`,
@@ -359,6 +426,9 @@ export async function issueResidentAccount(input, actor = null) {
           ? "Nhân khẩu này đã có tài khoản."
           : "Tên đăng nhập đã được cấp.",
       );
+    }
+    if (err.code === "ER_NO_REFERENCED_ROW_2") {
+      throw new AppError(404, "Nhân khẩu không tồn tại.");
     }
     throw err;
   }
@@ -459,6 +529,7 @@ export async function getMyResidence(user) {
   const activeMembers = membersWithEffectiveStatus.filter(
     (m) => m.current_status !== "Chuyển đi",
   );
+  const activeMemberIds = new Set(activeMembers.map((m) => m.id));
   const head = activeMembers.find(
     (m) =>
       m.relationship_to_head === "Chủ hộ" ||
@@ -486,12 +557,14 @@ export async function getMyResidence(user) {
       statusStartDate: m.status_start_date,
       statusEndDate: m.status_end_date,
     })),
-    residencyHistory: events.map((e) => ({
-      id: e.id,
-      residentName: e.full_name,
-      status: e.status,
-      startDate: e.start_date,
-      endDate: e.end_date,
-    })),
+    residencyHistory: events
+      .filter((e) => activeMemberIds.has(e.resident_id))
+      .map((e) => ({
+        id: e.id,
+        residentName: e.full_name,
+        status: e.status,
+        startDate: e.start_date,
+        endDate: e.end_date,
+      })),
   };
 }

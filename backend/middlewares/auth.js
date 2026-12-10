@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import { findUserById, toPublicUser } from "../repositories/userRepository.js";
+import { getEffectiveResidencyStatuses } from "../repositories/residentRepository.js";
 
 const EPHEMERAL_TEST_SECRET =
   process.env.NODE_ENV === "test" ||
@@ -51,34 +52,51 @@ export async function requireAuth(req, res, next) {
     });
   }
 
+  let payload;
   try {
-    const payload = jwt.verify(token, getSigningSecret(), {
+    payload = jwt.verify(token, getSigningSecret(), {
       algorithms: ["HS256"],
     });
-    const user = await findUserById(payload.sub);
-    if (!user || user.account_status === "PENDING") {
-      return res.status(401).json({
-        success: false,
-        message: "Tài khoản không còn hiệu lực.",
-      });
-    }
-    const tokenVersion = Number(payload.tokenVersion ?? 0);
-    const currentVersion = Number(user.token_version ?? 0);
-    if (tokenVersion !== currentVersion) {
-      return res.status(401).json({
-        success: false,
-        message: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.",
-      });
-    }
-
-    req.user = toPublicUser(user);
-    return next();
   } catch {
     return res.status(401).json({
       success: false,
       message: "Phiên đăng nhập không hợp lệ.",
     });
   }
+
+  const user = await findUserById(payload.sub);
+  if (!user || user.account_status === "PENDING") {
+    return res.status(401).json({
+      success: false,
+      message: "Tài khoản không còn hiệu lực.",
+    });
+  }
+  const tokenVersion = Number(payload.tokenVersion ?? 0);
+  const currentVersion = Number(user.token_version ?? 0);
+  if (tokenVersion !== currentVersion) {
+    return res.status(401).json({
+      success: false,
+      message: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.",
+    });
+  }
+
+  if (user.role === "RESIDENT") {
+    const residentId = Number(user.resident_id);
+    if (Number.isInteger(residentId) && residentId > 0) {
+      const statusMap = await getEffectiveResidencyStatuses([residentId]);
+      const effectiveStatus = statusMap.get(residentId);
+      if (!effectiveStatus || effectiveStatus === "Chuyển đi") {
+        return res.status(403).json({
+          success: false,
+          message:
+            "Nhân khẩu đã chuyển đi, quyền truy cập thông tin hộ gia đình cũ đã kết thúc.",
+        });
+      }
+    }
+  }
+
+  req.user = toPublicUser(user);
+  return next();
 }
 
 export const STAFF_ROLES = ["ADMIN", "ACCOUNTANT", "TREASURER", "BQT"];

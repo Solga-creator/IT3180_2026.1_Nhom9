@@ -1,6 +1,6 @@
 import "dotenv/config";
 import app from "./app.js";
-import { migrate } from "./config/database.js";
+import { migrate, pool } from "./config/database.js";
 import { assertJwtConfigured } from "./middlewares/auth.js";
 
 assertJwtConfigured();
@@ -15,3 +15,21 @@ server.on("error", (err) => {
   console.error("listen failed", err.message);
   process.exit(1);
 });
+
+let shuttingDown = false;
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.info(`Received ${signal}, shutting down gracefully...`);
+  server.close(async () => {
+    try {
+      await pool.end();
+    } catch (err) {
+      console.error("pool.end failed", err.message);
+    }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

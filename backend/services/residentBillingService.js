@@ -69,9 +69,17 @@ export async function getResidentBills(actor, query = {}) {
   };
 }
 export async function getResidentBillReceipts(billId, actor, query = {}) {
-  const b = await billById(id(billId));
+  const numericBillId = id(billId);
+  const residentHhId =
+    actor?.role === "RESIDENT" ? await residentHousehold(actor) : null;
+  const b = await billById(numericBillId);
   if (!b) throw new AppError(404, "Không tìm thấy hóa đơn.");
-  await checkDocumentAccess(actor, b.householdId);
+  if (residentHhId !== null) {
+    if (residentHhId !== Number(b.householdId))
+      throw new AppError(404, "Không tìm thấy chứng từ.");
+  } else {
+    await checkDocumentAccess(actor, b.householdId);
+  }
   const result = await paginated(
     "SELECT * FROM fee_payments WHERE apartment_bill_id=? ORDER BY paid_at DESC,id DESC",
     [b.id],

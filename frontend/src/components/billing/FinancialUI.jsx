@@ -5,6 +5,7 @@ import {
   formatVnd,
   formatDateTime,
   formatPaymentMethod,
+  formatFundName,
 } from "../../utils/format.js";
 import {
   defaultIntentStorage,
@@ -165,13 +166,18 @@ export function DocumentView({ document: doc }) {
           <div>
             <span className="muted">Kỳ thu: </span>
             <strong className="mono">{bill.period}</strong>
+            {Number(bill.revision || 1) > 1 && (
+              <span className="mono muted"> (Bản v{bill.revision})</span>
+            )}
           </div>
         )}
         {contribution && (
           <div>
             <span className="muted">Đợt vận động: </span>
             <strong>{contribution.campaignNameSnapshot}</strong>{" "}
-            <span className="mono muted">({contribution.fundCodeSnapshot})</span>
+            <span className="muted">
+              ({formatFundName(contribution.fundCodeSnapshot)})
+            </span>
           </div>
         )}
         {(pay || contribution) && (
@@ -186,6 +192,18 @@ export function DocumentView({ document: doc }) {
             <span className="mono">
               {formatDateTime(pay?.paidAt || contribution?.contributedAt)}
             </span>
+          </div>
+        )}
+        {record?.note && (
+          <div>
+            <span className="muted">Ghi chú: </span>
+            <span>{record.note}</span>
+          </div>
+        )}
+        {doc?.generatedAt && (
+          <div>
+            <span className="muted">Thời điểm in/xuất: </span>
+            <span className="mono">{formatDateTime(doc.generatedAt)}</span>
           </div>
         )}
       </div>
@@ -383,6 +401,7 @@ export function CollectionForm({
       const data = await api("/api/payments", {
         method: "POST",
         body: JSON.stringify(next.payload),
+        suppressUnauthorizedHandler: true,
       });
       const submittedOtherBill = next.payload.billId !== bill.id;
       clearIntent(storage, storageKey);

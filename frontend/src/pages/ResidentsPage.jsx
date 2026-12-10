@@ -115,6 +115,7 @@ export default function ResidentsPage() {
     ? rawSelectedResidentId
     : null;
   const [residencyStatus, setResidencyStatus] = useState("Thường trú");
+  const [residencyError, setResidencyError] = useState("");
   const [startDate, setStartDate] = useState(getBusinessDate);
   const [endDate, setEndDate] = useState("");
   const [rawEditingResidentId, setEditingResidentId] = useState(null);
@@ -529,6 +530,12 @@ export default function ResidentsPage() {
     if (trimmed) {
       nextParams.set("search", trimmed);
     }
+    if (activeApartmentId) {
+      nextParams.set("apartmentId", activeApartmentId);
+    }
+    if (activeRoomLabel) {
+      nextParams.set("room", activeRoomLabel);
+    }
     if (activeStatus) {
       nextParams.set("status", activeStatus);
     }
@@ -570,6 +577,7 @@ export default function ResidentsPage() {
     setActionFilterKey(filterKey);
     setSelectedResidentId(resident.id);
     setResidencyStatus(resident.currentStatus || "Thường trú");
+    setResidencyError("");
     setStartDate(getBusinessDate());
     setEndDate("");
   }
@@ -577,6 +585,7 @@ export default function ResidentsPage() {
   function closeResidencyModal() {
     setSelectedResidentId(null);
     setResidencyStatus("Thường trú");
+    setResidencyError("");
     setStartDate(getBusinessDate());
     setEndDate("");
   }
@@ -584,6 +593,7 @@ export default function ResidentsPage() {
   async function onUpdateResidency(event) {
     event.preventDefault();
     setError("");
+    setResidencyError("");
     setMessage("");
     setBusy(true);
 
@@ -611,7 +621,7 @@ export default function ResidentsPage() {
       if (confirmDeleteId === data.resident.id) setConfirmDeleteId(null);
       setListRefresh((value) => value + 1);
     } catch (statusError) {
-      setError(statusError.message);
+      setResidencyError(statusError.message);
     } finally {
       setBusy(false);
     }
@@ -920,6 +930,7 @@ export default function ResidentsPage() {
           endDate={endDate}
           setEndDate={setEndDate}
           busy={busy}
+          error={residencyError}
           onSubmit={onUpdateResidency}
           onCancel={closeResidencyModal}
         />
@@ -964,17 +975,20 @@ export default function ResidentsPage() {
                     {editingResidentId === resident.id ? (
                       <div style={{ display: "grid", gap: "0.4rem" }}>
                         <input
+                          aria-label={`Họ và tên ${resident.fullName}`}
                           value={editFullName}
                           onChange={(e) => setEditFullName(e.target.value)}
                           placeholder="Họ và tên"
                         />
                         <input
                           type="date"
+                          aria-label={`Ngày sinh ${resident.fullName}`}
                           max={today}
                           value={editBirthDate}
                           onChange={(e) => setEditBirthDate(e.target.value)}
                         />
                         <input
+                          aria-label={`Số CCCD/CMND ${resident.fullName}`}
                           value={editCccd}
                           placeholder="Số CCCD/CMND (9 hoặc 12 số)"
                           onChange={(e) => setEditCccd(e.target.value)}
@@ -1020,10 +1034,16 @@ export default function ResidentsPage() {
                   <td>
                     {editingResidentId === resident.id ? (
                       <select
+                        aria-label={`Quan hệ với chủ hộ của ${resident.fullName}`}
                         value={editRelationship}
                         onChange={(e) => setEditRelationship(e.target.value)}
                       >
-                        {RELATIONSHIPS.map((rel) => (
+                        {RELATIONSHIPS.filter(
+                          (rel) =>
+                            rel !== "Chủ hộ" ||
+                            resident.currentStatus !== "Chuyển đi" ||
+                            resident.relationship === "Chủ hộ",
+                        ).map((rel) => (
                           <option key={rel} value={rel}>
                             {rel}
                           </option>

@@ -1,4 +1,4 @@
-import { transaction, id, allow } from "../helpers/financial.js";
+import { transaction, id as parseId, allow } from "../helpers/financial.js";
 import {
   rows,
   one,
@@ -27,10 +27,9 @@ const TEMP_PW_CHARS =
   "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
 export function generateTemporaryPassword(length = 8) {
-  const bytes = crypto.randomBytes(length);
   let out = "";
   for (let i = 0; i < length; i += 1) {
-    out += TEMP_PW_CHARS[bytes[i] % TEMP_PW_CHARS.length];
+    out += TEMP_PW_CHARS[crypto.randomInt(TEMP_PW_CHARS.length)];
   }
   return out;
 }
@@ -147,8 +146,8 @@ export async function removeAccount(idInput, currentUserId) {
 
   await transaction(async (c) => {
     const users = await rows(
-      "SELECT * FROM users ORDER BY id FOR UPDATE",
-      [],
+      "SELECT * FROM users WHERE role <> 'RESIDENT' OR id = ? ORDER BY id FOR UPDATE",
+      [id],
       c,
     );
     allow(
@@ -157,6 +156,12 @@ export async function removeAccount(idInput, currentUserId) {
     );
     const live = users.find((u) => u.id === id);
     if (!live) throw new AppError(404, "Tài khoản không tồn tại.");
+    if (live.role === "RESIDENT") {
+      throw new AppError(
+        400,
+        "Tài khoản cư dân được xóa ở màn hình cấp tài khoản cư dân.",
+      );
+    }
     if (
       live.role === "ADMIN" &&
       users.filter((u) => u.role === "ADMIN").length <= 1
@@ -178,7 +183,7 @@ export async function removeAccount(idInput, currentUserId) {
       action: "DELETE",
       entityType: "USER_ROLE",
       entityId: id,
-      beforeData: { username: target.username, role: target.role },
+      beforeData: { username: live.username, role: live.role },
       summary: "Xóa tài khoản chưa có chứng từ",
     });
   });
@@ -266,7 +271,7 @@ export async function resetStaffPassword(
 }
 
 export async function assignAccountRole(idInput, roleInput, currentUserId) {
-  const targetId = id(idInput),
+  const targetId = parseId(idInput),
     role = String(roleInput || "").trim();
   const error = validateAccountRole(role);
   if (error) throw new AppError(400, error);
@@ -274,8 +279,8 @@ export async function assignAccountRole(idInput, roleInput, currentUserId) {
     throw new AppError(400, "Không thể tự hạ quyền tài khoản đang đăng nhập.");
   return transaction(async (c) => {
     const users = await rows(
-      "SELECT * FROM users ORDER BY id FOR UPDATE",
-      [],
+      "SELECT * FROM users WHERE role <> 'RESIDENT' OR id = ? ORDER BY id FOR UPDATE",
+      [targetId],
       c,
     );
     const actor = users.find((u) => u.id === currentUserId),

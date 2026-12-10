@@ -1,6 +1,8 @@
-# Kết quả kiểm tra bản tích hợp SP2 — 08/12/2026
+# Kết quả kiểm tra bản tích hợp SP2 — Cập nhật 10/12/2026
 
-> **Kết luận rà soát bổ sung: CHƯA DONE.** Có 4 lỗi OPEN đã xác minh, gồm thu trùng sau mất phản hồi/401, bỏ sót căn còn người ở, bỏ qua cờ mật khẩu khi đổi quyền và ẩn đợt quỹ sau 100 bản ghi. [Chi tiết, cách tái hiện và tiêu chí sửa](sprint2-open-bugs.md), [JSON 5 probe](evidence/s2-completion-recheck.json). Bảng PASS bên dưới ghi kết quả lần triển khai trước, không thay thế kết luận lỗi mới. Đặc biệt FTC-S2-37 hiện **FAIL** ở nhánh hết phiên; ca còn thành viên sau khi chủ hộ chuyển đi cũng chưa đạt.
+> **Cập nhật 10/12/2026 (`fix/s2-audit-and-portal-sync`):** Đã sửa xong toàn bộ 4 lỗi `S2-BUG-001`..`004` cùng đợt review & hardening toàn dự án (bảo mật, báo cáo `billCount`, Excel formula injection, concurrency/deadlock, UX modal, `401` toàn cục và CI). Kết quả kiểm chứng mới nhất: Backend **83/83** unit (`npm test`) + **13/13** HTTP e2e (`npm run test:e2e`) + **27/27** MySQL 8.0.46 cô lập (`npm run test:db` trên `127.0.0.1:3368`), Frontend **`oxlint` 0 lỗi/0 cảnh báo** + **28/28** tests (`npm test`) + Vite build PASS (qua `--outDir` ngoài do `frontend/dist` trên máy local thuộc owner `DESKTOP-KMNS09Q\CodexSandboxOffline`), và xuất PDF thực tế bằng Google Chrome CDP (**lô 10 giấy báo A4 = 10 trang**, **lô 10 giấy báo A5 = 10 trang**, **biên lai hủy A5 = 1 trang**, **giấy báo hủy A5 = 1 trang** — đã kiểm tra trực quan từng trang, rõ dấu `Đã hủy chứng từ`, lý do hủy, ghi chú, phiên bản `Bản v2` và thời điểm in/xuất). Còn bước review/demo nhóm để chốt merge `main`.
+
+> *Lịch sử rà soát 08/12/2026:* Nhánh bàn giao `integration/s2-all-on-s1` từng có 4 lỗi OPEN ([sprint2-open-bugs.md](sprint2-open-bugs.md), [JSON 5 probe](evidence/s2-completion-recheck.json)). Bảng chi tiết 45 FTC bên dưới giữ nguyên ghi nhận của lần chạy tích hợp `08/12/2026` làm mốc đối chiếu.
 
 ## Phiên bản và môi trường
 

@@ -6,6 +6,11 @@ import { Modal, Feedback } from "./FinancialUI.jsx";
 
 export default function StaffRoleEditor({ account, currentUserId, onSaved }) {
   const [role, setRole] = useState(account.role);
+  const [prevAccountRole, setPrevAccountRole] = useState(account.role);
+  if (prevAccountRole !== account.role) {
+    setPrevAccountRole(account.role);
+    setRole(account.role);
+  }
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +39,10 @@ export default function StaffRoleEditor({ account, currentUserId, onSaved }) {
           type="button"
           className="link"
           disabled={busy}
-          onClick={() => setConfirm(true)}
+          onClick={() => {
+            setError("");
+            setConfirm(true);
+          }}
         >
           Lưu quyền
         </button>
@@ -43,7 +51,10 @@ export default function StaffRoleEditor({ account, currentUserId, onSaved }) {
         <Modal
           title="Xác nhận đổi vai trò"
           busy={busy}
-          onClose={() => setConfirm(false)}
+          onClose={() => {
+            setError("");
+            setConfirm(false);
+          }}
         >
           <Feedback error={error} />
           <p>
@@ -63,8 +74,8 @@ export default function StaffRoleEditor({ account, currentUserId, onSaved }) {
                     method: "PATCH",
                     body: JSON.stringify({ role }),
                   });
-                  setConfirm(false);
                   await onSaved();
+                  setConfirm(false);
                 } catch (err) {
                   setError(err.message);
                 } finally {
@@ -78,7 +89,10 @@ export default function StaffRoleEditor({ account, currentUserId, onSaved }) {
               type="button"
               className="secondary"
               disabled={busy}
-              onClick={() => setConfirm(false)}
+              onClick={() => {
+                setError("");
+                setConfirm(false);
+              }}
             >
               Hủy
             </button>

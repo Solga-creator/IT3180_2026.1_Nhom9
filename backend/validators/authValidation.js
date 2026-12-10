@@ -22,5 +22,11 @@ export function validatePasswordChange(currentPasswordInput, newPasswordInput) {
   if (newPassword.length < 6) {
     return "Mật khẩu mới tối thiểu 6 ký tự.";
   }
+  if (newPassword.length > 72) {
+    return "Mật khẩu mới tối đa 72 ký tự.";
+  }
+  if (newPassword === currentPassword) {
+    return "Mật khẩu mới phải khác mật khẩu hiện tại.";
+  }
   return null;
 }

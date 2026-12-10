@@ -20,6 +20,9 @@ import { getEffectiveResidencyStatuses } from "../repositories/residentRepositor
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const LOCK_DURATION_MINUTES = 5;
+// Dummy bcrypt hash to keep response timing consistent when username does not exist
+const DUMMY_PASSWORD_HASH =
+  "$2b$10$CwTycUXWue0Thq9StjUM0uJ8uP2pR0N0sM9R2mG2p7i/4eH8qQ8mK";
 
 export async function login(usernameInput, passwordInput) {
   const username = String(usernameInput || "").trim();
@@ -38,7 +41,7 @@ export async function login(usernameInput, passwordInput) {
 
   const validPassword = user
     ? await bcrypt.compare(password, user.password_hash)
-    : false;
+    : (await bcrypt.compare(password, DUMMY_PASSWORD_HASH), false);
   if (!validPassword) {
     if (user?.id) {
       const updated = await recordFailedLogin(
@@ -108,6 +111,9 @@ export async function saveProfile(userId, profile) {
     fullName,
     phone,
   });
+  if (!user) {
+    throw new AppError(404, "Tài khoản không tồn tại.");
+  }
   return toPublicUser(user);
 }
 

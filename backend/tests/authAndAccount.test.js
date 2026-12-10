@@ -302,6 +302,7 @@ test("US-015 & Cư dân: Cư dân tự đăng ký tài khoản PENDING, BQT duy�
       return [[{
         id: 100,
         full_name: "Nguyễn Văn An",
+        birth_date: "1985-05-15",
         relationship_to_head: "Chủ hộ",
         current_status: residencyStatus,
         room_number: "050",
@@ -372,6 +373,7 @@ test("US-015 & Cư dân: Cư dân tự đăng ký tài khoản PENDING, BQT duy�
   const reg = await registerResidentAccount({
     roomNumber: "050",
     fullName: "Nguyễn Văn An",
+    birthDate: "1985-05-15",
     username: "cudan050",
     password: "password123",
   });
@@ -582,6 +584,7 @@ test("US-015 & Cư dân: Điều kiện ứng viên, đăng ký, cấp TK và xe
     registerResidentAccount({
       roomNumber: "201",
       fullName: "Chuyển đi đến hạn",
+      birthDate: "1990-01-01",
       username: "cudan201",
       password: "password123",
     }),
@@ -590,6 +593,7 @@ test("US-015 & Cư dân: Điều kiện ứng viên, đăng ký, cấp TK và xe
   const reg202 = await registerResidentAccount({
     roomNumber: "202",
     fullName: "Chuyển đi tương lai",
+    birthDate: "1991-02-02",
     username: "cudan202",
     password: "password123",
   });
@@ -597,6 +601,7 @@ test("US-015 & Cư dân: Điều kiện ứng viên, đăng ký, cấp TK và xe
   const reg203 = await registerResidentAccount({
     roomNumber: "203",
     fullName: "Cột cũ Chuyển đi nhưng đã Chuyển đến",
+    birthDate: "1992-03-03",
     username: "cudan203",
     password: "password123",
   });

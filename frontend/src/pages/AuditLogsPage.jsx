@@ -1,5 +1,6 @@
 import { useFinancialQuery } from "../hooks/useFinancialQuery.js";
-import { useState } from "react";
+import { useDebouncedValue } from "../hooks/useDebouncedValue.js";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { formatDateTime } from "../utils/format.js";
 import { Feedback, Pager } from "../components/billing/FinancialUI.jsx";
@@ -45,6 +46,28 @@ function actionTone(action = "") {
 export default function AuditLogsPage() {
   const [params, setParams] = useSearchParams();
   const [refresh, setRefresh] = useState(0);
+  const actorIdParam = params.get("actorId") || "";
+  const [actorIdDraft, setActorIdDraft] = useState(actorIdParam);
+  const [prevActorId, setPrevActorId] = useState(actorIdParam);
+  if (prevActorId !== actorIdParam) {
+    setPrevActorId(actorIdParam);
+    setActorIdDraft(actorIdParam);
+  }
+  const debouncedActorId = useDebouncedValue(actorIdDraft, 250);
+
+  useEffect(() => {
+    const trimmed = debouncedActorId.trim();
+    if (debouncedActorId !== actorIdDraft) return;
+    const valid = /^\d+$/.test(trimmed) && Number(trimmed) >= 1 ? trimmed : "";
+    if (valid === actorIdParam) return;
+    if (trimmed && !valid) return;
+    const next = new URLSearchParams(params);
+    if (valid) next.set("actorId", valid);
+    else next.delete("actorId");
+    next.delete("page");
+    setParams(next, { replace: true });
+  }, [debouncedActorId, actorIdDraft, actorIdParam, params, setParams]);
+
   const query = useFinancialQuery(
     "/api/audit-logs?" + params.toString(),
     refresh,
@@ -118,8 +141,14 @@ export default function AuditLogsPage() {
           <input
             type="number"
             min="1"
-            value={params.get("actorId") || ""}
-            onChange={(e) => filter("actorId", e.target.value)}
+            step="1"
+            value={actorIdDraft}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "" || (/^\d+$/.test(v) && Number(v) >= 1)) {
+                setActorIdDraft(v);
+              }
+            }}
           />
         </label>
       </div>
@@ -180,7 +209,9 @@ export default function AuditLogsPage() {
                             tone="neutral"
                           />
                         </div>
-                        <small className="mono">#{log.entityId}</small>
+                        {log.entityId != null && (
+                          <small className="mono">#{log.entityId}</small>
+                        )}
                       </div>
                     </td>
                     <td style={{ minWidth: 220, maxWidth: 420 }}>

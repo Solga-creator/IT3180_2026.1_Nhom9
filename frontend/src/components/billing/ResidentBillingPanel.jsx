@@ -1,9 +1,10 @@
 import { useFinancialQuery } from "../../hooks/useFinancialQuery.js";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "../../services/api.js";
 import { buildQuery } from "../../services/billingRequests.mjs";
 import {
   formatDateTime,
+  formatDateVN,
   formatFundName,
   formatPaymentMethod,
   formatVnd,
@@ -19,9 +20,12 @@ export default function ResidentBillingPanel() {
   const [campaignStatus, setCampaignStatus] = useState("");
   const [contributionPage, setContributionPage] = useState(1);
   const [receipts, setReceipts] = useState(null);
+  const [receiptError, setReceiptError] = useState("");
+  const [receiptBusy, setReceiptBusy] = useState(false);
+  const [docBusyId, setDocBusyId] = useState(null);
+  const receiptSeqRef = useRef(0);
   const [documents, setDocuments] = useState(null);
   const [error, setError] = useState("");
-  const [receiptPage, setReceiptPage] = useState(1);
 
   const bills = useFinancialQuery(`/api/me/bills?page=${billPage}`);
   const campaignQuery = buildQuery({
@@ -35,13 +39,22 @@ export default function ResidentBillingPanel() {
     `/api/me/contributions?page=${contributionPage}`,
   );
 
-  async function loadReceipts(bill, page = 1) {
+  async function loadReceipts(bill, page = 1, fromModal = false) {
+    const seq = ++receiptSeqRef.current;
+    setReceiptBusy(true);
+    if (fromModal) setReceiptError("");
+    else setError("");
     try {
       const data = await api(`/api/me/bills/${bill.id}/receipts?page=${page}`);
+      if (seq !== receiptSeqRef.current) return;
       setReceipts(data);
-      setReceiptPage(page);
+      setReceiptError("");
     } catch (err) {
-      setError(err.message);
+      if (seq !== receiptSeqRef.current) return;
+      if (fromModal) setReceiptError(err.message);
+      else setError(err.message);
+    } finally {
+      if (seq === receiptSeqRef.current) setReceiptBusy(false);
     }
   }
 
@@ -232,8 +245,8 @@ export default function ResidentBillingPanel() {
                         </p>
                       )}
                     </td>
-                    <td className="mono">
-                      {c.startDate} — {c.endDate}
+                    <td className="mono" style={{ whiteSpace: "nowrap" }}>
+                      {formatDateVN(c.startDate)} — {formatDateVN(c.endDate)}
                     </td>
                     <td>
                       <StatusBadge
@@ -289,7 +302,7 @@ export default function ResidentBillingPanel() {
                     <td>
                       <strong>{c.campaignNameSnapshot}</strong>
                       {c.fundCodeSnapshot && (
-                        <small className="mono">{c.fundCodeSnapshot}</small>
+                        <small>{formatFundName(c.fundCodeSnapshot)}</small>
                       )}
                     </td>
                     <td>
@@ -339,8 +352,13 @@ export default function ResidentBillingPanel() {
       {receipts && (
         <Modal
           title={`Biên lai kỳ ${receipts.bill.period}`}
-          onClose={() => setReceipts(null)}
+          busy={receiptBusy}
+          onClose={() => {
+            setReceiptError("");
+            setReceipts(null);
+          }}
         >
+          <Feedback error={receiptError} />
           {receipts.items.length ? (
             <div className="table-scroll">
               <table>
@@ -349,7 +367,9 @@ export default function ResidentBillingPanel() {
                     <th>Biên lai</th>
                     <th className="num-col">Số tiền</th>
                     <th>Trạng thái</th>
-                    <th />
+                    <th>
+                      <span className="sr-only">Thao tác</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -364,7 +384,10 @@ export default function ResidentBillingPanel() {
                         <button
                           type="button"
                           className="link"
+                          disabled={docBusyId === payment.id || receiptBusy}
                           onClick={async () => {
+                            setDocBusyId(payment.id);
+                            setReceiptError("");
                             try {
                               setDocuments([
                                 (
@@ -374,11 +397,13 @@ export default function ResidentBillingPanel() {
                                 ).receipt,
                               ]);
                             } catch (err) {
-                              setError(err.message);
+                              setReceiptError(err.message);
+                            } finally {
+                              setDocBusyId(null);
                             }
                           }}
                         >
-                          Xem / In
+                          {docBusyId === payment.id ? "Đang mở…" : "Xem / In"}
                         </button>
                       </td>
                     </tr>
@@ -391,11 +416,8 @@ export default function ResidentBillingPanel() {
           )}
           <Pager
             pagination={receipts.pagination}
-            onPage={(n) => loadReceipts(receipts.bill, n)}
+            onPage={(n) => loadReceipts(receipts.bill, n, true)}
           />
-          <small className="mono" style={{ marginTop: "var(--space-2)" }}>
-            Trang {receiptPage}
-          </small>
         </Modal>
       )}
 

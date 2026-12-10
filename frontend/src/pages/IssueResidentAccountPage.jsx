@@ -262,19 +262,42 @@ export default function IssueResidentAccountPage() {
                           <Icon name="check" size={15} />
                           {actionId === account.id ? "Đang duyệt…" : "Duyệt"}
                         </button>
-                        <button
-                          type="button"
-                          className="danger"
-                          disabled={
-                            !canEdit ||
-                            actionId === account.id ||
-                            deletingId === account.id
-                          }
-                          onClick={() => onDelete(account)}
-                        >
-                          <Icon name="close" size={15} />
-                          Từ chối
-                        </button>
+                        {confirmId === account.id ? (
+                          <>
+                            <button
+                              type="button"
+                              className="danger"
+                              disabled={!canEdit || deletingId === account.id}
+                              onClick={() => onDelete(account)}
+                            >
+                              {deletingId === account.id
+                                ? "Đang từ chối…"
+                                : "Xác nhận từ chối"}
+                            </button>
+                            <button
+                              type="button"
+                              className="secondary"
+                              disabled={deletingId === account.id}
+                              onClick={() => setConfirmId(null)}
+                            >
+                              Hủy
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="danger"
+                            disabled={
+                              !canEdit ||
+                              actionId === account.id ||
+                              deletingId === account.id
+                            }
+                            onClick={() => setConfirmId(account.id)}
+                          >
+                            <Icon name="close" size={15} />
+                            Từ chối
+                          </button>
+                        )}
                       </span>
                     </td>
                   </tr>

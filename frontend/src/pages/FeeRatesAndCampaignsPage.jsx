@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
 import {
+  formatDateVN,
+  formatFundName,
   formatVnd,
   getCampaignBadgeMeta,
   todayIsoDate,
@@ -20,6 +22,7 @@ export default function FeeRatesAndCampaignsPage() {
   const [campaignPage, setCampaignPage] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const [message, setMessage] = useState("");
   const [closing, setClosing] = useState(null);
 
@@ -29,10 +32,10 @@ export default function FeeRatesAndCampaignsPage() {
     refresh,
   );
 
-  async function save(event, path, method, values) {
+  async function save(event, path, method, values, setErr = setError) {
     event.preventDefault();
     setBusy(true);
-    setError("");
+    setErr("");
     setMessage("");
     try {
       await api(path, { method, body: JSON.stringify(values) });
@@ -40,7 +43,7 @@ export default function FeeRatesAndCampaignsPage() {
       setRefresh((v) => v + 1);
       return true;
     } catch (err) {
-      setError(err.message);
+      setErr(err.message);
       return false;
     } finally {
       setBusy(false);
@@ -70,14 +73,19 @@ export default function FeeRatesAndCampaignsPage() {
             <form
               className="surface-card financial-form"
               style={{ margin: 0 }}
-              onSubmit={(e) => {
-                const f = new FormData(e.currentTarget);
-                save(e, "/api/fees/rates", "PUT", {
+              onSubmit={async (e) => {
+                const form = e.currentTarget;
+                const f = new FormData(form);
+                const ok = await save(e, "/api/fees/rates", "PUT", {
                   serviceUnitPrice: Number(f.get("service")),
                   managementUnitPrice: Number(f.get("management")),
                   effectiveFrom: f.get("date"),
                   note: f.get("note"),
                 });
+                if (ok) {
+                  const noteInput = form.elements.namedItem("note");
+                  if (noteInput) noteInput.value = "";
+                }
               }}
             >
               <h2>Chốt đơn giá</h2>
@@ -260,10 +268,10 @@ export default function FeeRatesAndCampaignsPage() {
                   <tr key={c.id}>
                     <td>
                       <strong>{c.name}</strong>
-                      <small className="mono">{c.fundCode}</small>
+                      <small>{formatFundName(c.fundCode)}</small>
                     </td>
-                    <td className="mono">
-                      {c.startDate} — {c.endDate}
+                    <td className="mono" style={{ whiteSpace: "nowrap" }}>
+                      {formatDateVN(c.startDate)} — {formatDateVN(c.endDate)}
                     </td>
                     <td>
                       <StatusBadge
@@ -280,7 +288,10 @@ export default function FeeRatesAndCampaignsPage() {
                         <button
                           type="button"
                           className="secondary"
-                          onClick={() => setClosing(c)}
+                          onClick={() => {
+                            setModalError("");
+                            setClosing(c);
+                          }}
                         >
                           Đóng đợt
                         </button>
@@ -303,8 +314,12 @@ export default function FeeRatesAndCampaignsPage() {
         <Modal
           title="Đóng đợt vận động"
           busy={busy}
-          onClose={() => setClosing(null)}
+          onClose={() => {
+            setModalError("");
+            setClosing(null);
+          }}
         >
+          <Feedback error={modalError} />
           <div className="warning-box">
             Đóng đợt <strong>{closing.name}</strong>? Sau khi đóng sẽ không nhận
             thêm khoản đóng góp mới và không thể mở lại. Lịch sử và biên nhận
@@ -320,9 +335,8 @@ export default function FeeRatesAndCampaignsPage() {
                   e,
                   `/api/campaigns/${closing.id}/status`,
                   "PATCH",
-                  {
-                    status: "CLOSED",
-                  },
+                  { status: "CLOSED" },
+                  setModalError,
                 );
                 if (ok) setClosing(null);
               }}
@@ -333,7 +347,10 @@ export default function FeeRatesAndCampaignsPage() {
               type="button"
               className="secondary"
               disabled={busy}
-              onClick={() => setClosing(null)}
+              onClick={() => {
+                setModalError("");
+                setClosing(null);
+              }}
             >
               Hủy
             </button>

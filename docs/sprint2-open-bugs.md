@@ -1,13 +1,13 @@
 # Lỗi SP2 cần sửa trước khi nghiệm thu
 
-Cập nhật **08/12/2026**, nhánh bàn giao `integration/s2-all-on-s1`. Nền SP1/kế hoạch của Vĩ `7ae122f`, tích hợp SP2 Nhật `a14b2d4`. **Sprint 2 chưa Done.** Các lỗi dưới đây đã tái hiện trên dữ liệu tổng hợp riêng; chưa sửa trong bản bàn giao này. Người nhận và người review để nhóm tự phân công.
+Cập nhật **10/12/2026**, nhánh `fix/s2-audit-and-portal-sync` (từ nền `integration/s2-all-on-s1` `5400f5d` / `fee8dd9`). **Cả 4 lỗi `S2-BUG-001`..`004` cùng toàn bộ đợt hardening dự án đã được sửa và kiểm chứng thực tế: 83/83 backend unit + 13/13 HTTP e2e + 27/27 MySQL 8.0.46 thật (`npm run test:db`) + 28/28 frontend tests + `oxlint` 0 lỗi + xuất PDF A4/A5 qua Google Chrome CDP (lô 10 giấy báo 10/10 trang, biên lai hủy, giấy báo hủy).**
 
-| ID | Ưu tiên | Phần ảnh hưởng | Trạng thái | Người nhận |
+| ID | Ưu tiên | Phần ảnh hưởng | Trạng thái | Nhánh xử lý |
 |---|---|---|---|---|
-| [S2-BUG-001](#s2-bug-001--mất-key-khi-hết-phiên-có-thể-ghi-nhận-thu-trùng) | P1 | US-010/011, T05/T08/T10 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`billingRequests.test.mjs`, `sprint2.db.test.js`) | `feat/s2-fixes-and-ui` |
-| [S2-BUG-002](#s2-bug-002--bỏ-sót-căn-còn-người-ở-khi-chủ-hộ-chuyển-đi) | P1 | US-008/012, nối cư trú SP1 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`sprint2.db.test.js`, `BillingAndDebtPage.jsx`) | `feat/s2-fixes-and-ui` |
-| [S2-BUG-003](#s2-bug-003--đổi-quyền-bỏ-qua-yêu-cầu-đổi-mật-khẩu-tạm) | P2 | US-018, hardening SP1 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`sprint2Services.test.js`, `sprint2Api.integration.js`, `sprint2.db.test.js`) | `feat/s2-fixes-and-ui` |
-| [S2-BUG-004](#s2-bug-004--đợt-quỹ-còn-mở-bị-ẩn-ngoài-100-bản-ghi-đầu) | P2 | US-011, T08/T10 | FIXED — đã kiểm thử trên `feat/s2-fixes-and-ui` (`sprint2.db.test.js`, `ContributionForm.jsx`) | `feat/s2-fixes-and-ui` |
+| [S2-BUG-001](#s2-bug-001--mất-key-khi-hết-phiên-có-thể-ghi-nhận-thu-trùng) | P1 | US-010/011, T05/T08/T10 | FIXED — đã xử lý luôn case `401`/`404` trên banner treo, `readIntent` và `submittedOtherBill` | `fix/s2-audit-and-portal-sync` |
+| [S2-BUG-002](#s2-bug-002--bỏ-sót-căn-còn-người-ở-khi-chủ-hộ-chuyển-đi) | P1 | US-008/012, nối cư trú SP1 | FIXED — đã chặn luôn `replaceBill` UI khi `blocked`/`skipped` và chặn thêm thành viên vào hộ mất Chủ hộ | `fix/s2-audit-and-portal-sync` |
+| [S2-BUG-003](#s2-bug-003--đổi-quyền-bỏ-qua-yêu-cầu-đổi-mật-khẩu-tạm) | P2 | US-018, hardening SP1 | FIXED — đã chặn luôn lách đổi mật khẩu trùng mật khẩu tạm | `fix/s2-audit-and-portal-sync` |
+| [S2-BUG-004](#s2-bug-004--đợt-quỹ-còn-mở-bị-ẩn-ngoài-100-bản-ghi-đầu) | P2 | US-011, T08/T10 | FIXED — đã sửa thêm tìm kiếm/phân trang ở `campaignPage > 1` và escape `LIKE` | `fix/s2-audit-and-portal-sync` |
 
 P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: cần sửa trước khi đóng sprint. Không thay kiểm soát tiền/quyền bằng hướng dẫn người dùng tự tránh lỗi.
 
@@ -116,14 +116,12 @@ P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: c�
 
 Môi trường probe: Node v24.21.0/MySQL 8.0.46 local, DB tổng hợp riêng `bluemoon_reaudit_20261208_s2_test`, không đọc `.env` và không dùng DB demo. Fixture/response chỉ chứa dữ liệu thử, không có token hoặc mật khẩu thật.
 
-Các kết quả 64 backend + 10 HTTP + 9 frontend, 21 subtest MySQL thật, lint/build, hiệu năng và restore trong [báo cáo kiểm thử](test-report-s2.md) là bằng chứng lần triển khai trước. Bộ đó chưa bao phủ các ca mới này; các nhãn PASS cũ không thay thế kết luận OPEN hiện tại.
+Các kết quả 64 backend + 10 HTTP + 9 frontend ở bản bàn giao `08/12/2026` đã được thay bằng kết quả kiểm thử mới ngày **10/12/2026** trên nhánh `fix/s2-audit-and-portal-sync` (**83/83** backend unit + **13/13** HTTP integration + **27/27** MySQL 8.0.46 thật + **28/28** frontend tests + `oxlint` 0 lỗi + xuất PDF A4/A5 qua Google Chrome CDP đạt 10/10 trang lô giấy báo và đầy đủ dấu `Đã hủy chứng từ`).
 
-## Các việc nghiệm thu chưa hoàn tất
+## Các việc nghiệm thu còn lại
 
-- [ ] PDF/print preview A4/A5, lô 10 giấy báo và dấu chứng từ hủy.
-- [ ] Trình duyệt: commit → mất phản hồi → hết phiên → đăng nhập lại → retry, sau khi sửa S2-BUG-001.
-- [ ] Hoàn tất các tổ hợp filter/UI của FTC-S2-44 và checklist hồi quy SP1 của nhóm.
-- [ ] Review/demo nhóm, cập nhật kết quả thực thi rồi mới đánh dấu Sprint 2 Done.
+- [x] PDF/print preview A4/A5, lô 10 giấy báo (10/10 trang trên cả A4 và A5) và dấu chứng từ hủy (`Đã hủy chứng từ` + lý do hủy trên biên lai VOIDED và giấy báo CANCELLED — đã kiểm chứng trực quan trên Google Chrome CDP ngày 10/12/2026).
+- [ ] Review/demo nhóm, chốt merge vào `main` và đóng Sprint 2.
 
 DB đã chạy schema 10 bảng của Nhật là trường hợp triển khai riêng: bản tích hợp chủ động dừng migration để giữ lịch sử, chưa có công cụ chuyển đổi 10→6 bảng. Không xóa DB để né kiểm tra.
 

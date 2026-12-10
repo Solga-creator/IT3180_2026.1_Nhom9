@@ -228,6 +228,7 @@ export async function findResidentByRoomAndName(roomNumber, fullName) {
     `SELECT
       r.id,
       r.full_name,
+      DATE_FORMAT(r.birth_date, '%Y-%m-%d') AS birth_date,
       r.relationship_to_head,
       r.current_status,
       a.room_number
@@ -236,10 +237,30 @@ export async function findResidentByRoomAndName(roomNumber, fullName) {
      JOIN apartments a ON a.id = h.apartment_id
      WHERE LOWER(TRIM(a.room_number)) = LOWER(TRIM(?))
        AND LOWER(TRIM(r.full_name)) = LOWER(TRIM(?))
-     LIMIT 1`,
+     ORDER BY r.id ASC`,
     [roomNumber, fullName],
   );
   return rows[0] || null;
+}
+
+export async function findResidentsByRoomAndName(roomNumber, fullName) {
+  const [rows] = await pool.query(
+    `SELECT
+      r.id,
+      r.full_name,
+      DATE_FORMAT(r.birth_date, '%Y-%m-%d') AS birth_date,
+      r.relationship_to_head,
+      r.current_status,
+      a.room_number
+     FROM residents r
+     JOIN households h ON h.id = r.household_id
+     JOIN apartments a ON a.id = h.apartment_id
+     WHERE LOWER(TRIM(a.room_number)) = LOWER(TRIM(?))
+       AND LOWER(TRIM(r.full_name)) = LOWER(TRIM(?))
+     ORDER BY r.id ASC`,
+    [roomNumber, fullName],
+  );
+  return rows;
 }
 
 export async function findResidenceForUser(userId) {
@@ -247,6 +268,7 @@ export async function findResidenceForUser(userId) {
     `SELECT
       r.id AS resident_id,
       r.household_id,
+      h.head_resident_id,
       r.full_name,
       DATE_FORMAT(r.birth_date, '%Y-%m-%d') AS birth_date,
       r.cccd,

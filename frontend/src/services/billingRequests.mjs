@@ -73,7 +73,19 @@ export function readIntent(storage, key) {
   if (!storage || !key) return null;
   try {
     const raw = storage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      !parsed.payload ||
+      typeof parsed.payload !== "object" ||
+      typeof parsed.payload.idempotencyKey !== "string" ||
+      !parsed.payload.idempotencyKey.trim()
+    ) {
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -97,7 +109,31 @@ export function clearIntent(storage, key) {
   }
 }
 
-export function createIntent(payload, randomUUID = () => crypto.randomUUID()) {
+function generateUuidV4() {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function createIntent(payload, randomUUID = generateUuidV4) {
   return { payload: { ...payload, idempotencyKey: randomUUID() } };
 }
 

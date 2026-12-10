@@ -4,6 +4,7 @@ import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
 import { Icon } from "../components/ui/Icons.jsx";
 import { PasswordInput } from "../components/ui/PasswordInput.jsx";
+import { todayIsoDate } from "../utils/format.js";
 import { BrandMark } from "../layouts/AppLayout.jsx";
 
 export default function LoginPage() {
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [roomNumber, setRoomNumber] = useState("");
   const [fullName, setFullName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,6 +40,7 @@ export default function LoginPage() {
           body: JSON.stringify({
             roomNumber,
             fullName,
+            birthDate,
             username,
             password,
           }),
@@ -49,7 +52,14 @@ export default function LoginPage() {
         setPassword("");
       } else {
         await login(username, password);
-        navigate(location.state?.from || "/", { replace: true });
+        const from = location.state?.from;
+        const target =
+          typeof from === "string"
+            ? from
+            : from?.pathname
+              ? `${from.pathname}${from.search || ""}`
+              : "/";
+        navigate(target, { replace: true });
       }
     } catch (err) {
       setError(err.message || "Thao tác thất bại.");
@@ -187,7 +197,7 @@ export default function LoginPage() {
           </h2>
           <p className="muted" style={{ fontSize: "0.88rem", marginBottom: "var(--space-4)" }}>
             {isRegisterMode
-              ? "Nhập đúng số phòng và họ tên đã khai báo với Ban quản trị để gửi yêu cầu duyệt tài khoản."
+              ? "Nhập đúng số phòng, họ tên và ngày sinh đã khai báo với Ban quản trị để gửi yêu cầu duyệt tài khoản."
               : "Dành cho thành viên Ban quản trị và cư dân đã được duyệt tài khoản."}
           </p>
 
@@ -231,6 +241,17 @@ export default function LoginPage() {
                   placeholder="Nhập đúng họ tên trong hồ sơ hộ"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Ngày sinh
+                <input
+                  type="date"
+                  name="birthDate"
+                  max={todayIsoDate()}
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
                   required
                 />
               </label>

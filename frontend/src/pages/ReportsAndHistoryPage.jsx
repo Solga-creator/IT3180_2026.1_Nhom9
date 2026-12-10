@@ -7,6 +7,7 @@ import {
   currentPeriodCode,
   formatVnd,
   formatDateTime,
+  formatFundName,
 } from "../utils/format.js";
 import { buildQuery } from "../services/billingRequests.mjs";
 import BillPanel from "../components/billing/BillPanel.jsx";
@@ -37,6 +38,11 @@ export default function ReportsAndHistoryPage() {
   const debouncedSearch = useDebouncedValue(searchDraft, 250);
 
   const [page, setPage] = useState(1);
+  const [prevApartmentId, setPrevApartmentId] = useState(apartmentId);
+  if (prevApartmentId !== apartmentId) {
+    setPrevApartmentId(apartmentId);
+    if (page !== 1) setPage(1);
+  }
   const [documents, setDocuments] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -80,7 +86,10 @@ export default function ReportsAndHistoryPage() {
       else next.delete(k);
     }
     if (values.mode) {
-      next.delete(values.mode === "period" ? "month" : "period");
+      const targetKey = values.mode === "period" ? "period" : "month";
+      const otherKey = values.mode === "period" ? "month" : "period";
+      if (!next.get(targetKey) && value) next.set(targetKey, value);
+      next.delete(otherKey);
     }
     setPage(1);
     setParams(next);
@@ -90,8 +99,15 @@ export default function ReportsAndHistoryPage() {
     setBusy(true);
     setError("");
     try {
+      const exportQuery = buildQuery({
+        mode,
+        [mode === "period" ? "period" : "month"]: value,
+        apartmentId,
+        search: searchDraft.trim(),
+        status,
+      });
       const blob = await api(
-        "/api/reports/collections/export?" + query,
+        "/api/reports/collections/export?" + exportQuery,
         {},
         "blob",
       );
@@ -259,7 +275,9 @@ export default function ReportsAndHistoryPage() {
                     <tr key={i.campaignId}>
                       <td>
                         {i.campaignName}{" "}
-                        <span className="mono muted">· {i.fundCode}</span>
+                        <span className="muted">
+                          · {formatFundName(i.fundCode)}
+                        </span>
                       </td>
                       <td className="num-col">
                         {formatVnd(i.collectedAmount)}

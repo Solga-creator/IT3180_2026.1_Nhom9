@@ -65,7 +65,7 @@ Danh sách trả `{ success, items, pagination: { page, pageSize, totalItems, to
 - `period` trong path quyết định kỳ; không gửi thêm query kỳ khác. ID căn/hộ lọc chính xác; hộ phải thuộc căn nếu cùng gửi.
 - Bảng thu mặc định chỉ ISSUED. Lịch sử vẫn trả bản hủy với trạng thái rõ ràng. API quản trị đọc bản hủy theo ID không bị mất chứng từ.
 - `totals`: `totalDue`, `totalPaid`, `currentPeriodDebt`, `priorPeriodsDebt`, `totalAccumulatedDebt`. Ba trường đầu tính trên hóa đơn kỳ đang xem khớp filter. Prior là nợ trước kỳ của các hộ xuất hiện trong tập kết quả kỳ đó trước phân trang; không cộng lại ở mỗi dòng hay đưa vào totalDue kỳ này. Panel theo căn truy vấn các kỳ của hộ gắn với căn; không tách hộ cũ/mới theo DEC-03. Không cộng prior lặp lại cho từng dòng.
-- Lịch sử căn nhận `householdId`, `period` (chỉ lọc phần hóa đơn), `status=VALID|VOIDED`, page/pageSize; phần đóng góp không bị gán một kỳ hóa đơn giả. UI ghi rõ hai nhóm kết quả.
+- Lịch sử căn nhận `householdId`, `period` (lọc cả hóa đơn theo kỳ và đóng góp tự nguyện theo tháng VN tương ứng), `status=VALID|VOIDED`, page/pageSize; UI hiển thị tách biệt hai nhóm kết quả.
 - Audit dùng query `entityType` (alias `entity`), `action`, `actorId?`, `from`, `to`, page/pageSize. Timestamp ISO dùng khoảng `[from,to)`; date `YYYY-MM-DD` được hiểu là trọn ngày VN, gồm ngày `to`. Trả `400` nếu khoảng đảo ngược.
 
 ## 4. Endpoint và body/response tối thiểu
@@ -94,6 +94,7 @@ Trường body không có dấu `?` là bắt buộc. Tên object response dư�
 | POST `/contributions/:id/void` | ADMIN, BQT, TREASURER | `reason` | `contribution, campaign` với tổng mới |
 | GET `/contributions/:id/receipt` | Nội bộ | Không | `receipt` |
 | GET `/me/bills` | RESIDENT | page/pageSize, `period?, status?` | `items` Bill, pagination, totals của hộ được phép |
+| GET `/me/bills/:billId/notice` | RESIDENT | Không | `notice` gồm snapshot bill, `priorPeriodsDebt`, `totalAccumulatedDebt`, `generatedAt` |
 | GET `/me/bills/:billId/receipts` | RESIDENT | page/pageSize | `items` Receipt, pagination |
 | GET `/me/contributions` | RESIDENT | page/pageSize, `campaignId?` | `items` Contribution, pagination |
 | GET `/me/contributions/:id/receipt` | RESIDENT | Không | `receipt` |
@@ -134,7 +135,7 @@ Lỗi trên trả 409. Không expose SQL, fingerprint, token hay dữ liệu h�
 - Period mode báo cáo theo kỳ bill; phần quỹ theo ngày đóng góp trong tháng cùng tên, ghi tiêu đề rõ. Collection-month mode dùng thời điểm thực thu VN cho cả hai loại khoản thu. Chỉ cộng VALID; loại bill CANCELLED khỏi số liệu phí hợp lệ. Lịch sử hủy không bị xóa.
 - Trả MIME `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, Content-Disposition attachment, Cache-Control no-store. Lỗi trả JSON với HTTP lỗi; frontend gọi helper ở chế độ blob và xử lý lỗi như hiện có.
 - API cư dân suy hộ từ user DB sau xác thực, kiểm trạng thái cư trú hiệu lực và quyền với từng chứng từ; không tin ID căn/hộ client. DEC-03/07 không triển khai chuyển hộ hoặc giới hạn joined_household_on trong v1.0; cư dân đang hợp lệ xem chứng từ chính hộ, không xem hộ khác.
-- Thiết kế hiện chưa có endpoint giấy báo riêng cho cư dân. `/me/bills` trả đủ snapshot tối thiểu của Bill để hiển thị/in giấy báo của hộ được phép; không gọi API notice nội bộ bằng token RESIDENT. Nếu cần endpoint riêng, bổ sung API/quyền/test cùng PR trước khi nối UI.
+- Đã bổ sung endpoint `GET /api/me/bills/:billId/notice` cho `RESIDENT` (kiểm `residentHousehold(actor)` trước khi tra ID bill; chặn `403` nếu đã chuyển đi và `404` nếu không thuộc hộ mình). Báo cáo `GET /api/reports/collections` và `/export` trả kèm thời điểm xuất `generatedAt` và tách riêng `billCount` cho `SERVICE_FEE` vs `MANAGEMENT_FEE`.
 
 ## 7. Áp dụng hợp đồng đã chốt
 

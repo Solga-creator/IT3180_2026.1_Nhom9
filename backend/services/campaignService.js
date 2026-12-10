@@ -8,6 +8,7 @@ import {
   today,
   transaction,
   rowToCamel,
+  escapeLike,
 } from "../helpers/financial.js";
 import {
   one,
@@ -36,6 +37,12 @@ export async function getCampaigns(query = {}, actor) {
     if (!["true", "false", true, false].includes(query.activeOnly))
       throw new AppError(400, "Tham số activeOnly không hợp lệ.");
     if (query.activeOnly === true || query.activeOnly === "true") {
+      if (query.status === "CLOSED") {
+        throw new AppError(
+          400,
+          "Không thể kết hợp status=CLOSED với activeOnly=true.",
+        );
+      }
       where.push("c.status='OPEN'", "c.start_date<=?", "c.end_date>=?");
       params.push(currentDay, currentDay);
     }
@@ -43,8 +50,9 @@ export async function getCampaigns(query = {}, actor) {
   if (query.search) {
     const q = text(query.search, "Từ khóa", 120);
     if (q) {
+      const escaped = escapeLike(q);
       where.push("(c.name LIKE ? OR c.fund_code LIKE ?)");
-      params.push(`%${q}%`, `%${q.toUpperCase()}%`);
+      params.push(`%${escaped}%`, `%${escaped.toUpperCase()}%`);
     }
   }
   const filter = where.length ? "WHERE " + where.join(" AND ") : "";
@@ -103,6 +111,7 @@ export async function createCampaign(input, actor) {
         c,
       ),
     );
+    if (campaign) campaign.totalContributed = 0;
     await recordAuditInTransaction(c, {
       actorId: actor.id,
       action: "CREATE",
@@ -121,18 +130,35 @@ export async function changeCampaignStatus(campaignId, status, actor) {
   return transaction(async (c) => {
     const n = id(campaignId),
       before = await one(
-        "SELECT * FROM voluntary_campaigns WHERE id=? FOR UPDATE",
+        `SELECT c.*,
+                DATE_FORMAT(c.start_date,'%Y-%m-%d') start_date,
+                DATE_FORMAT(c.end_date,'%Y-%m-%d') end_date,
+                (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.status='VALID') total_contributed
+         FROM voluntary_campaigns c WHERE c.id=? FOR UPDATE`,
         [n],
         c,
       );
     if (!before) throw new AppError(404, "Không tìm thấy đợt.");
-    if (before.status === "CLOSED") return { campaign: rowToCamel(before) };
+    if (before.status === "CLOSED") {
+      const closed = rowToCamel(before);
+      closed.totalContributed = Number(closed.totalContributed ?? 0);
+      return { campaign: closed };
+    }
     await c.query(`UPDATE voluntary_campaigns SET status='CLOSED' WHERE id=?`, [
       n,
     ]);
     const campaign = rowToCamel(
-      await one("SELECT * FROM voluntary_campaigns WHERE id=?", [n], c),
+      await one(
+        `SELECT c.*,
+                DATE_FORMAT(c.start_date,'%Y-%m-%d') start_date,
+                DATE_FORMAT(c.end_date,'%Y-%m-%d') end_date,
+                (SELECT COALESCE(SUM(amount),0) FROM voluntary_contributions v WHERE v.campaign_id=c.id AND v.status='VALID') total_contributed
+         FROM voluntary_campaigns c WHERE c.id=?`,
+        [n],
+        c,
+      ),
     );
+    if (campaign) campaign.totalContributed = Number(campaign.totalContributed ?? 0);
     await recordAuditInTransaction(c, {
       actorId: actor.id,
       action: "UPDATE",

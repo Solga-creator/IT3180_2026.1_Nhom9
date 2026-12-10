@@ -51,11 +51,21 @@ export function date(value) {
   if (
     typeof value !== "string" ||
     !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    Number(value.slice(0, 4)) < 1000 ||
     Number.isNaN(Date.parse(value)) ||
     new Date(value).toISOString().slice(0, 10) !== value
   )
     throw new AppError(400, "Ngày phải có thật và có định dạng YYYY-MM-DD.");
   return value;
+}
+
+export function escapeLike(value) {
+  return String(value || "").replace(/[\\%_]/g, "\\$&");
+}
+
+export function sanitizeExcelCell(value) {
+  const str = String(value ?? "");
+  return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
 }
 export function period(value) {
   if (
@@ -112,7 +122,7 @@ export async function transaction(run, { retry = 2 } = {}) {
       await c.commit();
       return value;
     } catch (err) {
-      await c.rollback();
+      await c.rollback().catch(() => {});
       if (
         attempt < retry &&
         ["ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"].includes(err.code)
@@ -135,6 +145,7 @@ export function pagination(query = {}) {
   if (
     !Number.isSafeInteger(page) ||
     page < 1 ||
+    page > 100000 ||
     !Number.isInteger(pageSize) ||
     pageSize < 1 ||
     pageSize > 100
@@ -157,7 +168,7 @@ export function pageOf(items, query = {}) {
 export function rowToCamel(row) {
   if (!row) return null;
   const numeric =
-    /^(id|.*_id|amount|.*_amount|.*_price|.*_fee|.*_paid|total_due|debt_amount|area_snapshot|revision|token_version|n)$/;
+    /^(id|.*_id|amount|.*_amount|.*_price|.*_fee|.*_paid|total_due|debt_amount|area|area_snapshot|revision|token_version|n)$/;
   const result = Object.fromEntries(
     Object.entries(row)
       .filter(

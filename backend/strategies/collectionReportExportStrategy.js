@@ -1,3 +1,5 @@
+import { sanitizeExcelCell } from "../helpers/financial.js";
+
 /**
  * Base Strategy Pattern cho bài toán xuất báo cáo tổng hợp thu phí (US-014).
  */
@@ -24,8 +26,8 @@ export class MandatoryFeeSummaryStrategy extends CollectionReportExportStrategy 
     items.forEach((item, index) => {
       sheet.addRow({
         stt: index + 1,
-        feeCode: String(item.feeCode || ""),
-        feeName: String(item.feeName || ""),
+        feeCode: sanitizeExcelCell(item.feeCode || ""),
+        feeName: sanitizeExcelCell(item.feeName || ""),
         billCount: Number(item.billCount || 0),
         collectedAmount: Number(item.collectedAmount || 0),
       });
@@ -62,8 +64,8 @@ export class VoluntaryFundSummaryStrategy extends CollectionReportExportStrategy
     items.forEach((item, index) => {
       sheet.addRow({
         stt: index + 1,
-        fundCode: String(item.fundCode || ""),
-        campaignName: String(item.campaignName || ""),
+        fundCode: sanitizeExcelCell(item.fundCode || ""),
+        campaignName: sanitizeExcelCell(item.campaignName || ""),
         contributionCount: Number(item.contributionCount || 0),
         collectedAmount: Number(item.collectedAmount || 0),
       });

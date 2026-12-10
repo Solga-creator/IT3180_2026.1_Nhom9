@@ -23,6 +23,14 @@ export function formatDateTime(isoString) {
   }
 }
 
+export function formatDateVN(isoDate) {
+  if (!isoDate) return "—";
+  const str = String(isoDate).slice(0, 10);
+  const parts = str.split("-");
+  if (parts.length !== 3) return String(isoDate);
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
 export function formatRole(role) {
   switch (role) {
     case "ADMIN":

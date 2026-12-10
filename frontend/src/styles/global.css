@@ -1249,7 +1249,7 @@ input[type="radio"] {
 .confirm-box {
   color: var(--text-primary);
   background: var(--accent-subtle);
-  border: 1px solid rgba(30, 58, 95, 0.22);
+  border: 1px solid var(--accent-border);
 }
 
 .empty-state {
@@ -1327,10 +1327,6 @@ input[type="radio"] {
 
 .financial-modal table {
   width: 100%;
-}
-
-.financial-modal button + button {
-  margin-left: var(--space-2);
 }
 
 /* ==========================================================================
@@ -1447,13 +1443,17 @@ input[type="radio"] {
     width: min(280px, 84vw);
     height: 100vh;
     transform: translateX(-100%);
-    transition: transform var(--duration-base) var(--ease-out);
+    visibility: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      visibility var(--duration-base) var(--ease-out);
     box-shadow: var(--shadow-lg);
     z-index: 60;
   }
 
   .sidebar.open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .sidebar-close {
@@ -1537,8 +1537,9 @@ input[type="radio"] {
    ========================================================================== */
 
 @media print {
+  html,
   body {
-    background: #ffffff;
+    background: #ffffff !important;
     color: #000000;
   }
 
@@ -1577,6 +1578,10 @@ input[type="radio"] {
     padding: 0;
   }
 
+  dialog.financial-modal::backdrop {
+    display: none;
+  }
+
   dialog.financial-modal[open] {
     display: block;
     position: static;
@@ -1584,9 +1589,11 @@ input[type="radio"] {
     max-width: none;
     max-height: none;
     border: 0;
+    border-radius: 0;
     padding: 0;
     margin: 0;
     overflow: visible;
+    background: #ffffff;
     box-shadow: none;
   }
 
@@ -1601,6 +1608,10 @@ input[type="radio"] {
 
   dialog.financial-modal[open]:not(:has(.printable-doc)) {
     display: none !important;
+  }
+
+  .printable-doc .table-scroll {
+    overflow: visible;
   }
 
   .dossier-header,

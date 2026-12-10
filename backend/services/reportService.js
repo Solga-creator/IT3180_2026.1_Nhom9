@@ -6,6 +6,8 @@ import {
   period,
   currentPeriod,
   monthRangeVn,
+  escapeLike,
+  sanitizeExcelCell,
 } from "../helpers/financial.js";
 import { one, rows } from "../repositories/billingRepository.js";
 import { billFilters } from "./billingQueryService.js";
@@ -50,7 +52,11 @@ export async function getCollectionSummary(query = {}, actor) {
     params.push(...range);
   }
   const [mandatory] = await rows(
-    `SELECT COALESCE(SUM(fp.service_paid_amount),0) s,COALESCE(SUM(fp.management_paid_amount),0) m,COUNT(DISTINCT fp.apartment_bill_id) n FROM fee_payments fp JOIN apartment_bills b ON b.id=fp.apartment_bill_id WHERE ${conditions.join(" AND ")}`,
+    `SELECT COALESCE(SUM(fp.service_paid_amount),0) s,
+            COALESCE(SUM(fp.management_paid_amount),0) m,
+            COUNT(DISTINCT CASE WHEN fp.service_paid_amount > 0 THEN fp.apartment_bill_id END) s_n,
+            COUNT(DISTINCT CASE WHEN fp.management_paid_amount > 0 THEN fp.apartment_bill_id END) m_n
+     FROM fee_payments fp JOIN apartment_bills b ON b.id=fp.apartment_bill_id WHERE ${conditions.join(" AND ")}`,
     params,
   );
   const vWhere = [
@@ -68,10 +74,11 @@ export async function getCollectionSummary(query = {}, actor) {
       vParams.push(Number(query[field]));
     }
   if (query.search) {
+    const escapedSearch = escapeLike(query.search.trim());
     vWhere.push(
       "(v.room_number_snapshot LIKE ? OR v.payer_name_snapshot LIKE ?)",
     );
-    vParams.push(`%${query.search.trim()}%`, `%${query.search.trim()}%`);
+    vParams.push(`%${escapedSearch}%`, `%${escapedSearch}%`);
   }
   const voluntaryRows = await rows(
     `SELECT campaign_id,fund_code_snapshot,campaign_name_snapshot,COUNT(*) n,SUM(amount) amount FROM voluntary_contributions v WHERE ${vWhere.join(" AND ")} GROUP BY campaign_id,fund_code_snapshot,campaign_name_snapshot ORDER BY campaign_id`,
@@ -82,13 +89,13 @@ export async function getCollectionSummary(query = {}, actor) {
       {
         feeCode: "SERVICE_FEE",
         feeName: "Phí dịch vụ",
-        billCount: Number(mandatory.n),
+        billCount: Number(mandatory.s_n ?? mandatory.n ?? 0),
         collectedAmount: Number(mandatory.s),
       },
       {
         feeCode: "MANAGEMENT_FEE",
         feeName: "Phí quản lý",
-        billCount: Number(mandatory.n),
+        billCount: Number(mandatory.m_n ?? 0),
         collectedAmount: Number(mandatory.m),
       },
     ],
@@ -108,6 +115,7 @@ export async function getCollectionSummary(query = {}, actor) {
     mode,
     period: mode === "period" ? p : undefined,
     month: mode === "collection_month" ? p : undefined,
+    generatedAt: new Date().toISOString(),
     mandatory: mandatorySummary,
     voluntary,
     scope:
@@ -144,7 +152,31 @@ export async function exportCollectionReport(query, actor) {
     label: "Quỹ tự nguyện",
     amount: summary.totals.voluntaryCollected,
   });
-  sheet.addRow({ label: "Tổng cộng", amount: summary.totals.grandTotal });
+  const grandTotalRow = sheet.addRow({
+    label: "Tổng cộng",
+    amount: summary.totals.grandTotal,
+  });
+  grandTotalRow.font = { bold: true };
+  sheet.addRow({
+    label: `Thời điểm xuất: ${new Intl.DateTimeFormat("vi-VN", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      dateStyle: "short",
+      timeStyle: "medium",
+    }).format(new Date(summary.generatedAt))}`,
+  });
+  const filterParts = [];
+  if (query?.apartmentId) filterParts.push(`Căn hộ ID=${query.apartmentId}`);
+  if (query?.householdId) filterParts.push(`Hộ ID=${query.householdId}`);
+  if (query?.status) filterParts.push(`Trạng thái HĐ=${query.status}`);
+  if (query?.unpaidOnly === true || query?.unpaidOnly === "true")
+    filterParts.push("Chỉ hóa đơn còn nợ");
+  if (query?.search && String(query.search).trim())
+    filterParts.push(`Từ khóa="${String(query.search).trim()}"`);
+  if (filterParts.length > 0) {
+    sheet.addRow({
+      label: sanitizeExcelCell(`Bộ lọc áp dụng: ${filterParts.join("; ")}`),
+    });
+  }
   sheet.getColumn("amount").numFmt = "#,##0";
   sheet.getRow(1).font = { bold: true };
   return workbook.xlsx.writeBuffer();

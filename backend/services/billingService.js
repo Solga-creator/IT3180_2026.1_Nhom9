@@ -20,7 +20,10 @@ import {
 } from "../repositories/billingRepository.js";
 import { findRateForPeriod } from "./feeRateService.js";
 import { resolveEffectiveResidencyStatus } from "../repositories/residentRepository.js";
-import { checkDocumentAccess } from "./residentBillingService.js";
+import {
+  checkDocumentAccess,
+  residentHousehold,
+} from "./residentBillingService.js";
 import { feeCalculationContext } from "../strategies/feeCalculationStrategy.js";
 // Restarting the server invalidates previews, requiring a fresh confirmation.
 const previewSecret = crypto.randomBytes(32);
@@ -76,8 +79,10 @@ async function source(p, c, replacesBillId = null, lock = true) {
   const rate = await findRateForPeriod(p, c, lock);
   if (!rate) throw new AppError(422, "Thiếu đơn giá hiệu lực tại đầu kỳ.");
   const lockSql = lock ? " FOR UPDATE" : "";
+  // Read target bill non-locking first so locks always follow canonical order:
+  // apartments -> households -> residents -> apartment_bills (no deadlock with generate).
   const existing = replacesBillId
-    ? await billById(replacesBillId, c, lock)
+    ? await billById(replacesBillId, c, false)
     : null;
   if (replacesBillId && (!existing || existing.period !== p))
     throw new AppError(404, "Không tìm thấy hóa đơn thay thế đúng kỳ.");
@@ -199,7 +204,12 @@ async function source(p, c, replacesBillId = null, lock = true) {
 export async function previewBills(input, actor) {
   allow(actor, ["ADMIN", "ACCOUNTANT"]);
   const p = period(input?.period),
-    replaces = input?.replacesBillId ? id(input.replacesBillId) : null;
+    replaces =
+      input?.replacesBillId !== undefined &&
+      input?.replacesBillId !== null &&
+      input?.replacesBillId !== ""
+        ? id(input.replacesBillId)
+        : null;
   return transaction(async (c) => {
     const data = await source(p, c, replaces, false),
       expiresAt = Date.now() + 600000;
@@ -348,10 +358,12 @@ export async function replaceBill(billId, input, actor) {
     if (data.eligible.length !== 1)
       throw new AppError(422, "Căn hộ không đủ điều kiện phát hành thay thế.");
     const b = await billById(target, c, true);
+    if (!b || b.period !== original.period)
+      throw new AppError(404, "Không tìm thấy hóa đơn.");
     const latest = Number(
       (
         await one(
-          `SELECT COALESCE(MAX(revision),0) n FROM apartment_bills WHERE period_code=? AND apartment_id=?`,
+          `SELECT COALESCE(MAX(revision),0) n FROM apartment_bills WHERE period_code=? AND apartment_id=? FOR UPDATE`,
           [b.period, b.apartmentId],
           c,
         )
@@ -391,9 +403,17 @@ export async function replaceBill(billId, input, actor) {
   });
 }
 export async function getBillNotice(billId, actor) {
-  const bill = await billById(id(billId));
+  const numericBillId = id(billId);
+  const residentHhId =
+    actor?.role === "RESIDENT" ? await residentHousehold(actor) : null;
+  const bill = await billById(numericBillId);
   if (!bill) throw new AppError(404, "Không tìm thấy hóa đơn.");
-  await checkDocumentAccess(actor, bill.householdId);
+  if (residentHhId !== null) {
+    if (residentHhId !== Number(bill.householdId))
+      throw new AppError(404, "Không tìm thấy chứng từ.");
+  } else {
+    await checkDocumentAccess(actor, bill.householdId);
+  }
   const prior = await one(
     "SELECT COALESCE(SUM(debt_amount),0) n FROM apartment_bills WHERE household_id=? AND period_code<? AND lifecycle_status='ISSUED'",
     [bill.householdId, bill.period],

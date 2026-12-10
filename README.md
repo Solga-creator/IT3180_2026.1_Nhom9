@@ -1,6 +1,6 @@
 # BlueMoon SE09
 
-> **Bàn giao nhóm 08/12/2026:** Nhánh `integration/s2-all-on-s1` có bản tích hợp SP2 trên nền SP1 của Vĩ, **chưa đủ điều kiện nghiệm thu**. Có **4 lỗi OPEN đã tái hiện** (2 P1, 2 P2): đọc [danh sách lỗi, cách tái hiện và tiêu chí sửa](docs/sprint2-open-bugs.md) trước khi nhận việc. Các số PASS dưới đây thuộc lần kiểm trước các probe bổ sung; chưa bao phủ những lỗi mới.
+> **Cập nhật 10/12/2026 (`fix/s2-audit-and-portal-sync`):** Đã khắc phục toàn bộ 4 lỗi `S2-BUG-001`..`004`, áp dụng giao diện Light Ink lên toàn bộ 11 màn hình, đồng bộ cổng cư dân, bổ sung CI GitHub Actions (`.github/workflows/ci.yml`), và hoàn tất đợt hardening toàn dự án. Đã kiểm chứng toàn diện: Backend **83/83** unit + **13/13** HTTP e2e + **27/27** MySQL 8.0.46 thật (`npm run test:db`), Frontend **`oxlint` 0 lỗi** + **28/28** tests + Vite build sạch, và xuất PDF thực tế qua Google Chrome CDP (**lô 10 giấy báo A4/A5 đúng 10/10 trang**, **biên lai hủy A5**, **giấy báo hủy A5** có dấu `Đã hủy chứng từ`). Chi tiết xem [danh sách lỗi S2](docs/sprint2-open-bugs.md) và [báo cáo kiểm thử S2](docs/test-report-s2.md).
 
 Ứng dụng web quản lý cư trú, tài khoản và thu phí chung cư BlueMoon, xây dựng bằng JavaScript với React/Vite, Express và MySQL.
 
@@ -92,7 +92,7 @@ Các API dùng JSON, ngoại trừ phản hồi xuất Excel là dữ liệu nh�
 |---|---|---|---|
 | `GET` | `/api/health` | Công khai | Không có; kiểm tra backend còn hoạt động |
 | `POST` | `/api/auth/login` | Công khai | `username`, `password`; trả token và thông tin user (khóa tạm 5 phút nếu sai 5 lần) |
-| `POST` | `/api/auth/register-resident` | Công khai | `roomNumber`, `fullName`, `username`, `password`; cư dân tự gửi yêu cầu tạo tài khoản (`PENDING`) |
+| `POST` | `/api/auth/register-resident` | Công khai (có rate-limit) | `roomNumber`, `fullName`, `birthDate`, `username`, `password`; cư dân tự gửi yêu cầu tạo tài khoản (`PENDING`) sau khi khớp hồ sơ đang cư trú |
 | `GET` | `/api/auth/me` | Đã đăng nhập | Không có; trả user của token hiện tại |
 | `GET` | `/api/auth/residence` | RESIDENT | Không có; trả thông tin căn hộ, danh sách thành viên đang cư trú (che bảo mật CCCD thành viên khác) và lịch sử cư trú; chặn `403` nếu cư dân đã `"Chuyển đi"` |
 | `PATCH` | `/api/auth/profile` | ADMIN / BQT | `fullName`, `phone` |

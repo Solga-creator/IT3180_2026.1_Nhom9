@@ -19,7 +19,10 @@ import {
   recordAuditInTransaction,
 } from "../repositories/billingRepository.js";
 import { resolveEffectiveResidencyStatus } from "../repositories/residentRepository.js";
-import { checkDocumentAccess } from "./residentBillingService.js";
+import {
+  checkDocumentAccess,
+  residentHousehold,
+} from "./residentBillingService.js";
 export async function getContributions(query = {}, actor) {
   allow(actor);
   const params = [],
@@ -38,13 +41,19 @@ export async function getContributions(query = {}, actor) {
 }
 
 export async function getContributionReceipt(contributionId, actor) {
+  const numericId = id(contributionId);
+  const residentHhId =
+    actor?.role === "RESIDENT" ? await residentHousehold(actor) : null;
   const contribution = rowToCamel(
-    await one("SELECT * FROM voluntary_contributions WHERE id=?", [
-      id(contributionId),
-    ]),
+    await one("SELECT * FROM voluntary_contributions WHERE id=?", [numericId]),
   );
   if (!contribution) throw new AppError(404, "Không tìm thấy biên nhận.");
-  await checkDocumentAccess(actor, contribution.householdId);
+  if (residentHhId !== null) {
+    if (residentHhId !== Number(contribution.householdId))
+      throw new AppError(404, "Không tìm thấy chứng từ.");
+  } else {
+    await checkDocumentAccess(actor, contribution.householdId);
+  }
   return {
     receipt: {
       contribution,
@@ -57,7 +66,12 @@ export async function recordContribution(input, actor) {
   allow(actor, ["ADMIN", "BQT", "TREASURER"]);
   const campaignId = id(input?.campaignId),
     apartmentId = id(input?.apartmentId),
-    householdId = input?.householdId ? id(input.householdId) : null,
+    householdId =
+      input?.householdId !== undefined &&
+      input?.householdId !== null &&
+      input?.householdId !== ""
+        ? id(input.householdId)
+        : null,
     amount = money(input?.amount),
     paymentMethod = method(input?.paymentMethod),
     payerName = text(input?.payerName, "Người nộp", 120, true),
@@ -249,7 +263,12 @@ export async function voidContribution(contributionId, input, actor) {
         c,
       ),
     );
-    if (campaign) campaign.totalContributed = Number(campaign.totalContributed);
+    if (campaign) {
+      campaign.totalContributed = Number(campaign.totalContributed);
+      if (campaign.status === "OPEN" && campaign.endDate < today()) {
+        campaign.status = "CLOSED";
+      }
+    }
     return { contribution, campaign };
   });
 }

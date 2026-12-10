@@ -7,6 +7,7 @@ import {
   updateResidencyStatus,
   exportResidents as buildResidentExport,
 } from "../../services/residentService.js";
+import { maskCccd } from "../../services/residentAccountService.js";
 
 export async function exportResidents(req, res) {
   const buffer = await buildResidentExport(req.query.status, req.query.search, {
@@ -33,9 +34,16 @@ export async function getResidents(req, res) {
     req.query.search,
     Object.keys(options).length > 0 ? options : undefined,
   );
+  const canViewRawCccd = ["ADMIN", "BQT"].includes(req.user?.role);
+  const safeResidents = canViewRawCccd
+    ? residents
+    : residents.map((resident) => ({
+        ...resident,
+        cccd: resident.cccd ? maskCccd(resident.cccd, false) : resident.cccd,
+      }));
   return res.json({
     success: true,
-    residents,
+    residents: safeResidents,
   });
 }
 

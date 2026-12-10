@@ -25,10 +25,14 @@ export class FeeCalculationStrategy {
 
 export class ServiceFeePerSqmStrategy extends FeeCalculationStrategy {
   validateRate(unitPrice) {
-    if (!Number.isFinite(unitPrice) || unitPrice < 2500 || unitPrice > 16500) {
+    if (
+      !Number.isSafeInteger(unitPrice) ||
+      unitPrice < 2500 ||
+      unitPrice > 16500
+    ) {
       throw new AppError(
         400,
-        "Đơn giá phí dịch vụ chung cư phải nằm trong khoảng 2.500 - 16.500 đ/m²",
+        "Đơn giá phí dịch vụ chung cư phải là số nguyên trong khoảng 2.500 - 16.500 đ/m²",
       );
     }
   }
@@ -36,10 +40,14 @@ export class ServiceFeePerSqmStrategy extends FeeCalculationStrategy {
 
 export class ManagementFeePerSqmStrategy extends FeeCalculationStrategy {
   validateRate(unitPrice) {
-    if (!Number.isFinite(unitPrice) || unitPrice < 7000) {
+    if (
+      !Number.isSafeInteger(unitPrice) ||
+      unitPrice < 7000 ||
+      unitPrice > 9999999999
+    ) {
       throw new AppError(
         400,
-        "Đơn giá phí quản lý chung cư phải từ 7.000 đ/m² trở lên",
+        "Đơn giá phí quản lý chung cư phải là số nguyên từ 7.000 đ/m² trở lên",
       );
     }
   }

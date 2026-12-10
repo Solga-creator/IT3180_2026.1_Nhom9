@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../contexts/useAuth.js";
 import { api } from "../../services/api.js";
-import { formatVnd, formatPaymentMethod } from "../../utils/format.js";
+import {
+  formatVnd,
+  formatPaymentMethod,
+  formatFundName,
+} from "../../utils/format.js";
 import {
   buildQuery,
   defaultIntentStorage,
@@ -53,11 +57,19 @@ export default function ContributionForm({
   // S2-BUG-004: server-backed paginated active campaigns with debounced search
   const [campaignSearch, setCampaignSearch] = useState("");
   const debouncedSearch = useDebouncedValue(campaignSearch, 250);
+  const campaignBaseKey = `${debouncedSearch.trim()}\u0000${refresh}`;
+  const [prevCampaignBaseKey, setPrevCampaignBaseKey] =
+    useState(campaignBaseKey);
   const [campaignPage, setCampaignPage] = useState(1);
+  if (prevCampaignBaseKey !== campaignBaseKey) {
+    setPrevCampaignBaseKey(campaignBaseKey);
+    if (campaignPage !== 1) setCampaignPage(1);
+  }
+  const activePage = prevCampaignBaseKey !== campaignBaseKey ? 1 : campaignPage;
   const campaignQuery = buildQuery({
     activeOnly: "true",
     pageSize: 100,
-    page: campaignPage,
+    page: activePage,
     search: debouncedSearch.trim(),
   });
   const campaignRequestKey = `${campaignQuery}\u0000${refresh}`;
@@ -70,15 +82,16 @@ export default function ContributionForm({
   });
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
-    api(`/api/campaigns?${campaignQuery}`)
+    api(`/api/campaigns?${campaignQuery}`, { signal: controller.signal })
       .then((data) => {
         if (!active) return;
         const incoming = data.items || [];
         setCampaignState((prev) => {
           const nextCache = { ...prev.cache };
           for (const item of incoming) nextCache[String(item.id)] = item;
-          const base = campaignPage === 1 ? [] : prev.items;
+          const base = activePage === 1 ? [] : prev.items;
           const map = new Map(base.map((item) => [item.id, item]));
           for (const item of incoming) map.set(item.id, item);
           return {
@@ -91,6 +104,7 @@ export default function ContributionForm({
         });
       })
       .catch((err) => {
+        if (err?.name === "AbortError") return;
         if (!active) return;
         setCampaignState((prev) => ({
           ...prev,
@@ -100,8 +114,9 @@ export default function ContributionForm({
       });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [campaignPage, campaignQuery, campaignRequestKey]);
+  }, [activePage, campaignQuery, campaignRequestKey]);
 
   const campaignsLoading = campaignState.requestKey !== campaignRequestKey;
   const campaignItems = campaignState.items;
@@ -152,12 +167,15 @@ export default function ContributionForm({
       const data = await api("/api/contributions", {
         method: "POST",
         body: JSON.stringify(next.payload),
+        suppressUnauthorizedHandler: true,
       });
       clearIntent(storage, storageKey);
       setIntent(null);
       setConfirm(false);
       setConfirmDiscard(false);
       setAmount("");
+      setPayer("");
+      setNote("");
       onSaved(data);
     } catch (err) {
       if (shouldClearPendingIntent(err.status)) {
@@ -215,7 +233,6 @@ export default function ContributionForm({
             value={campaignSearch}
             onChange={(e) => {
               setCampaignSearch(e.target.value);
-              setCampaignPage(1);
             }}
             placeholder="Nhập tên đợt hoặc mã quỹ…"
             maxLength={120}
@@ -237,13 +254,13 @@ export default function ContributionForm({
             {missingSelectedOption && (
               <option value={campaignId}>
                 {selectedCampaign
-                  ? `${selectedCampaign.name} · ${selectedCampaign.fundCode}`
+                  ? `${selectedCampaign.name} · ${formatFundName(selectedCampaign.fundCode)}`
                   : `Đợt #${campaignId} (đang chọn)`}
               </option>
             )}
             {campaignItems.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name} · {c.fundCode}
+                {c.name} · {formatFundName(c.fundCode)}
               </option>
             ))}
           </select>

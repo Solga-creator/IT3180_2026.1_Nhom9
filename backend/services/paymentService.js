@@ -21,15 +21,26 @@ import {
   recomputeBill,
   recordAuditInTransaction,
 } from "../repositories/billingRepository.js";
-import { checkDocumentAccess } from "./residentBillingService.js";
+import {
+  checkDocumentAccess,
+  residentHousehold,
+} from "./residentBillingService.js";
 
 export async function getPaymentReceipt(paymentId, actor) {
+  const numericId = id(paymentId);
+  const residentHhId =
+    actor?.role === "RESIDENT" ? await residentHousehold(actor) : null;
   const payment = rowToCamel(
-    await one("SELECT * FROM fee_payments WHERE id=?", [id(paymentId)]),
+    await one("SELECT * FROM fee_payments WHERE id=?", [numericId]),
   );
   if (!payment) throw new AppError(404, "Không tìm thấy biên lai.");
   const bill = await billById(payment.apartmentBillId);
-  await checkDocumentAccess(actor, bill.householdId);
+  if (residentHhId !== null) {
+    if (!bill || residentHhId !== Number(bill.householdId))
+      throw new AppError(404, "Không tìm thấy chứng từ.");
+  } else {
+    await checkDocumentAccess(actor, bill.householdId);
+  }
   return {
     receipt: {
       payment,

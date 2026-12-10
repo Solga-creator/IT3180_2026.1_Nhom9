@@ -25,17 +25,25 @@ import { RoomBadge } from "../components/ui/RoomBadge.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 
 export default function PaymentsAndContributionsPage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const canCollect = ["ADMIN", "TREASURER"].includes(user.role);
   const canContribute = ["ADMIN", "BQT", "TREASURER"].includes(user.role);
   const [params, setParams] = useSearchParams();
   const p = params.get("period") || currentPeriodCode();
 
   const [page, setPage] = useState(1);
+  const [prevPeriod, setPrevPeriod] = useState(p);
+  if (prevPeriod !== p) {
+    setPrevPeriod(p);
+    if (page !== 1) setPage(1);
+  }
   const [contributionPage, setContributionPage] = useState(1);
   const [refresh, setRefresh] = useState(0);
   const [, setIntentVersion] = useState(0);
   const [confirmDiscardPending, setConfirmDiscardPending] = useState(false);
+  const [pendingSessionExpired, setPendingSessionExpired] = useState(false);
+  const [pendingNotFound, setPendingNotFound] = useState(false);
+  const [pendingBusy, setPendingBusy] = useState(false);
   const [active, setActive] = useState(null);
   const [documents, setDocuments] = useState(null);
   const [voiding, setVoiding] = useState(null);
@@ -91,58 +99,97 @@ export default function PaymentsAndContributionsPage() {
             <div className="row-actions">
               <button
                 type="button"
+                disabled={pendingBusy}
                 onClick={async () => {
+                  setPendingBusy(true);
+                  setError("");
+                  setPendingSessionExpired(false);
+                  setPendingNotFound(false);
                   try {
-                    setActive(
-                      (await api(`/api/bills/${pending.payload.billId}/notice`))
-                        .notice.bill,
+                    const data = await api(
+                      `/api/bills/${pending.payload.billId}/notice`,
+                      { suppressUnauthorizedHandler: true },
                     );
+                    setActive(data.notice.bill);
                   } catch (err) {
-                    setError(err.message);
+                    if (err.status === 401) {
+                      setPendingSessionExpired(true);
+                      setError(
+                        "Phiên đăng nhập đã hết hạn. Mã yêu cầu thu tiền đang chờ vẫn được giữ an toàn — vui lòng đăng nhập lại rồi bấm tiếp tục để đối soát.",
+                      );
+                    } else if (err.status === 404) {
+                      setPendingNotFound(true);
+                      setError(
+                        `Không tìm thấy hóa đơn #${pending.payload.billId} trên hệ thống. Bạn có thể hủy yêu cầu treo sau khi kiểm tra lại lịch sử.`,
+                      );
+                    } else {
+                      setError(err.message);
+                    }
+                  } finally {
+                    setPendingBusy(false);
                   }
                 }}
               >
-                Tiếp tục đúng yêu cầu đang chờ
+                {pendingBusy
+                  ? "Đang mở…"
+                  : "Tiếp tục đúng yêu cầu đang chờ"}
               </button>
-              {!canCollect && !confirmDiscardPending && (
+              {pendingSessionExpired && (
                 <button
                   type="button"
                   className="secondary"
-                  onClick={() => setConfirmDiscardPending(true)}
+                  disabled={pendingBusy}
+                  onClick={() => logout()}
                 >
-                  Hủy yêu cầu treo
+                  Đăng nhập lại
                 </button>
               )}
+              {(!canCollect || pendingNotFound) &&
+                !pendingSessionExpired &&
+                !confirmDiscardPending && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmDiscardPending(true)}
+                  >
+                    Hủy yêu cầu treo
+                  </button>
+                )}
             </div>
           </div>
-          {!canCollect && confirmDiscardPending && (
-            <div style={{ marginTop: "var(--space-3)" }}>
-              <p style={{ marginBottom: "var(--space-2)" }}>
-                Tài khoản của bạn hiện không còn quyền thu phí. Chỉ hủy yêu cầu
-                treo sau khi đã đối soát lịch sử hóa đơn.
-              </p>
-              <div className="row-actions">
-                <button
-                  type="button"
-                  className="danger"
-                  onClick={() => {
-                    clearIntent(storage, pendingKey(user.id, "payment"));
-                    setConfirmDiscardPending(false);
-                    setIntentVersion((v) => v + 1);
-                  }}
-                >
-                  Xác nhận hủy yêu cầu treo
-                </button>
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={() => setConfirmDiscardPending(false)}
-                >
-                  Giữ lại
-                </button>
+          {(!canCollect || pendingNotFound) &&
+            !pendingSessionExpired &&
+            confirmDiscardPending && (
+              <div style={{ marginTop: "var(--space-3)" }}>
+                <p style={{ marginBottom: "var(--space-2)" }}>
+                  {pendingNotFound
+                    ? "Hóa đơn gắn với yêu cầu treo không còn tồn tại trên hệ thống. Chỉ hủy yêu cầu treo sau khi đã đối soát."
+                    : "Tài khoản của bạn hiện không còn quyền thu phí. Chỉ hủy yêu cầu treo sau khi đã đối soát lịch sử hóa đơn."}
+                </p>
+                <div className="row-actions">
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={() => {
+                      clearIntent(storage, pendingKey(user.id, "payment"));
+                      setConfirmDiscardPending(false);
+                      setPendingNotFound(false);
+                      setError("");
+                      setIntentVersion((v) => v + 1);
+                    }}
+                  >
+                    Xác nhận hủy yêu cầu treo
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmDiscardPending(false)}
+                  >
+                    Giữ lại
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
       )}
 

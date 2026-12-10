@@ -14,18 +14,54 @@ import PaymentsAndContributionsPage from "./pages/PaymentsAndContributionsPage.j
 import ReportsAndHistoryPage from "./pages/ReportsAndHistoryPage.jsx";
 import AuditLogsPage from "./pages/AuditLogsPage.jsx";
 
+function resolveReturnTarget(from) {
+  if (!from) return "/";
+  if (typeof from === "string") return from.startsWith("/") ? from : "/";
+  const path = `${from.pathname || "/"}${from.search || ""}`;
+  return path.startsWith("/") && !path.startsWith("/login") ? path : "/";
+}
+
 function GuestOnly({ children }) {
   const { user, ready } = useAuth();
+  const location = useLocation();
   if (!ready) return <p className="muted">Đang tải…</p>;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={resolveReturnTarget(location.state?.from)} replace />;
   return children;
 }
 
 function RequireAuth({ children }) {
-  const { user, ready } = useAuth();
+  const { user, ready, bootError, retryBoot, logout } = useAuth();
   const location = useLocation();
   if (!ready) return <p className="muted">Đang tải…</p>;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user && bootError) {
+    return (
+      <div style={{ maxWidth: 460, margin: "64px auto", padding: "0 16px" }}>
+        <div className="panel">
+          <h2>Không thể kết nối máy chủ</h2>
+          <p className="error" role="alert">
+            {bootError}
+          </p>
+          <div className="row-actions" style={{ marginTop: "var(--space-4)" }}>
+            <button type="button" onClick={retryBoot}>
+              Thử lại
+            </button>
+            <button type="button" className="secondary" onClick={logout}>
+              Đăng nhập lại
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    );
+  }
   if (user.mustChangePassword && location.pathname !== "/profile") {
     return <Navigate to="/profile" replace />;
   }

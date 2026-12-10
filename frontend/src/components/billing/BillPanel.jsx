@@ -1,5 +1,6 @@
 import { useFinancialQuery } from "../../hooks/useFinancialQuery.js";
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../contexts/useAuth.js";
 import { api } from "../../services/api.js";
 import {
@@ -161,11 +162,12 @@ export default function BillPanel({
       setBill(data.bill);
       setFix(null);
       setPreview(null);
+      setPage(1);
       setRefresh((v) => v + 1);
       onChange();
     } catch (err) {
       setError(err.message);
-      if (err.status === 409) setPreview(null);
+      if (err.status === 409 || err.status === 422) setPreview(null);
     } finally {
       setBusy(false);
     }
@@ -242,6 +244,7 @@ export default function BillPanel({
                 type="button"
                 className="secondary"
                 onClick={() => {
+                  setError("");
                   setFix("replace");
                   setPreview(null);
                   setReason("");
@@ -254,6 +257,7 @@ export default function BillPanel({
                   type="button"
                   className="danger"
                   onClick={() => {
+                    setError("");
                     setFix("cancel");
                     setPreview(null);
                     setReason("");
@@ -277,11 +281,13 @@ export default function BillPanel({
               onChange();
             }}
             onSaved={(data) => {
-              setPreferences({
-                payerName: data.payment.payerNameSnapshot,
-                paymentMethod: data.payment.paymentMethod,
-              });
               if (!data.submittedOtherBill) setBill(data.bill);
+              if (!data.submittedOtherBill) {
+                setPreferences({
+                  payerName: data.payment.payerNameSnapshot,
+                  paymentMethod: data.payment.paymentMethod,
+                });
+              }
               setRefresh((v) => v + 1);
               onChange();
               onPrint([
@@ -408,7 +414,43 @@ export default function BillPanel({
                 autoFocus
               />
             </label>
-            {preview && (
+            {preview && preview.blocked?.length > 0 && (
+              <div className="warning-box">
+                <p style={{ marginBottom: "var(--space-2)" }}>
+                  <strong>Không thể phát hành bản thay thế:</strong>
+                </p>
+                {preview.blocked.map((b) => {
+                  const activeCount =
+                    b.activeMemberCount ?? b.activeResidentCount;
+                  return (
+                    <div key={b.apartmentId} className="row-actions">
+                      <RoomBadge roomNumber={b.roomNumber} />
+                      <span>
+                        {b.reason}
+                        {activeCount != null
+                          ? ` (${activeCount} nhân khẩu đang cư trú)`
+                          : ""}
+                      </span>
+                      <Link
+                        to={`/residents?apartmentId=${b.apartmentId}&room=${encodeURIComponent(b.roomNumber)}`}
+                        onClick={onClose}
+                      >
+                        Cập nhật Chủ hộ
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {preview &&
+              !preview.blocked?.length &&
+              preview.eligible.length === 0 && (
+                <div className="warning-box">
+                  {preview.skipped?.[0]?.reason ||
+                    "Căn hộ hiện không đủ điều kiện phát hành bản thay thế."}
+                </div>
+              )}
+            {preview && preview.eligible.length > 0 && (
               <div className="confirm-box">
                 Bản thay thế cho căn{" "}
                 <RoomBadge roomNumber={preview.eligible[0]?.roomNumber} />, diện
@@ -424,7 +466,13 @@ export default function BillPanel({
               <button
                 type="submit"
                 className={fix === "cancel" ? "danger" : undefined}
-                disabled={busy || !reason.trim()}
+                disabled={
+                  busy ||
+                  !reason.trim() ||
+                  (fix === "replace" &&
+                    Boolean(preview) &&
+                    preview.eligible.length === 0)
+                }
               >
                 {fix === "replace" && !preview
                   ? "Xem trước bản thay thế"
@@ -435,6 +483,7 @@ export default function BillPanel({
                 className="secondary"
                 disabled={busy}
                 onClick={() => {
+                  setError("");
                   setFix(null);
                   setPreview(null);
                 }}

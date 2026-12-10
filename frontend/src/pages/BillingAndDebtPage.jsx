@@ -24,7 +24,8 @@ export default function BillingAndDebtPage() {
   const [params, setParams] = useSearchParams();
 
   const p = params.get("period") || currentPeriodCode();
-  const page = Number(params.get("page") || 1);
+  const rawPage = Number(params.get("page") || 1);
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
   const search = params.get("search") || "";
   const status = params.get("status") || "";
 
@@ -38,6 +39,11 @@ export default function BillingAndDebtPage() {
 
   const [refresh, setRefresh] = useState(0);
   const [selected, setSelected] = useState([]);
+  const [prevPeriod, setPrevPeriod] = useState(p);
+  if (prevPeriod !== p) {
+    setPrevPeriod(p);
+    if (selected.length) setSelected([]);
+  }
   const [active, setActive] = useState(null);
   const [preview, setPreview] = useState(null);
   const [documents, setDocuments] = useState(null);
@@ -366,7 +372,7 @@ export default function BillingAndDebtPage() {
                           : ""}
                       </span>
                       <Link
-                        to={`/residents?apartmentId=${b.apartmentId}`}
+                        to={`/residents?apartmentId=${b.apartmentId}&room=${encodeURIComponent(b.roomNumber)}`}
                         onClick={() => setPreview(null)}
                       >
                         Cập nhật Chủ hộ
@@ -446,7 +452,10 @@ export default function BillingAndDebtPage() {
         <BillPanel
           bill={active}
           onClose={() => setActive(null)}
-          onChange={() => setRefresh((v) => v + 1)}
+          onChange={() => {
+            setSelected([]);
+            setRefresh((v) => v + 1);
+          }}
           onPrint={setDocuments}
         />
       )}

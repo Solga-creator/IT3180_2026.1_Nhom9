@@ -36,6 +36,7 @@ export async function resetStaffPassword(req, res) {
     req.body?.newPassword,
     req.user || null,
   );
+  res.set("Cache-Control", "no-store");
   return res.json({
     success: true,
     ...result,

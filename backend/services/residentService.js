@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import { AppError } from "../helpers/AppError.js";
+import { sanitizeExcelCell } from "../helpers/financial.js";
 import { domainEventBus } from "../observers/domainEventBus.js";
 import {
   createResidencyEvent,
@@ -58,11 +59,11 @@ export async function exportResidents(status, search = "", options = {}) {
   residents.forEach((resident, index) => {
     sheet.addRow({
       number: index + 1,
-      room: String(resident.room_number),
-      name: resident.full_name,
+      room: sanitizeExcelCell(resident.room_number),
+      name: sanitizeExcelCell(resident.full_name),
       birthDate: new Date(`${resident.birth_date}T00:00:00.000Z`),
-      relationship: resident.relationship_to_head,
-      status: resident.current_status,
+      relationship: sanitizeExcelCell(resident.relationship_to_head),
+      status: sanitizeExcelCell(resident.current_status),
     });
   });
   sheet.getColumn("birthDate").numFmt = "dd/mm/yyyy";

@@ -2,6 +2,51 @@ import { recordAuditInTransaction } from "./billingRepository.js";
 import { pool } from "../config/database.js";
 import { getBusinessDate } from "../../shared/businessDate.mjs";
 
+const DEADLOCK_CODES = new Set(["ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"]);
+
+function escapeLike(value) {
+  return String(value || "").replace(/[\\%_]/g, "\\$&");
+}
+
+function maskAuditCccd(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return raw ? "" : null;
+  return raw.length > 4 ? `${"*".repeat(raw.length - 4)}${raw.slice(-4)}` : "****";
+}
+
+function sanitizeAuditSnapshot(record) {
+  if (!record || typeof record !== "object") return record;
+  if (!("cccd" in record)) return record;
+  return {
+    ...record,
+    cccd: record.cccd ? maskAuditCccd(record.cccd) : record.cccd,
+  };
+}
+
+async function withResidentTransaction(work) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const result = await work(connection);
+      if (result && result.__rollback) {
+        await connection.rollback().catch(() => {});
+        return result.value;
+      }
+      await connection.commit();
+      return result;
+    } catch (error) {
+      await connection.rollback().catch(() => {});
+      if (DEADLOCK_CODES.has(error?.code) && attempt < 3) {
+        continue;
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+}
+
 function mapEvent(row) {
   return {
     id: row.id,
@@ -199,8 +244,9 @@ export async function listResidents(searchInput = "", options = {}) {
   const conditions = [];
   const values = [];
   if (search) {
+    const escaped = escapeLike(search);
     conditions.push("(a.room_number LIKE ? OR r.full_name LIKE ?)");
-    values.push(`%${search}%`, `%${search}%`);
+    values.push(`%${escaped}%`, `%${escaped}%`);
   }
   if (apartmentId > 0) {
     conditions.push("a.id = ?");
@@ -351,157 +397,158 @@ export async function listResidentsByStatus(
 }
 
 export async function createResident(input, actorId = null) {
-  const connection = await pool.getConnection();
   try {
-    await connection.beginTransaction();
+    return await withResidentTransaction(async (connection) => {
+      const [apartments] = await connection.query(
+        `SELECT id
+         FROM apartments
+         WHERE id = ?
+         FOR UPDATE`,
+        [input.apartmentId],
+      );
+      if (!apartments[0]) {
+        return { __rollback: true, value: { reason: "APARTMENT_NOT_FOUND" } };
+      }
 
-    const [apartments] = await connection.query(
-      `SELECT id
-       FROM apartments
-       WHERE id = ?
-       FOR UPDATE`,
-      [input.apartmentId],
-    );
-    if (!apartments[0]) {
-      await connection.rollback();
-      return { reason: "APARTMENT_NOT_FOUND" };
-    }
+      const [households] = await connection.query(
+        `SELECT id, head_resident_id
+         FROM households
+         WHERE apartment_id = ?
+         FOR UPDATE`,
+        [input.apartmentId],
+      );
 
-    const [households] = await connection.query(
-      `SELECT id, head_resident_id
-       FROM households
-       WHERE apartment_id = ?
-       FOR UPDATE`,
-      [input.apartmentId],
-    );
+      let householdId = households[0]?.id;
+      if (!householdId) {
+        if (input.relationship !== "Chủ hộ") {
+          return {
+            __rollback: true,
+            value: { reason: "HOUSEHOLD_HEAD_REQUIRED" },
+          };
+        }
 
-    let householdId = households[0]?.id;
-    if (!householdId) {
-      if (input.relationship !== "Chủ hộ") {
-        await connection.rollback();
-        return { reason: "HOUSEHOLD_HEAD_REQUIRED" };
+        const [result] = await connection.query(
+          `INSERT INTO households (apartment_id)
+           VALUES (?)`,
+          [input.apartmentId],
+        );
+        householdId = result.insertId;
+      } else {
+        const [householdResidents] = await connection.query(
+          `SELECT id, relationship_to_head, current_status,
+                  DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
+                  DATE_FORMAT(status_end_date, '%Y-%m-%d') AS status_end_date
+           FROM residents
+           WHERE household_id = ?
+           ORDER BY id
+           FOR UPDATE`,
+          [householdId],
+        );
+
+        let activeHead = null;
+        if (householdResidents.length > 0) {
+          const memberIds = householdResidents.map((r) => r.id);
+          const placeholders = memberIds.map(() => "?").join(", ");
+          const [memberEvents] = await connection.query(
+            `SELECT id, resident_id, status,
+                    DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+                    DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
+             FROM residency_events
+             WHERE resident_id IN (${placeholders})
+             ORDER BY start_date DESC, id DESC`,
+            memberIds,
+          );
+          const activeMembers = householdResidents.filter(
+            (r) =>
+              resolveEffectiveResidencyStatus(
+                r,
+                memberEvents.filter((e) => e.resident_id === r.id),
+              ).currentStatus !== "Chuyển đi",
+          );
+          activeHead = activeMembers.find(
+            (r) =>
+              r.id === households[0].head_resident_id ||
+              r.relationship_to_head === "Chủ hộ",
+          );
+        }
+
+        const hasRecordedHeadFallback =
+          householdResidents.length === 0 &&
+          households[0].head_resident_id != null;
+
+        if (input.relationship === "Chủ hộ") {
+          if (activeHead || hasRecordedHeadFallback) {
+            return {
+              __rollback: true,
+              value: { reason: "HOUSEHOLD_HEAD_EXISTS" },
+            };
+          }
+          await connection.query(
+            `UPDATE residents
+             SET relationship_to_head = 'Khác'
+             WHERE household_id = ?
+               AND relationship_to_head = 'Chủ hộ'`,
+            [householdId],
+          );
+        } else if (!activeHead && !hasRecordedHeadFallback) {
+          return {
+            __rollback: true,
+            value: { reason: "HOUSEHOLD_HEAD_REQUIRED" },
+          };
+        }
       }
 
       const [result] = await connection.query(
-        `INSERT INTO households (apartment_id)
-         VALUES (?)`,
-        [input.apartmentId],
+        `INSERT INTO residents (
+          household_id,
+          full_name,
+          birth_date,
+          cccd,
+          relationship_to_head
+        )
+        VALUES (?, ?, ?, ?, ?)`,
+        [
+          householdId,
+          input.fullName,
+          input.birthDate,
+          input.cccd || null,
+          input.relationship,
+        ],
       );
-      householdId = result.insertId;
-    } else if (input.relationship === "Chủ hộ") {
-      const [householdResidents] = await connection.query(
-        `SELECT id, relationship_to_head, current_status,
-                DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
-                DATE_FORMAT(status_end_date, '%Y-%m-%d') AS status_end_date
-         FROM residents
-         WHERE household_id = ?
-         ORDER BY id
-         FOR UPDATE`,
-        [householdId],
-      );
-      if (
-        householdResidents.length === 0 &&
-        households[0].head_resident_id != null
-      ) {
-        await connection.rollback();
-        return { reason: "HOUSEHOLD_HEAD_EXISTS" };
-      }
-      let activeHead = null;
-      if (householdResidents.length > 0) {
-        const memberIds = householdResidents.map((r) => r.id);
-        const placeholders = memberIds.map(() => "?").join(", ");
-        const [memberEvents] = await connection.query(
-          `SELECT id, resident_id, status,
-                  DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
-                  DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
-           FROM residency_events
-           WHERE resident_id IN (${placeholders})
-           ORDER BY start_date DESC, id DESC`,
-          memberIds,
-        );
-        const activeMembers = householdResidents.filter(
-          (r) =>
-            resolveEffectiveResidencyStatus(
-              r,
-              memberEvents.filter((e) => e.resident_id === r.id),
-            ).currentStatus !== "Chuyển đi",
-        );
-        activeHead = activeMembers.find(
-          (r) =>
-            r.id === households[0].head_resident_id ||
-            r.relationship_to_head === "Chủ hộ",
+
+      if (input.relationship === "Chủ hộ") {
+        await connection.query(
+          `UPDATE households
+           SET head_resident_id = ?
+           WHERE id = ?`,
+          [result.insertId, householdId],
         );
       }
-      if (activeHead) {
-        await connection.rollback();
-        return { reason: "HOUSEHOLD_HEAD_EXISTS" };
-      }
-      await connection.query(
-        `UPDATE residents
-         SET relationship_to_head = 'Khác'
-         WHERE household_id = ?
-           AND relationship_to_head = 'Chủ hộ'`,
-        [householdId],
-      );
-    }
 
-    const [result] = await connection.query(
-      `INSERT INTO residents (
-        household_id,
-        full_name,
-        birth_date,
-        cccd,
-        relationship_to_head
-      )
-      VALUES (?, ?, ?, ?, ?)`,
-      [
-        householdId,
-        input.fullName,
-        input.birthDate,
-        input.cccd || null,
-        input.relationship,
-      ],
-    );
-
-    if (input.relationship === "Chủ hộ") {
-      await connection.query(
-        `UPDATE households
-         SET head_resident_id = ?
-         WHERE id = ?`,
-        [result.insertId, householdId],
-      );
-    }
-
-    const resident = await getResidentById(result.insertId, connection);
-    if (actorId)
-      await recordAuditInTransaction(connection, {
-        actorId: actorId,
-        action: "CREATE",
-        entityType: "RESIDENT",
-        entityId: result.insertId,
-        beforeData: null,
-        afterData: resident,
-        summary: "CREATE hồ sơ cư trú",
-      });
-    await connection.commit();
-    return { resident };
+      const resident = await getResidentById(result.insertId, connection);
+      if (actorId)
+        await recordAuditInTransaction(connection, {
+          actorId: actorId,
+          action: "CREATE",
+          entityType: "RESIDENT",
+          entityId: result.insertId,
+          beforeData: null,
+          afterData: sanitizeAuditSnapshot(resident),
+          summary: "CREATE hồ sơ cư trú",
+        });
+      return { resident };
+    });
   } catch (error) {
-    await connection.rollback();
     if (error.code === "ER_DUP_ENTRY") {
       return { reason: "HOUSEHOLD_HEAD_EXISTS" };
     }
     throw error;
-  } finally {
-    connection.release();
   }
 }
 
 export async function createResidencyEvent(residentId, event, userId) {
-  const connection = await pool.getConnection();
   const referenceDate = getBusinessDate();
-  try {
-    await connection.beginTransaction();
-
+  return withResidentTransaction(async (connection) => {
     const [residents] = await connection.query(
       `SELECT id, household_id, current_status,
               DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
@@ -512,8 +559,7 @@ export async function createResidencyEvent(residentId, event, userId) {
       [residentId],
     );
     if (!residents[0]) {
-      await connection.rollback();
-      return null;
+      return { __rollback: true, value: null };
     }
 
     const beforeEvents = await getResidencyEvents(residentId, connection);
@@ -615,26 +661,40 @@ export async function createResidencyEvent(residentId, event, userId) {
         entityType: "RESIDENCY_EVENT",
         entityId: residentId,
         beforeData: beforeEffective,
-        afterData: resident,
+        afterData: sanitizeAuditSnapshot(resident),
         summary: "UPDATE hồ sơ cư trú",
       });
-    await connection.commit();
     return resident;
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
-  }
+  });
 }
 
 export async function updateResidentById(residentId, input, actorId = null) {
-  const connection = await pool.getConnection();
-  try {
-    await connection.beginTransaction();
+  return withResidentTransaction(async (connection) => {
+    // Non-locking lookup of household_id first so locks are always acquired in
+    // canonical order: households -> residents (preventing AB-BA deadlocks).
+    const [peekRows] = await connection.query(
+      `SELECT id, household_id, relationship_to_head
+       FROM residents
+       WHERE id = ?`,
+      [residentId],
+    );
+    if (!peekRows[0]) {
+      return { __rollback: true, value: { reason: "RESIDENT_NOT_FOUND" } };
+    }
+
+    const [households] = await connection.query(
+      `SELECT id, head_resident_id
+       FROM households
+       WHERE id = ?
+       FOR UPDATE`,
+      [peekRows[0].household_id],
+    );
+    const household = households[0];
 
     const [residents] = await connection.query(
-      `SELECT id, household_id, relationship_to_head, current_status,
+      `SELECT id, household_id, relationship_to_head, full_name,
+              DATE_FORMAT(birth_date, '%Y-%m-%d') AS birth_date, cccd,
+              current_status,
               DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
               DATE_FORMAT(status_end_date, '%Y-%m-%d') AS status_end_date
        FROM residents
@@ -643,32 +703,24 @@ export async function updateResidentById(residentId, input, actorId = null) {
       [residentId],
     );
     if (!residents[0]) {
-      await connection.rollback();
-      return { reason: "RESIDENT_NOT_FOUND" };
+      return { __rollback: true, value: { reason: "RESIDENT_NOT_FOUND" } };
     }
 
     const current = residents[0];
-    const [households] = await connection.query(
-      `SELECT id, head_resident_id
-       FROM households
-       WHERE id = ?
-       FOR UPDATE`,
-      [current.household_id],
-    );
-    const household = households[0];
 
     if (
       current.relationship_to_head === "Chủ hộ" &&
       input.relationship !== "Chủ hộ" &&
       household?.head_resident_id === residentId
     ) {
-      await connection.rollback();
-      return { reason: "CANNOT_DEMOTE_HEAD_DIRECTLY" };
+      return {
+        __rollback: true,
+        value: { reason: "CANNOT_DEMOTE_HEAD_DIRECTLY" },
+      };
     }
 
     if (
       input.relationship === "Chủ hộ" &&
-      current.relationship_to_head !== "Chủ hộ" &&
       household?.head_resident_id !== residentId
     ) {
       const currentEvents = await getResidencyEvents(residentId, connection);
@@ -676,8 +728,10 @@ export async function updateResidentById(residentId, input, actorId = null) {
         resolveEffectiveResidencyStatus(current, currentEvents)
           .currentStatus === "Chuyển đi"
       ) {
-        await connection.rollback();
-        return { reason: "CANNOT_PROMOTE_MOVED_OUT_RESIDENT" };
+        return {
+          __rollback: true,
+          value: { reason: "CANNOT_PROMOTE_MOVED_OUT_RESIDENT" },
+        };
       }
     }
 
@@ -690,8 +744,18 @@ export async function updateResidentById(residentId, input, actorId = null) {
         await connection.query(
           `UPDATE residents
            SET relationship_to_head = 'Khác'
-           WHERE id = ?`,
-          [household.head_resident_id],
+           WHERE id = ?
+              OR (household_id = ? AND relationship_to_head = 'Chủ hộ' AND id <> ?)`,
+          [household.head_resident_id, household.id, residentId],
+        );
+      } else {
+        await connection.query(
+          `UPDATE residents
+           SET relationship_to_head = 'Khác'
+           WHERE household_id = ?
+             AND relationship_to_head = 'Chủ hộ'
+             AND id <> ?`,
+          [household.id, residentId],
         );
       }
       await connection.query(
@@ -718,6 +782,16 @@ export async function updateResidentById(residentId, input, actorId = null) {
       ],
     );
 
+    if (current.full_name && current.full_name !== input.fullName) {
+      await connection.query(
+        `UPDATE users
+         SET full_name = ?
+         WHERE resident_id = ?
+           AND role = 'RESIDENT'`,
+        [input.fullName, residentId],
+      );
+    }
+
     const resident = await getResidentById(residentId, connection);
     if (actorId)
       await recordAuditInTransaction(connection, {
@@ -725,24 +799,36 @@ export async function updateResidentById(residentId, input, actorId = null) {
         action: "UPDATE",
         entityType: "RESIDENT",
         entityId: residentId,
-        beforeData: current,
-        afterData: resident,
+        beforeData: sanitizeAuditSnapshot(current),
+        afterData: sanitizeAuditSnapshot(resident),
         summary: "UPDATE hồ sơ cư trú",
       });
-    await connection.commit();
     return { resident };
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
-  }
+  });
 }
 
 export async function deleteResidentById(residentId, actorId = null) {
-  const connection = await pool.getConnection();
-  try {
-    await connection.beginTransaction();
+  return withResidentTransaction(async (connection) => {
+    // Non-locking lookup of household_id first so locks are always acquired in
+    // canonical order: households -> residents (preventing AB-BA deadlocks).
+    const [peekRows] = await connection.query(
+      `SELECT id, household_id, full_name, relationship_to_head
+       FROM residents
+       WHERE id = ?`,
+      [residentId],
+    );
+    if (!peekRows[0]) {
+      return { __rollback: true, value: { reason: "RESIDENT_NOT_FOUND" } };
+    }
+
+    const [households] = await connection.query(
+      `SELECT id, head_resident_id
+       FROM households
+       WHERE id = ?
+       FOR UPDATE`,
+      [peekRows[0].household_id],
+    );
+    const household = households[0];
 
     const [residents] = await connection.query(
       `SELECT id, household_id, full_name, relationship_to_head
@@ -752,8 +838,7 @@ export async function deleteResidentById(residentId, actorId = null) {
       [residentId],
     );
     if (!residents[0]) {
-      await connection.rollback();
-      return { reason: "RESIDENT_NOT_FOUND" };
+      return { __rollback: true, value: { reason: "RESIDENT_NOT_FOUND" } };
     }
 
     const current = residents[0];
@@ -772,14 +857,6 @@ export async function deleteResidentById(residentId, actorId = null) {
       err.statusCode = 409;
       throw err;
     }
-    const [households] = await connection.query(
-      `SELECT id, head_resident_id
-       FROM households
-       WHERE id = ?
-       FOR UPDATE`,
-      [current.household_id],
-    );
-    const household = households[0];
 
     const [countRows] = await connection.query(
       `SELECT COUNT(*) AS n
@@ -794,8 +871,10 @@ export async function deleteResidentById(residentId, actorId = null) {
         household?.head_resident_id === residentId) &&
       memberCount > 1
     ) {
-      await connection.rollback();
-      return { reason: "CANNOT_DELETE_HEAD_WITH_MEMBERS" };
+      return {
+        __rollback: true,
+        value: { reason: "CANNOT_DELETE_HEAD_WITH_MEMBERS" },
+      };
     }
 
     if (memberCount <= 1 && household) {
@@ -833,12 +912,6 @@ export async function deleteResidentById(residentId, actorId = null) {
         afterData: null,
         summary: "DELETE hồ sơ cư trú",
       });
-    await connection.commit();
     return { fullName: current.full_name };
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
-  }
+  });
 }

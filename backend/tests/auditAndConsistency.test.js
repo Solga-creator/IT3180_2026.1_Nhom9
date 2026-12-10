@@ -163,6 +163,10 @@ test("Task 3 Audit & 409: apartment & resident-account mutations write atomic au
       if (/SELECT \*\s+FROM users\s+WHERE id = \?/i.test(sql)) {
         return [[{ id: 88, username: "cudan88", role: "RESIDENT", resident_id: 10, account_status: "PENDING" }], []];
       }
+      if (/FROM residents[\s\S]*WHERE id = \?/i.test(sql)) {
+        return [[{ id: 10, current_status: "Thường trú", status_start_date: null, status_end_date: null }], []];
+      }
+      if (/FROM residency_events/i.test(sql)) return [[], []];
       if (/INSERT INTO users/i.test(sql)) return [{ insertId: 88 }, []];
       if (/UPDATE users/i.test(sql)) return [{ affectedRows: 1 }, []];
       if (/DELETE FROM users/i.test(sql)) return [{ affectedRows: 1 }, []];
@@ -184,7 +188,7 @@ test("Task 3 Audit & 409: apartment & resident-account mutations write atomic au
   // registerResidentAccount ER_DUP_ENTRY -> 409
   t.mock.method(pool, "query", async (sql) => {
     if (/LOWER\(TRIM\(a\.room_number\)\)/i.test(sql)) {
-      return [[{ id: 10, full_name: "Cư Dân A", relationship_to_head: "Chủ hộ", current_status: "Thường trú", room_number: "050" }], []];
+      return [[{ id: 10, full_name: "Cư Dân A", birth_date: "1990-05-15", relationship_to_head: "Chủ hộ", current_status: "Thường trú", room_number: "050" }], []];
     }
     if (/FROM residents\s+WHERE id IN/i.test(sql)) {
       return [[{ id: 10, current_status: "Thường trú", status_start_date: null, status_end_date: null }], []];
@@ -203,6 +207,7 @@ test("Task 3 Audit & 409: apartment & resident-account mutations write atomic au
     registerResidentAccount({
       roomNumber: "050",
       fullName: "Cư Dân A",
+      birthDate: "1990-05-15",
       username: "cudan_dup",
       password: "password123",
     }),

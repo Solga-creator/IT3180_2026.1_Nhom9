@@ -160,18 +160,34 @@ export function ResidencyStatusForm({
   endDate,
   setEndDate,
   busy,
+  error,
   onSubmit,
   onCancel,
 }) {
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="residency-modal-title"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !busy) onCancel();
+      }}
+    >
       <form className="modal-card" onSubmit={onSubmit}>
         <div className="modal-heading">
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
-            <h2 style={{ margin: 0 }}>Đổi cư trú: {resident.fullName}</h2>
+            <h2 id="residency-modal-title" style={{ margin: 0 }}>
+              Đổi cư trú: {resident.fullName}
+            </h2>
             <span className="room-badge">{resident.roomNumber}</span>
           </div>
         </div>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <p className="hint" style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
           <span>Trạng thái hiện tại:</span>
           <span className={`status-badge tone-${getResidencyTone(resident.currentStatus)}`}>
@@ -186,6 +202,7 @@ export function ResidencyStatusForm({
           Trạng thái mới
           <select
             value={residencyStatus}
+            disabled={busy}
             onChange={(event) => setResidencyStatus(event.target.value)}
           >
             {RESIDENCY_STATUSES.map((item) => (
@@ -201,6 +218,7 @@ export function ResidencyStatusForm({
             <input
               type="date"
               required
+              disabled={busy}
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
             />
@@ -210,6 +228,7 @@ export function ResidencyStatusForm({
             <input
               type="date"
               min={startDate || undefined}
+              disabled={busy}
               value={endDate}
               onChange={(event) => setEndDate(event.target.value)}
             />
@@ -219,7 +238,12 @@ export function ResidencyStatusForm({
           <button type="submit" disabled={busy}>
             {busy ? "Đang lưu…" : "Lưu thay đổi"}
           </button>
-          <button type="button" className="secondary" onClick={onCancel}>
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy}
+            onClick={onCancel}
+          >
             Hủy
           </button>
         </div>

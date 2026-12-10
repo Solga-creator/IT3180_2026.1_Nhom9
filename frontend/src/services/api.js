@@ -1,5 +1,11 @@
 const TOKEN_KEY = "bluemoon.token";
 const API_BASE = (import.meta.env?.VITE_API_URL || "").replace(/\/+$/, "");
+const unauthorizedListeners = new Set();
+
+export function onUnauthorized(listener) {
+  unauthorizedListeners.add(listener);
+  return () => unauthorizedListeners.delete(listener);
+}
 
 export function getToken() {
   return sessionStorage.getItem(TOKEN_KEY);
@@ -11,10 +17,11 @@ export function setToken(token) {
 }
 
 export async function api(path, options = {}, responseType = "json") {
+  const { suppressUnauthorizedHandler = false, ...fetchOptions } = options;
   const headers = {
-    ...(options.headers || {}),
+    ...(fetchOptions.headers || {}),
   };
-  if (options.body && !(options.body instanceof FormData)) {
+  if (fetchOptions.body && !(fetchOptions.body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
   }
   const token = getToken();
@@ -23,10 +30,11 @@ export async function api(path, options = {}, responseType = "json") {
   let res;
   try {
     res = await fetch(url, {
-      ...options,
+      ...fetchOptions,
       headers,
     });
-  } catch {
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
     const netErr = new Error(
       "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau; nếu vẫn lỗi hãy liên hệ quản trị viên.",
     );
@@ -36,6 +44,22 @@ export async function api(path, options = {}, responseType = "json") {
   if (res.ok && responseType === "blob") return res.blob();
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    const isAuthCredentialEndpoint =
+      path.includes("/api/auth/login") || path.includes("/api/auth/password");
+    if (
+      res.status === 401 &&
+      !suppressUnauthorizedHandler &&
+      !isAuthCredentialEndpoint &&
+      token
+    ) {
+      unauthorizedListeners.forEach((listener) => {
+        try {
+          listener();
+        } catch {
+          // ignore listener errors
+        }
+      });
+    }
     const fallbackMsg =
       res.status >= 500
         ? "Máy chủ đang bận hoặc gặp sự cố. Vui lòng thử lại sau hoặc liên hệ quản trị viên."
