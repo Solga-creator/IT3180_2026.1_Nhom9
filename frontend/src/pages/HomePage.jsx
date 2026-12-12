@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
 import { Icon } from "../components/ui/Icons.jsx";
 import { RoomBadge } from "../components/ui/RoomBadge.jsx";
-
-const areaFormatter = new Intl.NumberFormat("vi-VN", {
-  maximumFractionDigits: 2,
-});
+import {
+  ApartmentBlueprintSvg,
+  BuildingTowerVisual,
+  FloorSpotlightModal,
+  formatAreaNum,
+  getUnitTier,
+  groupApartmentsByFloor,
+  parseFloorInfo,
+} from "../components/ui/BuildingVisualizer.jsx";
 
 function formatDate(isoString) {
   if (!isoString) return "—";
@@ -23,21 +28,20 @@ function formatDate(isoString) {
   }
 }
 
-function formatArea(value) {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return "0";
-  return areaFormatter.format(num);
-}
-
 export default function HomePage() {
   const { user } = useAuth();
   const canEdit = ["ADMIN", "BQT"].includes(user.role);
   const navigate = useNavigate();
+
+  const [viewMode, setViewMode] = useState("blueprint");
+  const [spotlightFloorKey, setSpotlightFloorKey] = useState(null);
+  const [floorFilterKey, setFloorFilterKey] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
   const [searchRoom, setSearchRoom] = useState("");
   const [roomNumber, setRoomNumber] = useState("");
   const [area, setArea] = useState("");
   const [apartments, setApartments] = useState([]);
+  const [residentsList, setResidentsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -50,9 +54,14 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    api("/api/apartments")
-      .then((data) => {
-        if (active) setApartments(data.apartments || []);
+    Promise.all([
+      api("/api/apartments"),
+      api("/api/residents?includeHistory=false").catch(() => ({ residents: [] })),
+    ])
+      .then(([aptData, resData]) => {
+        if (!active) return;
+        setApartments(aptData.apartments || []);
+        setResidentsList(resData.residents || []);
       })
       .catch((err) => {
         if (active) setError(err.message);
@@ -65,6 +74,26 @@ export default function HomePage() {
       active = false;
     };
   }, []);
+
+  const residentCountsByRoom = useMemo(() => {
+    const counts = new Map();
+    for (const r of residentsList) {
+      if (r.currentStatus === "Chuyển đi") continue;
+      const key = String(r.roomNumber || "");
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return counts;
+  }, [residentsList]);
+
+  const floors = useMemo(
+    () => groupApartmentsByFloor(apartments),
+    [apartments],
+  );
+
+  const spotlightFloor = useMemo(
+    () => floors.find((f) => f.key === spotlightFloorKey) || null,
+    [floors, spotlightFloorKey],
+  );
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -167,49 +196,136 @@ export default function HomePage() {
     0,
   );
   const averageArea = apartments.length > 0 ? totalArea / apartments.length : 0;
+  const occupiedApartments = apartments.filter(
+    (apt) => (residentCountsByRoom.get(String(apt.roomNumber)) || 0) > 0,
+  ).length;
+  const occupancyPct =
+    apartments.length > 0
+      ? Math.round((occupiedApartments / apartments.length) * 100)
+      : 0;
+  const totalActiveResidents = Array.from(residentCountsByRoom.values()).reduce(
+    (a, b) => a + b,
+    0,
+  );
 
-  const filteredApartments = searchRoom.trim()
-    ? apartments.filter((apt) =>
-        String(apt.roomNumber)
+  const tierStats = useMemo(() => {
+    let compact = 0;
+    let standard = 0;
+    let corner = 0;
+    for (const apt of apartments) {
+      const a = Number(apt.area) || 0;
+      if (a >= 85) corner += 1;
+      else if (a >= 65) standard += 1;
+      else compact += 1;
+    }
+    return { compact, standard, corner };
+  }, [apartments]);
+
+  const filteredApartments = apartments.filter((apt) => {
+    const matchRoom = searchRoom.trim()
+      ? String(apt.roomNumber)
           .toLowerCase()
-          .includes(searchRoom.trim().toLowerCase()),
-      )
-    : apartments;
+          .includes(searchRoom.trim().toLowerCase())
+      : true;
+    const matchFloor = floorFilterKey
+      ? parseFloorInfo(apt.roomNumber).key === floorFilterKey
+      : true;
+    return matchRoom && matchFloor;
+  });
 
   return (
     <section>
-      <div className="page-header">
+      <div className="page-header dom-apt">
         <div>
-          <h1 className="page-title">Danh mục căn hộ</h1>
-          <p className="page-subtitle">
-            Sổ cái diện tích sàn các căn hộ chung cư BlueMoon. Chọn Nhân khẩu trên
-            từng dòng để tra cứu thành viên của phòng tương ứng.
-          </p>
+          <div className="page-header-title-row">
+            <span className="domain-icon-box dom-apt">
+              <Icon name="building" size={20} />
+            </span>
+            <div>
+              <h1 className="page-title">Không gian tòa nhà &amp; Danh mục căn hộ</h1>
+              <p className="page-subtitle">
+                Chạm trực tiếp vào từng tầng trên mô hình tòa nhà để mở mặt cắt căn hộ,
+                hoặc chuyển đổi giữa mặt bằng trực quan và bảng sổ cái diện tích.
+              </p>
+            </div>
+          </div>
         </div>
         <div className="page-actions">
+          <div className="segmented-toggle" role="group" aria-label="Chế độ hiển thị căn hộ">
+            <button
+              type="button"
+              className={viewMode === "blueprint" ? "active" : ""}
+              onClick={() => setViewMode("blueprint")}
+            >
+              <Icon name="grid" size={15} />
+              <span>Mặt bằng căn hộ</span>
+            </button>
+            <button
+              type="button"
+              className={viewMode === "table" ? "active" : ""}
+              onClick={() => setViewMode("table")}
+            >
+              <Icon name="list" size={15} />
+              <span>Bảng sổ cái</span>
+            </button>
+          </div>
           <button
             type="button"
             disabled={!canEdit}
             onClick={() => setShowAddForm((prev) => !prev)}
           >
             <Icon name={showAddForm ? "close" : "plus"} size={16} />
-            {showAddForm ? "Ẩn biểu mẫu" : "Thêm căn hộ"}
+            <span>{showAddForm ? "Ẩn biểu mẫu" : "Thêm căn hộ"}</span>
           </button>
         </div>
       </div>
 
+      {/* Visual KPI Analytics Strip */}
       <div className="kpi-grid">
         <div className="kpi-card featured">
-          <span className="kpi-label">Tổng số căn hộ</span>
+          <div className="kpi-card-top">
+            <span className="kpi-label">Tổng số căn hộ</span>
+            <Icon name="building" size={18} />
+          </div>
           <strong className="kpi-value">{apartments.length}</strong>
+          <small>{floors.length} tầng kiến trúc đang vận hành</small>
         </div>
-        <div className="kpi-card">
-          <span className="kpi-label">Tổng diện tích sàn</span>
-          <strong className="kpi-value">{formatArea(totalArea)} m²</strong>
+
+        <div className="kpi-card dom-apt">
+          <div className="kpi-card-top">
+            <span className="kpi-label">Tổng diện tích sàn (GFA)</span>
+            <span className="domain-icon-box dom-apt" style={{ width: 30, height: 30, borderRadius: 8 }}>
+              <Icon name="floorPlan" size={15} />
+            </span>
+          </div>
+          <strong className="kpi-value">{formatAreaNum(totalArea)} m²</strong>
+          <small>Trung bình {formatAreaNum(averageArea)} m² / căn</small>
         </div>
-        <div className="kpi-card">
-          <span className="kpi-label">Diện tích trung bình / căn</span>
-          <strong className="kpi-value">{formatArea(averageArea)} m²</strong>
+
+        <div className="kpi-card dom-res">
+          <div className="kpi-card-top">
+            <span className="kpi-label">Tỷ lệ lấp đầy cư trú</span>
+            <span className="domain-icon-box dom-res" style={{ width: 30, height: 30, borderRadius: 8 }}>
+              <Icon name="users" size={15} />
+            </span>
+          </div>
+          <strong className="kpi-value">{occupancyPct}%</strong>
+          <small>
+            {occupiedApartments}/{apartments.length} căn · {totalActiveResidents} nhân khẩu
+          </small>
+        </div>
+
+        <div className="kpi-card dom-bill">
+          <div className="kpi-card-top">
+            <span className="kpi-label">Cơ cấu loại căn hộ</span>
+            <span className="domain-icon-box dom-bill" style={{ width: 30, height: 30, borderRadius: 8 }}>
+              <Icon name="layers" size={15} />
+            </span>
+          </div>
+          <strong className="kpi-value" style={{ fontSize: "1.08rem" }}>
+            {tierStats.compact} · {tierStats.standard} · {tierStats.corner}
+          </strong>
+          <small>1PN (&lt;65m²) · 2PN (65–85m²) · 3PN (&gt;85m²)</small>
         </div>
       </div>
 
@@ -224,164 +340,289 @@ export default function HomePage() {
         </p>
       )}
 
-      {showAddForm && (
-        <form
-          className="surface-card"
-          onSubmit={onSubmit}
-          style={{ marginBottom: "var(--space-5)" }}
-        >
-          <h2>Thêm căn hộ mới</h2>
-          <p className="hint">
-            Nhập số phòng và diện tích thực tế (&gt; 0 m²) của căn hộ để quản lý
-            nhân khẩu và tính phí.
-          </p>
-          <div className="two-col">
-            <label>
-              Số phòng
-              <input
-                type="text"
-                value={roomNumber}
-                onChange={(e) => setRoomNumber(e.target.value)}
-                placeholder="Ví dụ: 050, 101, 12A04"
-                required
-                autoComplete="off"
-              />
-            </label>
+      {/* Side-by-Side Layout: Interactive Whole-Building Visualizer + Apartment Explorer */}
+      <div className="side-by-side">
+        <aside className="sticky-visual-col" style={{ display: "grid", gap: "var(--space-4)" }}>
+          <BuildingTowerVisual
+            apartments={apartments}
+            selectedFloorKey={spotlightFloorKey || floorFilterKey}
+            residentCountsByRoom={residentCountsByRoom}
+            onSelectFloor={(floor) => setSpotlightFloorKey(floor.key)}
+            title="Tòa nhà BlueMoon SE09"
+            subtitle="Rê chuột để chiếu sáng tầng · Nhấp vào tầng để mở popup mặt cắt & phân tích"
+          />
 
-            <label>
-              Diện tích (m²)
-              <input
-                type="number"
-                step="any"
-                min="0.01"
-                value={area}
-                onChange={(e) => setArea(e.target.value)}
-                placeholder="Ví dụ: 60"
-                required
-              />
-            </label>
-          </div>
+          {/* Concise Floor Analytics Card */}
+          {apartments.length > 0 && (
+            <div className="surface-card dom-apt">
+              <div
+                className="row-actions"
+                style={{ justifyContent: "space-between", marginBottom: "10px" }}
+              >
+                <div className="row-actions" style={{ gap: "8px" }}>
+                  <span className="domain-icon-box dom-apt" style={{ width: 30, height: 30 }}>
+                    <Icon name="chart" size={15} />
+                  </span>
+                  <h3 style={{ margin: 0 }}>Tỷ trọng diện tích theo tầng</h3>
+                </div>
+                {floorFilterKey && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => setFloorFilterKey("")}
+                  >
+                    Tất cả tầng
+                  </button>
+                )}
+              </div>
 
-          <div className="row-actions" style={{ marginTop: "var(--space-2)" }}>
-            <button type="submit" disabled={busy}>
-              <Icon name="check" size={16} />
-              {busy ? "Đang lưu…" : "Lưu căn hộ"}
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setShowAddForm(false)}
-            >
-              Đóng
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div className="surface-card" style={{ marginBottom: "var(--space-5)" }}>
-        <div className="toolbar" style={{ marginBottom: 0 }}>
-          <label style={{ flex: 1, minWidth: 220 }}>
-            Tìm nhanh theo số phòng
-            <input
-              type="text"
-              value={searchRoom}
-              onChange={(e) => setSearchRoom(e.target.value)}
-              placeholder="Nhập số phòng cần lọc (vd: 050, 101)"
-            />
-          </label>
-          {searchRoom && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setSearchRoom("")}
-            >
-              Xóa lọc
-            </button>
+              <div style={{ display: "grid", gap: "10px" }}>
+                {floors.map((fl) => {
+                  const pct =
+                    totalArea > 0
+                      ? Math.round((fl.totalArea / totalArea) * 100)
+                      : 0;
+                  const active = floorFilterKey === fl.key;
+                  return (
+                    <div
+                      key={fl.key}
+                      style={{ cursor: "pointer" }}
+                      onClick={() =>
+                        setFloorFilterKey((curr) =>
+                          curr === fl.key ? "" : fl.key,
+                        )
+                      }
+                    >
+                      <div
+                        className="row-actions"
+                        style={{
+                          justifyContent: "space-between",
+                          fontSize: "0.82rem",
+                          marginBottom: "4px",
+                        }}
+                      >
+                        <strong
+                          style={{
+                            color: active ? "var(--dom-apt)" : "var(--text-primary)",
+                          }}
+                        >
+                          {fl.label} ({fl.apartments.length} căn)
+                        </strong>
+                        <span className="mono muted">
+                          {formatAreaNum(fl.totalArea)} m² · {pct}%
+                        </span>
+                      </div>
+                      <div className="analytics-meter-track" style={{ height: 8 }}>
+                        <div
+                          className="analytics-meter-fill"
+                          style={{
+                            width: `${Math.max(pct, 6)}%`,
+                            background: active
+                              ? "linear-gradient(90deg, #0d9488, #f59e0b)"
+                              : "linear-gradient(90deg, #0d9488, #0284c7)",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <small style={{ marginTop: "10px" }}>
+                Nhấp vào thanh tầng ở trên để lọc nhanh danh sách bên phải, hoặc nhấp mô hình tòa nhà để mở popup chi tiết.
+              </small>
+            </div>
           )}
-          <span className="muted" style={{ fontSize: "0.86rem", alignSelf: "center" }}>
-            Hiển thị <span className="mono">{filteredApartments.length}</span> /{" "}
-            <span className="mono">{apartments.length}</span> căn hộ
-          </span>
-        </div>
-      </div>
+        </aside>
 
-      {loading ? (
-        <div className="empty-state">
-          <p className="muted">Đang tải danh mục căn hộ…</p>
-        </div>
-      ) : filteredApartments.length === 0 ? (
-        <div className="empty-state">
-          <Icon name="building" size={24} />
-          <p style={{ margin: 0 }}>
-            {searchRoom
-              ? `Không có căn hộ nào khớp số phòng "${searchRoom}".`
-              : "Chưa có căn hộ nào trong danh mục. Chọn Thêm căn hộ để tạo mới."}
-          </p>
-        </div>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th className="num-col" style={{ width: "64px" }}>
-                  STT
-                </th>
-                <th>Số phòng</th>
-                <th className="num-col">Diện tích (m²)</th>
-                <th className="num-col">Ngày tạo</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredApartments.map((apt, index) => (
-                <tr key={apt.id}>
-                  <td className="num-col muted">{index + 1}</td>
-                  <td>
-                    {editingId === apt.id ? (
-                      <input
-                        value={editRoomNumber}
-                        onChange={(e) => setEditRoomNumber(e.target.value)}
-                        aria-label="Số phòng"
-                      />
-                    ) : (
-                      <RoomBadge roomNumber={apt.roomNumber} />
-                    )}
-                  </td>
-                  <td className="num-col">
-                    {editingId === apt.id ? (
-                      <input
-                        type="number"
-                        step="any"
-                        min="0.01"
-                        value={editArea}
-                        onChange={(e) => setEditArea(e.target.value)}
-                        aria-label="Diện tích"
-                      />
-                    ) : (
-                      `${formatArea(apt.area)} m²`
-                    )}
-                  </td>
-                  <td className="num-col muted">{formatDate(apt.createdAt)}</td>
-                  <td>
-                    {editingId === apt.id ? (
-                      <span className="row-actions">
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => onSaveEdit(apt.id)}
-                        >
-                          Lưu
-                        </button>
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() => setEditingId(null)}
-                        >
-                          Hủy
-                        </button>
+        <div style={{ display: "grid", gap: "var(--space-4)", minWidth: 0 }}>
+          {showAddForm && (
+            <form className="surface-card dom-apt" onSubmit={onSubmit}>
+              <div className="row-actions" style={{ marginBottom: "6px" }}>
+                <span className="domain-icon-box dom-apt" style={{ width: 32, height: 32 }}>
+                  <Icon name="plus" size={16} />
+                </span>
+                <h2 style={{ margin: 0 }}>Thêm căn hộ mới vào tòa nhà</h2>
+              </div>
+              <p className="hint">
+                Nhập mã số phòng (hệ thống tự động nhận diện tầng kiến trúc) và diện tích thực tế (&gt; 0 m²).
+              </p>
+              <div className="two-col">
+                <label>
+                  Số phòng
+                  <input
+                    type="text"
+                    value={roomNumber}
+                    onChange={(e) => setRoomNumber(e.target.value)}
+                    placeholder="Ví dụ: 050, 101, 12A04"
+                    required
+                    autoComplete="off"
+                  />
+                </label>
+
+                <label>
+                  Diện tích (m²)
+                  <input
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    value={area}
+                    onChange={(e) => setArea(e.target.value)}
+                    placeholder="Ví dụ: 60"
+                    required
+                  />
+                </label>
+              </div>
+
+              <div className="row-actions" style={{ marginTop: "var(--space-2)" }}>
+                <button type="submit" disabled={busy}>
+                  <Icon name="check" size={16} />
+                  <span>{busy ? "Đang lưu…" : "Lưu căn hộ"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => setShowAddForm(false)}
+                >
+                  Đóng
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Filter & Quick Floor Bar */}
+          <div className="surface-card">
+            <div className="toolbar" style={{ marginBottom: 0 }}>
+              <label style={{ flex: 1, minWidth: 210 }}>
+                Tìm nhanh theo số phòng
+                <input
+                  type="text"
+                  value={searchRoom}
+                  onChange={(e) => setSearchRoom(e.target.value)}
+                  placeholder="Nhập số phòng cần lọc (vd: 050, 101)"
+                />
+              </label>
+
+              <label style={{ minWidth: 150 }}>
+                Tầng kiến trúc
+                <select
+                  value={floorFilterKey}
+                  onChange={(e) => setFloorFilterKey(e.target.value)}
+                >
+                  <option value="">Tất cả các tầng</option>
+                  {floors.map((fl) => (
+                    <option key={fl.key} value={fl.key}>
+                      {fl.label} ({fl.apartments.length} căn)
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {(searchRoom || floorFilterKey) && (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setSearchRoom("");
+                    setFloorFilterKey("");
+                  }}
+                >
+                  Xóa lọc
+                </button>
+              )}
+
+              <span
+                className="muted"
+                style={{ fontSize: "0.85rem", alignSelf: "center" }}
+              >
+                Hiển thị <strong className="mono">{filteredApartments.length}</strong> /{" "}
+                <span className="mono">{apartments.length}</span> căn
+              </span>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="empty-state">
+              <p className="muted">Đang tải mô hình &amp; danh mục căn hộ…</p>
+            </div>
+          ) : filteredApartments.length === 0 ? (
+            <div className="empty-state">
+              <Icon name="building" size={24} />
+              <p style={{ margin: 0 }}>
+                {searchRoom || floorFilterKey
+                  ? "Không có căn hộ nào khớp bộ lọc hiện tại."
+                  : "Chưa có căn hộ nào trong danh mục. Chọn Thêm căn hộ để tạo mới."}
+              </p>
+            </div>
+          ) : viewMode === "blueprint" ? (
+            <div className="blueprint-grid">
+              {filteredApartments.map((apt) => {
+                const floorInfo = parseFloorInfo(apt.roomNumber);
+                const tier = getUnitTier(apt.area);
+                const memberCount =
+                  residentCountsByRoom.get(String(apt.roomNumber)) || 0;
+                const isEditing = editingId === apt.id;
+                const isConfirmDelete = confirmDeleteId === apt.id;
+
+                return (
+                  <article key={apt.id} className="apt-blueprint-card dom-apt">
+                    <div
+                      className="row-actions"
+                      style={{ justifyContent: "space-between" }}
+                    >
+                      <div className="row-actions" style={{ gap: "6px" }}>
+                        <RoomBadge roomNumber={apt.roomNumber} />
+                        <span className="domain-pill dom-apt">{floorInfo.label}</span>
+                      </div>
+                      <span
+                        className={`status-badge tone-${memberCount > 0 ? "positive" : "neutral"}`}
+                      >
+                        <span className="status-dot" />
+                        {memberCount > 0 ? `${memberCount} nhân khẩu` : "Trống"}
                       </span>
-                    ) : confirmDeleteId === apt.id ? (
-                      <span className="row-actions">
+                    </div>
+
+                    <ApartmentBlueprintSvg area={apt.area} />
+
+                    {isEditing ? (
+                      <div style={{ display: "grid", gap: "8px" }}>
+                        <label style={{ margin: 0 }}>
+                          Số phòng
+                          <input
+                            value={editRoomNumber}
+                            onChange={(e) => setEditRoomNumber(e.target.value)}
+                            aria-label="Số phòng"
+                          />
+                        </label>
+                        <label style={{ margin: 0 }}>
+                          Diện tích (m²)
+                          <input
+                            type="number"
+                            step="any"
+                            min="0.01"
+                            value={editArea}
+                            onChange={(e) => setEditArea(e.target.value)}
+                            aria-label="Diện tích"
+                          />
+                        </label>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => onSaveEdit(apt.id)}
+                          >
+                            Lưu
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => setEditingId(null)}
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      </div>
+                    ) : isConfirmDelete ? (
+                      <div className="row-actions">
                         <button
                           type="button"
                           className="danger"
@@ -397,48 +638,221 @@ export default function HomePage() {
                         >
                           Hủy
                         </button>
-                      </span>
+                      </div>
                     ) : (
-                      <span className="row-actions">
-                        <button
-                          type="button"
-                          className="link"
-                          onClick={() =>
-                            navigate(
-                              `/residents?apartmentId=${apt.id}&room=${encodeURIComponent(apt.roomNumber)}`,
-                            )
-                          }
+                      <>
+                        <div
+                          className="row-actions"
+                          style={{
+                            justifyContent: "space-between",
+                            fontSize: "0.83rem",
+                          }}
                         >
-                          <Icon name="users" size={15} />
-                          Nhân khẩu
-                        </button>
-                        <button
-                          type="button"
-                          className="link"
-                          disabled={!canEdit}
-                          onClick={() => startEdit(apt)}
-                        >
-                          <Icon name="edit" size={15} />
-                          Sửa
-                        </button>
-                        <button
-                          type="button"
-                          className="danger"
-                          disabled={!canEdit}
-                          onClick={() => setConfirmDeleteId(apt.id)}
-                        >
-                          <Icon name="trash" size={15} />
-                          Xóa
-                        </button>
-                      </span>
+                          <span className="muted">{tier.label}</span>
+                          <span className="mono muted">
+                            Tạo: {formatDate(apt.createdAt)}
+                          </span>
+                        </div>
+
+                        <div className="row-actions" style={{ marginTop: "auto" }}>
+                          <button
+                            type="button"
+                            className="link"
+                            onClick={() =>
+                              navigate(
+                                `/residents?apartmentId=${apt.id}&room=${encodeURIComponent(apt.roomNumber)}`,
+                              )
+                            }
+                          >
+                            <Icon name="users" size={14} />
+                            <span>Nhân khẩu</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="link"
+                            disabled={!canEdit}
+                            onClick={() => startEdit(apt)}
+                          >
+                            <Icon name="edit" size={14} />
+                            <span>Sửa</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="danger"
+                            style={{ minHeight: 34, padding: "0 10px", fontSize: "0.82rem" }}
+                            disabled={!canEdit}
+                            onClick={() => setConfirmDeleteId(apt.id)}
+                          >
+                            <Icon name="trash" size={14} />
+                            <span>Xóa</span>
+                          </button>
+                        </div>
+                      </>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th className="num-col" style={{ width: "56px" }}>
+                      STT
+                    </th>
+                    <th>Số phòng / Tầng</th>
+                    <th className="num-col">Diện tích (m²)</th>
+                    <th>Nhân khẩu</th>
+                    <th className="num-col">Ngày tạo</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredApartments.map((apt, index) => {
+                    const fl = parseFloorInfo(apt.roomNumber);
+                    const count =
+                      residentCountsByRoom.get(String(apt.roomNumber)) || 0;
+                    return (
+                      <tr key={apt.id}>
+                        <td className="num-col muted">{index + 1}</td>
+                        <td>
+                          {editingId === apt.id ? (
+                            <input
+                              value={editRoomNumber}
+                              onChange={(e) => setEditRoomNumber(e.target.value)}
+                              aria-label="Số phòng"
+                            />
+                          ) : (
+                            <span className="row-actions">
+                              <RoomBadge roomNumber={apt.roomNumber} />
+                              <small className="mono">{fl.label}</small>
+                            </span>
+                          )}
+                        </td>
+                        <td className="num-col">
+                          {editingId === apt.id ? (
+                            <input
+                              type="number"
+                              step="any"
+                              min="0.01"
+                              value={editArea}
+                              onChange={(e) => setEditArea(e.target.value)}
+                              aria-label="Diện tích"
+                            />
+                          ) : (
+                            `${formatAreaNum(apt.area)} m²`
+                          )}
+                        </td>
+                        <td>
+                          <span
+                            className={`status-badge tone-${count > 0 ? "positive" : "neutral"}`}
+                          >
+                            <span className="status-dot" />
+                            {count > 0 ? `${count} người` : "Trống"}
+                          </span>
+                        </td>
+                        <td className="num-col muted">{formatDate(apt.createdAt)}</td>
+                        <td>
+                          {editingId === apt.id ? (
+                            <span className="row-actions">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => onSaveEdit(apt.id)}
+                              >
+                                Lưu
+                              </button>
+                              <button
+                                type="button"
+                                className="secondary"
+                                onClick={() => setEditingId(null)}
+                              >
+                                Hủy
+                              </button>
+                            </span>
+                          ) : confirmDeleteId === apt.id ? (
+                            <span className="row-actions">
+                              <button
+                                type="button"
+                                className="danger"
+                                disabled={deletingId === apt.id}
+                                onClick={() => onDeleteApartment(apt)}
+                              >
+                                {deletingId === apt.id ? "Đang xóa…" : "Xác nhận xóa"}
+                              </button>
+                              <button
+                                type="button"
+                                className="secondary"
+                                onClick={() => setConfirmDeleteId(null)}
+                              >
+                                Hủy
+                              </button>
+                            </span>
+                          ) : (
+                            <span className="row-actions">
+                              <button
+                                type="button"
+                                className="link"
+                                onClick={() =>
+                                  navigate(
+                                    `/residents?apartmentId=${apt.id}&room=${encodeURIComponent(apt.roomNumber)}`,
+                                  )
+                                }
+                              >
+                                <Icon name="users" size={15} />
+                                Nhân khẩu
+                              </button>
+                              <button
+                                type="button"
+                                className="link"
+                                disabled={!canEdit}
+                                onClick={() => startEdit(apt)}
+                              >
+                                <Icon name="edit" size={15} />
+                                Sửa
+                              </button>
+                              <button
+                                type="button"
+                                className="danger"
+                                disabled={!canEdit}
+                                onClick={() => setConfirmDeleteId(apt.id)}
+                              >
+                                <Icon name="trash" size={15} />
+                                Xóa
+                              </button>
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-      )}
+      </div>
+
+      {/* Floor Spotlight Pop-up with Highlighting Effect */}
+      <FloorSpotlightModal
+        floor={spotlightFloor}
+        totalBuildingArea={totalArea}
+        residentCountsByRoom={residentCountsByRoom}
+        canEdit={canEdit}
+        onClose={() => setSpotlightFloorKey(null)}
+        onNavigateResidents={(apt) =>
+          navigate(
+            `/residents?apartmentId=${apt.id}&room=${encodeURIComponent(apt.roomNumber)}`,
+          )
+        }
+        onNavigateBilling={(apt) =>
+          navigate(`/billing?search=${encodeURIComponent(apt.roomNumber)}`)
+        }
+        onEditApartment={(apt) => {
+          startEdit(apt);
+        }}
+      />
     </section>
   );
 }

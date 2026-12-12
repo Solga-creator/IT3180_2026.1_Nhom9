@@ -9,6 +9,7 @@ import {
   getMyResidence,
   registerResidentAccount,
 } from "../handlers/residentAccountHandlers.js";
+import { listApartments } from "../../repositories/apartmentRepository.js";
 import {
   requireAuth,
   requirePasswordChanged,
@@ -36,6 +37,20 @@ router.post("/login", loginRateLimit, login);
 router.post("/register-resident", registerRateLimit, registerResidentAccount);
 router.get("/me", requireAuth, currentUser);
 router.get("/residence", requireAuth, requirePasswordChanged, getMyResidence);
+router.get("/building-map", requireAuth, requirePasswordChanged, async (_req, res, next) => {
+  try {
+    const rows = await listApartments();
+    res.json({
+      apartments: rows.map((r) => ({
+        id: r.id,
+        roomNumber: r.roomNumber ?? r.room_number,
+        area: Number(r.area) || 0,
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 router.patch("/profile", requireAuth, requirePasswordChanged, saveProfile);
 router.post("/password", passwordRateLimit, requireAuth, changePassword);
 

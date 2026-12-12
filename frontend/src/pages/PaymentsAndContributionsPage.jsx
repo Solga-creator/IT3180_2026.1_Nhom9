@@ -21,6 +21,7 @@ import {
 } from "../components/billing/FinancialUI.jsx";
 import BillPanel, { VoidDialog } from "../components/billing/BillPanel.jsx";
 import ContributionForm from "../components/billing/ContributionForm.jsx";
+import { Icon } from "../components/ui/Icons.jsx";
 import { RoomBadge } from "../components/ui/RoomBadge.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 
@@ -64,12 +65,30 @@ export default function PaymentsAndContributionsPage() {
 
   return (
     <section>
-      <div className="page-header">
+      <div className="page-header dom-pay">
         <div>
-          <h1 className="page-title">Thu phí & Đóng góp</h1>
-          <p className="page-subtitle">
-            Ghi nhận thu phí bắt buộc theo kỳ và các khoản ủng hộ quỹ tự nguyện.
-          </p>
+          <div className="page-header-title-row">
+            <span className="domain-icon-box dom-pay">
+              <Icon name="wallet" size={20} />
+            </span>
+            <div>
+              <h1 className="page-title">Bàn thu ngân · Thu phí &amp; Đóng góp</h1>
+              <p className="page-subtitle">
+                Ghi nhận thu phí bắt buộc theo kỳ (bên trái) song song với tiếp nhận
+                ủng hộ quỹ tự nguyện &amp; cấp biên nhận (bên phải).
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="page-actions">
+          <span className="domain-pill dom-bill">
+            <Icon name="invoice" size={13} />
+            Còn nợ kỳ {p}: {bills.data?.pagination?.totalItems ?? 0} căn
+          </span>
+          <span className="domain-pill dom-pay">
+            <Icon name="heart" size={13} />
+            Đóng góp: {contributions.data?.pagination?.totalItems ?? 0} lượt
+          </span>
         </div>
       </div>
 
@@ -78,8 +97,6 @@ export default function PaymentsAndContributionsPage() {
           error || bills.error || apartments.error || contributions.error
         }
       />
-
-      <h2>Thu phí bắt buộc</h2>
 
       {pending && (
         <div className="warning-box" role="status">
@@ -193,166 +210,207 @@ export default function PaymentsAndContributionsPage() {
         </div>
       )}
 
-      <div className="filter-bar">
-        <label>
-          Kỳ thu
-          <input
-            type="month"
-            value={p}
-            onChange={(e) => {
-              if (e.target.value) {
-                setPage(1);
-                setParams({ period: e.target.value });
-              }
-            }}
-          />
-        </label>
-      </div>
+      {/* Side-by-Side Cashier Workspace: Mandatory Fee Desk + Voluntary Fund Desk */}
+      <div className="side-by-side-balanced" style={{ marginBottom: "var(--space-6)" }}>
+        <div className="surface-card dom-bill">
+          <div
+            className="row-actions"
+            style={{ justifyContent: "space-between", marginBottom: "var(--space-3)" }}
+          >
+            <div className="row-actions" style={{ gap: "10px" }}>
+              <span className="domain-icon-box dom-bill" style={{ width: 34, height: 34 }}>
+                <Icon name="invoice" size={17} />
+              </span>
+              <div>
+                <h2 style={{ margin: 0 }}>Thu phí bắt buộc</h2>
+                <small>Danh sách căn hộ còn dư nợ trong kỳ</small>
+              </div>
+            </div>
 
-      {bills.loading ? (
-        <p className="muted">Đang tải hóa đơn còn nợ…</p>
-      ) : !bills.data?.items.length ? (
-        <div className="empty-state" style={{ marginBottom: "var(--space-6)" }}>
-          Không có hóa đơn còn nợ trong kỳ {p}.
-        </div>
-      ) : (
-        <>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Phòng / Chủ hộ</th>
-                  <th>Kỳ</th>
-                  <th className="num-col">Còn nợ</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
+            <label style={{ margin: 0, minWidth: 140 }}>
+              <span className="sr-only">Kỳ thu</span>
+              <input
+                type="month"
+                aria-label="Kỳ thu"
+                value={p}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setPage(1);
+                    setParams({ period: e.target.value });
+                  }
+                }}
+              />
+            </label>
+          </div>
+
+          {bills.loading ? (
+            <p className="muted">Đang tải hóa đơn còn nợ…</p>
+          ) : !bills.data?.items.length ? (
+            <div className="empty-state">
+              <Icon name="checkCircle" size={24} />
+              <span>Không có hóa đơn còn nợ trong kỳ {p}.</span>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: "grid", gap: "10px" }}>
                 {bills.data.items.map((b) => (
-                  <tr key={b.id}>
-                    <td>
+                  <article key={b.id} className="invoice-ticket-card dom-bill">
+                    <div
+                      className="row-actions"
+                      style={{ justifyContent: "space-between" }}
+                    >
                       <div className="row-actions">
                         <RoomBadge roomNumber={b.roomNumberSnapshot} />
-                        <span>{b.payerNameSnapshot}</span>
+                        <div>
+                          <strong>{b.payerNameSnapshot}</strong>
+                          <small className="mono">Kỳ {b.period}</small>
+                        </div>
                       </div>
-                    </td>
-                    <td className="mono">{b.period}</td>
-                    <td className="num-col">
-                      <strong>{formatVnd(b.debtAmount)}</strong>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="secondary"
-                        onClick={() => setActive(b)}
-                      >
-                        Chi tiết / Thu tiền
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager pagination={bills.data?.pagination} onPage={setPage} />
-        </>
-      )}
-
-      {canContribute && !apartments.loading && (
-        <div style={{ marginTop: "var(--space-6)" }}>
-          <ContributionForm
-            apartments={apartments.data?.apartments || []}
-            refresh={refresh}
-            onSaved={(data) => {
-              setRefresh((v) => v + 1);
-              setDocuments([
-                {
-                  contribution: data.contribution,
-                  voided: data.contribution.status === "VOIDED",
-                },
-              ]);
-            }}
-          />
-        </div>
-      )}
-
-      <h2 style={{ marginTop: "var(--space-6)" }}>Lịch sử đóng góp</h2>
-      {contributions.loading ? (
-        <p className="muted">Đang tải lịch sử đóng góp…</p>
-      ) : !contributions.data?.items.length ? (
-        <div className="empty-state">Chưa có khoản đóng góp nào được ghi nhận.</div>
-      ) : (
-        <>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Phòng / Người nộp</th>
-                  <th>Đợt vận động</th>
-                  <th className="num-col">Số tiền</th>
-                  <th>Thời gian</th>
-                  <th>Trạng thái</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {contributions.data.items.map((c) => (
-                  <tr key={c.id}>
-                    <td>
                       <div className="row-actions">
-                        <RoomBadge roomNumber={c.roomNumberSnapshot} />
-                        <span>{c.payerNameSnapshot}</span>
-                      </div>
-                    </td>
-                    <td>{c.campaignNameSnapshot}</td>
-                    <td className="num-col">{formatVnd(c.amount)}</td>
-                    <td className="mono">{formatDateTime(c.contributedAt)}</td>
-                    <td>
-                      <StatusBadge status={c.status} />
-                    </td>
-                    <td>
-                      <div className="row-actions">
+                        <strong
+                          className="mono"
+                          style={{ color: "var(--dom-bill)", fontSize: "1rem" }}
+                        >
+                          {formatVnd(b.debtAmount)}
+                        </strong>
                         <button
                           type="button"
-                          className="link"
-                          onClick={async () => {
-                            try {
-                              setDocuments([
-                                (
-                                  await api(
-                                    `/api/contributions/${c.id}/receipt`,
-                                  )
-                                ).receipt,
-                              ]);
-                            } catch (err) {
-                              setError(err.message);
-                            }
-                          }}
+                          onClick={() => setActive(b)}
                         >
-                          In lại
+                          <Icon name="wallet" size={15} />
+                          <span>Chi tiết / Thu tiền</span>
                         </button>
-                        {canContribute && c.status === "VALID" && (
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <Pager pagination={bills.data?.pagination} onPage={setPage} />
+            </>
+          )}
+        </div>
+
+        <div className="dom-pay">
+          {canContribute && !apartments.loading ? (
+            <ContributionForm
+              apartments={apartments.data?.apartments || []}
+              refresh={refresh}
+              onSaved={(data) => {
+                setRefresh((v) => v + 1);
+                setDocuments([
+                  {
+                    contribution: data.contribution,
+                    voided: data.contribution.status === "VOIDED",
+                  },
+                ]);
+              }}
+            />
+          ) : (
+            <div className="surface-card">
+              <div className="row-actions" style={{ gap: "10px" }}>
+                <span className="domain-icon-box dom-pay">
+                  <Icon name="heart" size={18} />
+                </span>
+                <div>
+                  <h2 style={{ margin: 0 }}>Đóng góp quỹ tự nguyện</h2>
+                  <small>Đang đồng bộ danh mục căn hộ hoặc chế độ chỉ xem</small>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Contributions Ledger Stream */}
+      <div className="surface-card dom-pay">
+        <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-3)" }}>
+          <span className="domain-icon-box dom-pay" style={{ width: 34, height: 34 }}>
+            <Icon name="history" size={17} />
+          </span>
+          <div>
+            <h2 style={{ margin: 0 }}>Lịch sử đóng góp tự nguyện</h2>
+            <small>Toàn bộ biên nhận ủng hộ đã cấp và thao tác in lại / hủy nhầm</small>
+          </div>
+        </div>
+
+        {contributions.loading ? (
+          <p className="muted">Đang tải lịch sử đóng góp…</p>
+        ) : !contributions.data?.items.length ? (
+          <div className="empty-state">Chưa có khoản đóng góp nào được ghi nhận.</div>
+        ) : (
+          <>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Phòng / Người nộp</th>
+                    <th>Đợt vận động</th>
+                    <th className="num-col">Số tiền</th>
+                    <th>Thời gian</th>
+                    <th>Trạng thái</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {contributions.data.items.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <div className="row-actions">
+                          <RoomBadge roomNumber={c.roomNumberSnapshot} />
+                          <span>{c.payerNameSnapshot}</span>
+                        </div>
+                      </td>
+                      <td>{c.campaignNameSnapshot}</td>
+                      <td className="num-col">{formatVnd(c.amount)}</td>
+                      <td className="mono">{formatDateTime(c.contributedAt)}</td>
+                      <td>
+                        <StatusBadge status={c.status} />
+                      </td>
+                      <td>
+                        <div className="row-actions">
                           <button
                             type="button"
                             className="link"
-                            onClick={() => setVoiding(c)}
+                            onClick={async () => {
+                              try {
+                                setDocuments([
+                                  (
+                                    await api(
+                                      `/api/contributions/${c.id}/receipt`,
+                                    )
+                                  ).receipt,
+                                ]);
+                              } catch (err) {
+                                setError(err.message);
+                              }
+                            }}
                           >
-                            Hủy
+                            <Icon name="printer" size={14} />
+                            <span>In lại</span>
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager
-            pagination={contributions.data?.pagination}
-            onPage={setContributionPage}
-          />
-        </>
-      )}
+                          {canContribute && c.status === "VALID" && (
+                            <button
+                              type="button"
+                              className="link"
+                              onClick={() => setVoiding(c)}
+                            >
+                              Hủy
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pager
+              pagination={contributions.data?.pagination}
+              onPage={setContributionPage}
+            />
+          </>
+        )}
+      </div>
 
       {active && (
         <BillPanel

@@ -11,40 +11,85 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* Cool Mineral Ledger Surfaces */
-  --bg-canvas: #f1f5f8;
-  --bg-sidebar: #102332;
+  /* Lovable-Inspired Porcelain & Frosted Glass Surfaces */
+  --bg-canvas: #f3f6fa;
+  --bg-sidebar: #0e1f2e;
   --bg-surface: #ffffff;
-  --bg-subtle: #f7f9fb;
-  --bg-raised: #e8eef4;
-  --border-hairline: #dce4ed;
-  --border-strong: #c1cedb;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --bg-glass-strong: rgba(255, 255, 255, 0.94);
+  --bg-subtle: #f8fafc;
+  --bg-raised: #eaf0f6;
+  --border-hairline: #dde5ee;
+  --border-strong: #c2cfdd;
 
-  /* Dark Architectural Sidebar Plane */
-  --sidebar-bg: #102332;
-  --sidebar-bg-elevated: #173044;
-  --sidebar-border: rgba(226, 236, 245, 0.1);
-  --sidebar-text: #cbd8e6;
-  --sidebar-text-muted: #829ab1;
-  --sidebar-active-bg: rgba(45, 212, 191, 0.14);
+  /* Dark Architectural Plane (for mobile drawer & building night accents) */
+  --sidebar-bg: #0e1f2e;
+  --sidebar-bg-elevated: #162e42;
+  --sidebar-border: rgba(226, 236, 245, 0.12);
+  --sidebar-text: #d0deeb;
+  --sidebar-text-muted: #88a0b7;
+  --sidebar-active-bg: rgba(20, 184, 166, 0.16);
   --sidebar-active-text: #ffffff;
   --sidebar-active-bar: #2dd4bf;
 
-  /* 3 Text Roles (WCAG 2.2 AA >= 4.5:1 on light surfaces) */
-  --text-primary: #132330;
-  --text-secondary: #485b6d;
-  --text-muted: #586b7e;
+  /* Typography Roles (WCAG AA compliant) */
+  --text-primary: #0f1d2b;
+  --text-secondary: #435668;
+  --text-muted: #5d7083;
 
-  /* Brand & Action Accent — BlueMoon Mineral Teal + Deep Slate */
-  --accent: #0f6a73;
-  --accent-hover: #0b5259;
-  --accent-subtle: #e5f3f3;
-  --accent-border: rgba(15, 106, 115, 0.25);
-  --ink-strong: #102332;
+  /* Primary Brand Accent — Architectural Teal */
+  --accent: #0d7a82;
+  --accent-hover: #0a6067;
+  --accent-subtle: #e6f6f6;
+  --accent-border: rgba(13, 122, 130, 0.28);
+  --ink-strong: #0e1f2e;
 
-  /* Semantic Toned Colors (text / bg / dot) */
-  --tone-positive-text: #136339;
-  --tone-positive-bg: #e7f6ee;
+  /* Semantic Domain Color-Code System */
+  /* 1. Apartment & Building Architecture (Teal) */
+  --dom-apt: #0d9488;
+  --dom-apt-ink: #0f5f59;
+  --dom-apt-bg: #eefcf9;
+  --dom-apt-border: rgba(13, 148, 136, 0.28);
+  --dom-apt-glow: rgba(13, 148, 136, 0.18);
+
+  /* 2. Residents & Household Members (Sapphire Blue) */
+  --dom-res: #0284c7;
+  --dom-res-ink: #075985;
+  --dom-res-bg: #eef8ff;
+  --dom-res-border: rgba(2, 132, 199, 0.28);
+  --dom-res-glow: rgba(2, 132, 199, 0.18);
+
+  /* 3. Invoices & Billing Statements (Warm Amber) */
+  --dom-bill: #d97706;
+  --dom-bill-ink: #92400e;
+  --dom-bill-bg: #fff9eb;
+  --dom-bill-border: rgba(217, 119, 6, 0.3);
+  --dom-bill-glow: rgba(217, 119, 6, 0.18);
+
+  /* 4. Payments & Voluntary Funds (Emerald) */
+  --dom-pay: #059669;
+  --dom-pay-ink: #065f46;
+  --dom-pay-bg: #ecfdf5;
+  --dom-pay-border: rgba(5, 150, 105, 0.28);
+  --dom-pay-glow: rgba(5, 150, 105, 0.18);
+
+  /* 5. Financial Reports & Analytics (Terracotta Coral) */
+  --dom-rep: #ea580c;
+  --dom-rep-ink: #9a3412;
+  --dom-rep-bg: #fff5ed;
+  --dom-rep-border: rgba(234, 88, 12, 0.26);
+  --dom-rep-glow: rgba(234, 88, 12, 0.18);
+
+  /* 6. Accounts, RBAC & Audit Security (Cobalt Slate) */
+  --dom-sec: #1d4ed8;
+  --dom-sec-ink: #1e3a8a;
+  --dom-sec-bg: #eef4ff;
+  --dom-sec-border: rgba(29, 78, 216, 0.25);
+  --dom-sec-glow: rgba(29, 78, 216, 0.16);
+
+  /* Semantic Status Tones */
+  --tone-positive-text: #0f6338;
+  --tone-positive-bg: #e7f8ef;
   --tone-positive-dot: #16a34a;
 
   --tone-warning-text: #8a4b08;
@@ -55,25 +100,41 @@
   --tone-danger-bg: #feecec;
   --tone-danger-dot: #dc2626;
 
-  --tone-info-text: #155278;
-  --tone-info-bg: #e8f3fa;
+  --tone-info-text: #0c4f78;
+  --tone-info-bg: #e8f4fc;
   --tone-info-dot: #0284c7;
 
   --tone-neutral-text: #3b4c5c;
   --tone-neutral-bg: #eaf0f5;
-  --tone-neutral-dot: #66788a;
+  --tone-neutral-dot: #64748b;
 
-  /* Precision Architectural Radii */
-  --radius-sm: 5px;
-  --radius-md: 7px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  /* Lovable Tactile Radii */
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --radius-pill: 999px;
 
-  /* Layered Structural Depth & Accessible Focus Ring */
-  --shadow-sm: 0 1px 2px rgba(16, 35, 50, 0.05);
-  --shadow-md: 0 6px 18px rgba(16, 35, 50, 0.07);
-  --shadow-lg: 0 16px 40px rgba(16, 35, 50, 0.16);
-  --focus-ring: 0 0 0 3px rgba(15, 106, 115, 0.18);
+  /* Luminous Layered Depth & Lift-Up Shadows */
+  --shadow-sm:
+    0 1px 2px rgba(15, 29, 43, 0.04),
+    0 2px 6px rgba(15, 29, 43, 0.03);
+  --shadow-md:
+    0 4px 12px -2px rgba(15, 29, 43, 0.06),
+    0 10px 24px -4px rgba(15, 29, 43, 0.06);
+  --shadow-lg:
+    0 12px 32px -6px rgba(15, 29, 43, 0.12),
+    0 24px 52px -12px rgba(15, 29, 43, 0.14);
+  --shadow-float:
+    0 8px 28px -4px rgba(15, 29, 43, 0.09),
+    0 2px 6px rgba(15, 29, 43, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-lift:
+    0 14px 30px -8px rgba(15, 29, 43, 0.12),
+    0 4px 10px -2px rgba(15, 29, 43, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --focus-ring: 0 0 0 3px rgba(13, 122, 130, 0.22);
 
   /* Typography */
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -81,15 +142,15 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 150ms;
-  --duration-base: 220ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
 
-  /* Layout & Intrinsic Sizing Caps */
-  --sidebar-width: 248px;
-  --workspace-max: 1140px;
-  --form-card-max: 536px;
-  --form-card-wide-max: 720px;
-  --control-max: 496px;
-  --control-compact-max: 242px;
-  --filter-control-max: 340px;
+  /* Layout Caps */
+  --sidebar-width: 260px;
+  --workspace-max: 1260px;
+  --form-card-max: 560px;
+  --form-card-wide-max: 760px;
+  --control-max: 520px;
+  --control-compact-max: 260px;
+  --filter-control-max: 360px;
 }

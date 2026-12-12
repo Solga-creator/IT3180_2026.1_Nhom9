@@ -117,16 +117,28 @@ export default function BillingAndDebtPage() {
   }
 
   const blockedCount = preview?.blocked?.length ?? 0;
+  const totals = query.data?.totals;
+  const totalDue = Number(totals?.totalDue || 0);
+  const totalPaid = Number(totals?.totalPaid || 0);
+  const collectionPct =
+    totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : 0;
 
   return (
     <section>
-      <div className="page-header">
+      <div className="page-header dom-bill">
         <div>
-          <h1 className="page-title">Bảng thu & Công nợ</h1>
-          <p className="page-subtitle">
-            Theo dõi hóa đơn dịch vụ, quản lý, công nợ từng căn hộ và phát hành
-            kỳ thu mới.
-          </p>
+          <div className="page-header-title-row">
+            <span className="domain-icon-box dom-bill">
+              <Icon name="invoice" size={20} />
+            </span>
+            <div>
+              <h1 className="page-title">Bảng thu &amp; Công nợ kỳ {p}</h1>
+              <p className="page-subtitle">
+                Theo dõi hóa đơn phí dịch vụ, quản lý, tiến độ thu của từng căn hộ
+                và phát hành kỳ thu mới.
+              </p>
+            </div>
+          </div>
         </div>
         <div className="page-actions">
           <button
@@ -148,42 +160,96 @@ export default function BillingAndDebtPage() {
 
       <Feedback error={error || query.error} message={message} />
 
-      <div className="filter-bar">
-        <label>
-          Kỳ thu
-          <input
-            type="month"
-            value={p}
-            onChange={(e) => {
-              if (e.target.value) filters({ period: e.target.value });
-            }}
-          />
-        </label>
-        <label style={{ flex: 1, minWidth: 220 }}>
-          Tìm phòng / Chủ hộ
-          <input
-            type="search"
-            value={searchDraft}
-            onChange={(e) => {
-              setSearchDraft(e.target.value);
-              setSelected([]);
-            }}
-            placeholder="Nhập số phòng hoặc tên chủ hộ…"
-            maxLength={120}
-          />
-        </label>
-        <label>
-          Trạng thái
-          <select
-            value={status}
-            onChange={(e) => filters({ status: e.target.value })}
+      {/* Side-by-Side Visual Collection Gauge & Period Filter Controls */}
+      <div className="side-by-side-balanced" style={{ marginBottom: "var(--space-5)" }}>
+        <div className="invoice-ticket-card dom-bill">
+          <div
+            className="row-actions"
+            style={{ justifyContent: "space-between", marginBottom: "10px" }}
           >
-            <option value="">Tất cả</option>
-            <option value="UNPAID">Chưa nộp</option>
-            <option value="PARTIAL">Nộp một phần</option>
-            <option value="PAID">Đã nộp đủ</option>
-          </select>
-        </label>
+            <div className="row-actions" style={{ gap: "8px" }}>
+              <span className="domain-icon-box dom-bill" style={{ width: 32, height: 32 }}>
+                <Icon name="trendingUp" size={16} />
+              </span>
+              <div>
+                <strong style={{ display: "block" }}>Nhịp độ hoàn thành bảng thu {p}</strong>
+                <small>Tỷ lệ thực thu trên tổng phải thu kỳ này</small>
+              </div>
+            </div>
+            <strong className="mono" style={{ fontSize: "1.25rem", color: "var(--dom-bill)" }}>
+              {collectionPct}%
+            </strong>
+          </div>
+
+          <div className="analytics-meter-track" style={{ height: 12, marginBottom: "12px" }}>
+            <div
+              className="analytics-meter-fill"
+              style={{
+                width: `${collectionPct}%`,
+                background: "linear-gradient(90deg, #059669, #0d9488)",
+              }}
+            />
+          </div>
+
+          <div className="row-actions" style={{ gap: "6px" }}>
+            {[
+              { code: "", label: "Tất cả phiếu" },
+              { code: "UNPAID", label: "Chưa nộp" },
+              { code: "PARTIAL", label: "Nộp một phần" },
+              { code: "PAID", label: "Đã nộp đủ" },
+            ].map((pill) => (
+              <button
+                key={pill.code || "all"}
+                type="button"
+                className={status === pill.code ? "" : "link"}
+                style={{ minHeight: 30, padding: "0 10px", fontSize: "0.78rem" }}
+                onClick={() => filters({ status: pill.code })}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="surface-card">
+          <div className="filter-bar" style={{ marginBottom: 0 }}>
+            <label>
+              Kỳ thu
+              <input
+                type="month"
+                value={p}
+                onChange={(e) => {
+                  if (e.target.value) filters({ period: e.target.value });
+                }}
+              />
+            </label>
+            <label style={{ flex: 1, minWidth: 190 }}>
+              Tìm phòng / Chủ hộ
+              <input
+                type="search"
+                value={searchDraft}
+                onChange={(e) => {
+                  setSearchDraft(e.target.value);
+                  setSelected([]);
+                }}
+                placeholder="Nhập số phòng hoặc tên chủ hộ…"
+                maxLength={120}
+              />
+            </label>
+            <label>
+              Trạng thái
+              <select
+                value={status}
+                onChange={(e) => filters({ status: e.target.value })}
+              >
+                <option value="">Tất cả</option>
+                <option value="UNPAID">Chưa nộp</option>
+                <option value="PARTIAL">Nộp một phần</option>
+                <option value="PAID">Đã nộp đủ</option>
+              </select>
+            </label>
+          </div>
+        </div>
       </div>
 
       <Totals totals={query.data?.totals} />
@@ -192,7 +258,8 @@ export default function BillingAndDebtPage() {
         <p className="muted">Đang tải bảng thu…</p>
       ) : !query.data?.items.length ? (
         <div className="empty-state">
-          Không có hóa đơn phù hợp trong kỳ {p}.
+          <Icon name="invoice" size={24} />
+          <span>Không có hóa đơn phù hợp trong kỳ {p}.</span>
         </div>
       ) : (
         <>
@@ -260,47 +327,76 @@ export default function BillingAndDebtPage() {
                 </tr>
               </thead>
               <tbody>
-                {query.data.items.map((b) => (
-                  <tr key={b.id}>
-                    <td>
-                      <input
-                        aria-label={`Chọn in căn ${b.roomNumberSnapshot}`}
-                        type="checkbox"
-                        checked={selected.includes(b.id)}
-                        onChange={(e) =>
-                          setSelected((old) =>
-                            e.target.checked
-                              ? [...old, b.id]
-                              : old.filter((n) => n !== b.id),
-                          )
-                        }
-                      />
-                    </td>
-                    <td>
-                      <div className="row-actions">
-                        <RoomBadge roomNumber={b.roomNumberSnapshot} />
-                        <span>{b.payerNameSnapshot}</span>
-                      </div>
-                    </td>
-                    <td className="num-col">{formatVnd(b.totalDue)}</td>
-                    <td className="num-col">{formatVnd(b.totalPaid)}</td>
-                    <td className="num-col">
-                      <strong>{formatVnd(b.debtAmount)}</strong>
-                    </td>
-                    <td>
-                      <StatusBadge status={b.status} />
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="secondary"
-                        onClick={() => setActive(b)}
-                      >
-                        Chi tiết / Thu / In
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {query.data.items.map((b) => {
+                  const billPaidPct =
+                    Number(b.totalDue) > 0
+                      ? Math.min(
+                          100,
+                          Math.round((Number(b.totalPaid) / Number(b.totalDue)) * 100),
+                        )
+                      : 0;
+                  return (
+                    <tr key={b.id}>
+                      <td>
+                        <input
+                          aria-label={`Chọn in căn ${b.roomNumberSnapshot}`}
+                          type="checkbox"
+                          checked={selected.includes(b.id)}
+                          onChange={(e) =>
+                            setSelected((old) =>
+                              e.target.checked
+                                ? [...old, b.id]
+                                : old.filter((n) => n !== b.id),
+                            )
+                          }
+                        />
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <RoomBadge roomNumber={b.roomNumberSnapshot} />
+                          <div>
+                            <strong>{b.payerNameSnapshot}</strong>
+                            <div
+                              className="analytics-meter-track"
+                              style={{ width: 92, height: 5, marginTop: 4 }}
+                            >
+                              <div
+                                className="analytics-meter-fill"
+                                style={{
+                                  width: `${billPaidPct}%`,
+                                  background:
+                                    billPaidPct >= 100
+                                      ? "#16a34a"
+                                      : billPaidPct > 0
+                                        ? "#d97706"
+                                        : "#dc2626",
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="num-col">{formatVnd(b.totalDue)}</td>
+                      <td className="num-col">{formatVnd(b.totalPaid)}</td>
+                      <td className="num-col">
+                        <strong>{formatVnd(b.debtAmount)}</strong>
+                      </td>
+                      <td>
+                        <StatusBadge status={b.status} />
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() => setActive(b)}
+                        >
+                          <Icon name="receipt" size={15} />
+                          <span>Chi tiết / Thu / In</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -335,7 +431,7 @@ export default function BillingAndDebtPage() {
                 <span className="kpi-value">{blockedCount}</span>
               </div>
             )}
-            <div className="kpi-card">
+            <div className="kpi-card featured">
               <span className="kpi-label">Tổng dự kiến phát hành</span>
               <span className="kpi-value">
                 {formatVnd(preview.totals.totalDue)}
@@ -362,23 +458,23 @@ export default function BillingAndDebtPage() {
                 {preview.blocked.map((b) => {
                   const activeCount = b.activeMemberCount ?? b.activeResidentCount;
                   return (
-                  <li key={b.apartmentId}>
-                    <div className="row-actions">
-                      <RoomBadge roomNumber={b.roomNumber} />
-                      <span>
-                        {b.reason}
-                        {activeCount != null
-                          ? ` (${activeCount} nhân khẩu đang cư trú)`
-                          : ""}
-                      </span>
-                      <Link
-                        to={`/residents?apartmentId=${b.apartmentId}&room=${encodeURIComponent(b.roomNumber)}`}
-                        onClick={() => setPreview(null)}
-                      >
-                        Cập nhật Chủ hộ
-                      </Link>
-                    </div>
-                  </li>
+                    <li key={b.apartmentId}>
+                      <div className="row-actions">
+                        <RoomBadge roomNumber={b.roomNumber} />
+                        <span>
+                          {b.reason}
+                          {activeCount != null
+                            ? ` (${activeCount} nhân khẩu đang cư trú)`
+                            : ""}
+                        </span>
+                        <Link
+                          to={`/residents?apartmentId=${b.apartmentId}&room=${encodeURIComponent(b.roomNumber)}`}
+                          onClick={() => setPreview(null)}
+                        >
+                          Cập nhật Chủ hộ
+                        </Link>
+                      </div>
+                    </li>
                   );
                 })}
               </ul>

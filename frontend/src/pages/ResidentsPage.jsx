@@ -665,14 +665,67 @@ export default function ResidentsPage() {
     residents.map((r) => r.roomNumber).filter(Boolean),
   ).size;
 
+  const statusBreakdown = RESIDENCY_STATUSES.map((st) => ({
+    status: st,
+    count: residents.filter((r) => r.currentStatus === st).length,
+    tone: getResidencyTone(st),
+  }));
+
+  const householdsMap = new Map();
+  for (const r of residents) {
+    const key = r.roomNumber || "—";
+    if (!householdsMap.has(key)) {
+      householdsMap.set(key, {
+        roomNumber: key,
+        apartmentId: r.apartmentId,
+        members: [],
+        headName: null,
+      });
+    }
+    const bucket = householdsMap.get(key);
+    bucket.members.push(r);
+    if (r.relationship === "Chủ hộ" && r.currentStatus !== "Chuyển đi") {
+      bucket.headName = r.fullName;
+    }
+  }
+  const householdCards = Array.from(householdsMap.values()).sort((a, b) =>
+    String(a.roomNumber).localeCompare(String(b.roomNumber), "vi", {
+      numeric: true,
+    }),
+  );
+
   return (
     <section>
-      <div className="page-header">
+      <div className="page-header dom-res">
         <div>
-          <h1 className="page-title">Hộ và nhân khẩu</h1>
-          <p className="page-subtitle">
-            Tra cứu theo số phòng, họ tên hoặc trạng thái cư trú và ghi nhận biến động theo ngày hiệu lực.
-          </p>
+          <div className="page-header-title-row">
+            <span className="domain-icon-box dom-res">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <div>
+              <h1 className="page-title">Hộ gia đình &amp; Nhân khẩu</h1>
+              <p className="page-subtitle">
+                Khám phá cơ cấu hộ khẩu theo từng căn hộ, phân tích vòng đời cư trú
+                và ghi nhận biến động theo ngày hiệu lực Việt Nam.
+              </p>
+            </div>
+          </div>
         </div>
         <div className="page-actions">
           <button
@@ -686,20 +739,20 @@ export default function ResidentsPage() {
       </div>
 
       <div className="kpi-grid">
-        <div className="kpi-card">
+        <div className="kpi-card featured">
           <span className="kpi-label">Nhân khẩu hiển thị</span>
           <strong className="kpi-value">{residents.length}</strong>
         </div>
-        <div className="kpi-card">
+        <div className="kpi-card dom-apt">
           <span className="kpi-label">Thường trú</span>
           <strong className="kpi-value">{permanentCount}</strong>
         </div>
-        <div className="kpi-card">
+        <div className="kpi-card dom-bill">
           <span className="kpi-label">Tạm trú / Tạm vắng</span>
           <strong className="kpi-value">{temporaryCount}</strong>
         </div>
-        <div className="kpi-card">
-          <span className="kpi-label">Số phòng trong danh sách</span>
+        <div className="kpi-card dom-res">
+          <span className="kpi-label">Số phòng có nhân khẩu</span>
           <strong className="kpi-value">{distinctRoomCount}</strong>
         </div>
       </div>
@@ -715,495 +768,647 @@ export default function ResidentsPage() {
         </p>
       )}
 
-      {activeApartmentId && (
-        <div
-          className="confirm-box"
-          role="status"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "var(--space-3)",
-            flexWrap: "wrap",
-          }}
-        >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
-            <span>Đang lọc riêng các nhân khẩu của</span>
-            <span className="room-badge">
-              {activeRoomLabel || activeApartmentId}
-            </span>
-          </span>
-          <button
-            type="button"
-            className="secondary"
-            onClick={clearApartmentFilter}
-          >
-            Xem tất cả các phòng
-          </button>
-        </div>
-      )}
-
-      <div className="surface-card" style={{ marginBottom: "var(--space-5)" }}>
-        <form className="filter-bar" onSubmit={onSearch}>
-          <label style={{ flex: 1, minWidth: 220 }}>
-            Tìm theo số phòng hoặc họ tên
-            <input
-              value={searchInput}
-              onChange={(event) =>
-                setSearchDraft({
-                  syncedSearch: activeSearch,
-                  value: event.target.value,
-                })
-              }
-              placeholder="Nhập số phòng (vd: 050) hoặc họ tên cần tìm"
-            />
-          </label>
-          <label>
-            Trạng thái cư trú
-            <select
-              value={activeStatus}
-              onChange={(event) => onStatusFilterChange(event.target.value)}
-              disabled={loading}
+      <div className="side-by-side">
+        {/* Left Visual Column: Residency Status Meter & Household Cards */}
+        <aside className="sticky-visual-col" style={{ display: "grid", gap: "var(--space-4)" }}>
+          <div className="surface-card dom-res">
+            <div
+              className="row-actions"
+              style={{ justifyContent: "space-between", marginBottom: "10px" }}
             >
-              <option value="">Tất cả trạng thái</option>
-              {RESIDENCY_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" disabled={loading}>
-            {loading ? "Đang tìm…" : "Tìm"}
-          </button>
-          {(activeSearch || activeApartmentId || activeStatus) && (
-            <button
-              type="button"
-              className="secondary"
-              disabled={loading}
-              onClick={clearAllFilters}
-            >
-              Xóa lọc
-            </button>
-          )}
-        </form>
+              <h2 style={{ margin: 0 }}>Phân bổ trạng thái cư trú</h2>
+              {activeStatus && (
+                <button
+                  type="button"
+                  className="link"
+                  disabled={loading}
+                  onClick={() => onStatusFilterChange("")}
+                >
+                  Tất cả
+                </button>
+              )}
+            </div>
+            <div style={{ display: "grid", gap: "10px" }}>
+              {statusBreakdown.map((item) => {
+                const pct =
+                  residents.length > 0
+                    ? Math.round((item.count / residents.length) * 100)
+                    : 0;
+                const isSelected = activeStatus === item.status;
+                const barColor =
+                  item.tone === "positive"
+                    ? "#16a34a"
+                    : item.tone === "info"
+                      ? "#0284c7"
+                      : item.tone === "warning"
+                        ? "#d97706"
+                        : "#64748b";
+                return (
+                  <div
+                    key={item.status}
+                    style={{ cursor: loading ? "default" : "pointer" }}
+                    onClick={() => {
+                      if (loading) return;
+                      onStatusFilterChange(isSelected ? "" : item.status);
+                    }}
+                  >
+                    <div
+                      className="row-actions"
+                      style={{
+                        justifyContent: "space-between",
+                        fontSize: "0.82rem",
+                        marginBottom: "4px",
+                      }}
+                    >
+                      <span
+                        className={`status-badge tone-${item.tone}`}
+                        style={{
+                          outline: isSelected ? "2px solid var(--dom-res)" : "none",
+                        }}
+                      >
+                        <span className="status-dot" aria-hidden="true" />
+                        <span>{item.status}</span>
+                      </span>
+                      <span className="mono muted">
+                        {item.count} người ({pct}%)
+                      </span>
+                    </div>
+                    <div className="analytics-meter-track" style={{ height: 7 }}>
+                      <div
+                        className="analytics-meter-fill"
+                        style={{ width: `${pct}%`, background: barColor }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-        <form
-          className="toolbar"
-          onSubmit={onExport}
-          style={{
-            marginBottom: 0,
-            paddingTop: "var(--space-3)",
-            borderTop: "1px solid var(--border-hairline)",
-          }}
-        >
-          <label style={{ minWidth: 240 }}>
-            Xuất Excel theo trạng thái{" "}
-            {exportScopeParts.length > 0
-              ? `(${exportScopeParts.join(" · ")})`
-              : "(toàn bộ danh sách)"}
-            <select
-              value={exportStatus}
-              onChange={(event) =>
-                setExportDraft({
-                  syncedStatus: activeStatus,
-                  value: event.target.value,
-                })
-              }
-              disabled={exporting}
-            >
-              {RESIDENCY_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            className="secondary"
-            disabled={exporting || busy || loading}
-          >
-            {exporting ? "Đang xuất…" : "Xuất Excel"}
-          </button>
-        </form>
-      </div>
-
-      {showAddForm && (
-        <>
-          {isCheckingSelectedHead && (
-            <p className="muted" role="status">
-              Đang kiểm tra chủ hộ của căn hộ đã chọn…
-            </p>
-          )}
-          {hasHeadCheckError && (
-            <p className="error" role="alert">
-              {headCheck.error}{" "}
-              <button
-                type="button"
-                className="link"
-                onClick={() => inspectApartmentHead(apartmentId)}
+          {householdCards.length > 0 && (
+            <div className="surface-card dom-apt">
+              <div
+                className="row-actions"
+                style={{ justifyContent: "space-between", marginBottom: "10px" }}
               >
-                Thử lại
-              </button>
-            </p>
-          )}
-          <AddResidentForm
-            apartments={apartments}
-            apartmentId={apartmentId}
-            onApartmentChange={(nextId) => handleApartmentSelect(nextId)}
-            fullName={fullName}
-            setFullName={setFullName}
-            nameInputRef={nameInputRef}
-            birthDate={birthDate}
-            setBirthDate={setBirthDate}
-            cccd={cccd}
-            setCccd={setCccd}
-            relationship={relationship}
-            setRelationship={setRelationship}
-            hasHeadForSelectedApartment={
-              headCheck.status === "ready" &&
-              headCheck.apartmentId === String(apartmentId) &&
-              headCheck.hasHead === true
-            }
-            submitting={addingResident}
-            busy={
-              addingResident ||
-              busy ||
-              isCheckingSelectedHead ||
-              hasHeadCheckError
-            }
-            loading={loading}
-            onSubmit={onAddResident}
-            onClose={() => {
-              if (addingResident) return;
-              addDraftSeqRef.current += 1;
-              setShowAddForm(false);
-            }}
-          />
-        </>
-      )}
-
-      {pendingHeadResident && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal-card">
-            <div className="modal-heading">
-              <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
-                <h2 style={{ margin: 0 }}>Xác nhận đổi Chủ hộ</h2>
-                <span className="room-badge">{pendingHeadResident.roomNumber}</span>
+                <h2 style={{ margin: 0 }}>Sơ đồ hộ theo phòng ({householdCards.length})</h2>
+                {activeApartmentId && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={clearApartmentFilter}
+                  >
+                    Bỏ lọc
+                  </button>
+                )}
+              </div>
+              <div style={{ display: "grid", gap: "8px", maxHeight: "340px", overflowY: "auto" }}>
+                {householdCards.map((hh) => {
+                  const activeCount = hh.members.filter(
+                    (m) => m.currentStatus !== "Chuyển đi",
+                  ).length;
+                  const isFocused =
+                    activeApartmentId &&
+                    String(hh.apartmentId) === String(activeApartmentId);
+                  return (
+                    <button
+                      key={hh.roomNumber}
+                      type="button"
+                      className={isFocused ? "" : "secondary"}
+                      style={{
+                        width: "100%",
+                        justifyContent: "space-between",
+                        padding: "9px 12px",
+                        height: "auto",
+                        textAlign: "left",
+                      }}
+                      onClick={() => {
+                        if (!hh.apartmentId) return;
+                        if (isFocused) {
+                          clearApartmentFilter();
+                        } else {
+                          const next = new URLSearchParams(searchParams);
+                          next.set("apartmentId", String(hh.apartmentId));
+                          next.set("room", String(hh.roomNumber));
+                          setSearchParams(next);
+                        }
+                      }}
+                    >
+                      <span className="row-actions" style={{ gap: "8px" }}>
+                        <span className="room-badge">P.{hh.roomNumber}</span>
+                        <span style={{ fontSize: "0.82rem" }}>
+                          <strong style={{ display: "block", color: isFocused ? "#ffffff" : "var(--text-primary)" }}>
+                            {hh.headName || "Chưa có Chủ hộ"}
+                          </strong>
+                          <small style={{ color: isFocused ? "#ccfbf1" : "var(--text-muted)" }}>
+                            {activeCount} đang ở / {hh.members.length} hồ sơ
+                          </small>
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-            <p>
-              Chủ hộ hiện tại: <strong>{currentHeadName}</strong>
-              {" → "}
-              Chủ hộ mới: <strong>{confirmHeadPayload.fullName}</strong>
-            </p>
-            <p className="hint">
-              Lưu ý nghiệp vụ: Khi xác nhận, chủ hộ cũ ({currentHeadName}) sẽ
-              chuyển sang quan hệ <strong>&quot;Khác&quot;</strong>. Bạn có thể
-              bấm Sửa trên các thành viên trong hộ để cập nhật lại quan hệ với
-              chủ hộ mới nếu cần.
-            </p>
-            <div className="row-actions" style={{ marginTop: "var(--space-5)" }}>
-              <button type="button" disabled={busy} onClick={onConfirmMakeHead}>
-                {busy ? "Đang lưu…" : "Xác nhận đổi Chủ hộ"}
-              </button>
+          )}
+        </aside>
+
+        {/* Right Column: Search, Export, Forms & Resident Table */}
+        <div style={{ display: "grid", gap: "var(--space-4)", minWidth: 0 }}>
+          {activeApartmentId && (
+            <div
+              className="confirm-box"
+              role="status"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+                flexWrap: "wrap",
+                marginBottom: 0,
+              }}
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+                <span>Đang lọc riêng các nhân khẩu của</span>
+                <span className="room-badge">
+                  {activeRoomLabel || activeApartmentId}
+                </span>
+              </span>
               <button
                 type="button"
                 className="secondary"
-                onClick={() => setConfirmHeadPayload(null)}
+                onClick={clearApartmentFilter}
               >
-                Hủy
+                Xem tất cả các phòng
               </button>
             </div>
+          )}
+
+          <div className="surface-card">
+            <form className="filter-bar" onSubmit={onSearch}>
+              <label style={{ flex: 1, minWidth: 210 }}>
+                Tìm theo số phòng hoặc họ tên
+                <input
+                  value={searchInput}
+                  onChange={(event) =>
+                    setSearchDraft({
+                      syncedSearch: activeSearch,
+                      value: event.target.value,
+                    })
+                  }
+                  placeholder="Nhập số phòng (vd: 050) hoặc họ tên cần tìm"
+                />
+              </label>
+              <label>
+                Trạng thái cư trú
+                <select
+                  value={activeStatus}
+                  onChange={(event) => onStatusFilterChange(event.target.value)}
+                  disabled={loading}
+                >
+                  <option value="">Tất cả trạng thái</option>
+                  {RESIDENCY_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" disabled={loading}>
+                {loading ? "Đang tìm…" : "Tìm"}
+              </button>
+              {(activeSearch || activeApartmentId || activeStatus) && (
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={loading}
+                  onClick={clearAllFilters}
+                >
+                  Xóa lọc
+                </button>
+              )}
+            </form>
+
+            <form
+              className="toolbar"
+              onSubmit={onExport}
+              style={{
+                marginBottom: 0,
+                paddingTop: "var(--space-3)",
+                borderTop: "1px solid var(--border-hairline)",
+              }}
+            >
+              <label style={{ minWidth: 230 }}>
+                Xuất Excel theo trạng thái{" "}
+                {exportScopeParts.length > 0
+                  ? `(${exportScopeParts.join(" · ")})`
+                  : "(toàn bộ danh sách)"}
+                <select
+                  value={exportStatus}
+                  onChange={(event) =>
+                    setExportDraft({
+                      syncedStatus: activeStatus,
+                      value: event.target.value,
+                    })
+                  }
+                  disabled={exporting}
+                >
+                  {RESIDENCY_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="submit"
+                className="secondary"
+                disabled={exporting || busy || loading}
+              >
+                {exporting ? "Đang xuất…" : "Xuất Excel"}
+              </button>
+            </form>
           </div>
-        </div>
-      )}
 
-      {selectedResident && (
-        <ResidencyStatusForm
-          resident={selectedResident}
-          residencyStatus={residencyStatus}
-          setResidencyStatus={setResidencyStatus}
-          startDate={startDate}
-          setStartDate={setStartDate}
-          endDate={endDate}
-          setEndDate={setEndDate}
-          busy={busy}
-          error={residencyError}
-          onSubmit={onUpdateResidency}
-          onCancel={closeResidencyModal}
-        />
-      )}
+          {showAddForm && (
+            <div>
+              {isCheckingSelectedHead && (
+                <p className="muted" role="status">
+                  Đang kiểm tra chủ hộ của căn hộ đã chọn…
+                </p>
+              )}
+              {hasHeadCheckError && (
+                <p className="error" role="alert">
+                  {headCheck.error}{" "}
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => inspectApartmentHead(apartmentId)}
+                  >
+                    Thử lại
+                  </button>
+                </p>
+              )}
+              <AddResidentForm
+                apartments={apartments}
+                apartmentId={apartmentId}
+                onApartmentChange={(nextId) => handleApartmentSelect(nextId)}
+                fullName={fullName}
+                setFullName={setFullName}
+                nameInputRef={nameInputRef}
+                birthDate={birthDate}
+                setBirthDate={setBirthDate}
+                cccd={cccd}
+                setCccd={setCccd}
+                relationship={relationship}
+                setRelationship={setRelationship}
+                hasHeadForSelectedApartment={
+                  headCheck.status === "ready" &&
+                  headCheck.apartmentId === String(apartmentId) &&
+                  headCheck.hasHead === true
+                }
+                submitting={addingResident}
+                busy={
+                  addingResident ||
+                  busy ||
+                  isCheckingSelectedHead ||
+                  hasHeadCheckError
+                }
+                loading={loading}
+                onSubmit={onAddResident}
+                onClose={() => {
+                  if (addingResident) return;
+                  addDraftSeqRef.current += 1;
+                  setShowAddForm(false);
+                }}
+              />
+            </div>
+          )}
 
-      <h2 style={{ marginBottom: "var(--space-3)" }}>
-        Danh sách nhân khẩu ({residents.length})
-        {activeSearch ? ` · Tìm: "${activeSearch}"` : ""}
-        {activeRoomLabel ? ` · Phòng: ${activeRoomLabel}` : ""}
-        {activeStatus ? ` · Trạng thái: ${activeStatus}` : ""}
-      </h2>
-      {loading ? (
-        <div className="empty-state">
-          <p className="muted">Đang tải danh sách…</p>
-        </div>
-      ) : residents.length === 0 ? (
-        <div className="empty-state">
-          <p style={{ margin: 0 }}>Không tìm thấy hộ hoặc nhân khẩu phù hợp.</p>
-        </div>
-      ) : (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th style={{ width: "88px" }}>Phòng</th>
-                <th>Họ và tên &amp; Hồ sơ</th>
-                <th style={{ width: "130px" }}>Quan hệ</th>
-                <th className="num-col" style={{ width: "136px" }}>
-                  CCCD / Ngày sinh
-                </th>
-                <th style={{ width: "196px" }}>Trạng thái cư trú</th>
-                <th style={{ width: "260px" }}>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {residents.map((resident) => (
-                <tr key={resident.id}>
-                  <td>
-                    <span className="room-badge">{resident.roomNumber}</span>
-                  </td>
-                  <td>
-                    {editingResidentId === resident.id ? (
-                      <div style={{ display: "grid", gap: "0.4rem" }}>
-                        <input
-                          aria-label={`Họ và tên ${resident.fullName}`}
-                          value={editFullName}
-                          onChange={(e) => setEditFullName(e.target.value)}
-                          placeholder="Họ và tên"
-                        />
-                        <input
-                          type="date"
-                          aria-label={`Ngày sinh ${resident.fullName}`}
-                          max={today}
-                          value={editBirthDate}
-                          onChange={(e) => setEditBirthDate(e.target.value)}
-                        />
-                        <input
-                          aria-label={`Số CCCD/CMND ${resident.fullName}`}
-                          value={editCccd}
-                          placeholder="Số CCCD/CMND (9 hoặc 12 số)"
-                          onChange={(e) => setEditCccd(e.target.value)}
-                        />
-                      </div>
-                    ) : (
-                      <>
-                        <strong>{resident.fullName}</strong>
-                        <details>
-                          <summary className="hint" style={{ cursor: "pointer" }}>
-                            Lịch sử cư trú ({(resident.residencyHistory || []).length})
-                          </summary>
-                          <p className="hint" style={{ margin: "0.25rem 0" }}>
-                            {resident.householdHeadName && (
-                              <>
-                                Chủ hộ: <strong>{resident.householdHeadName}</strong>
-                              </>
-                            )}
-                          </p>
-                          {(resident.residencyHistory || []).length === 0 ? (
-                            <p className="muted" style={{ margin: "0.2rem 0" }}>
-                              Chưa có lịch sử biến động cư trú.
-                            </p>
+          {pendingHeadResident && (
+            <div className="modal-backdrop" role="dialog" aria-modal="true">
+              <div className="modal-card">
+                <div className="modal-heading">
+                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                    <h2 style={{ margin: 0 }}>Xác nhận đổi Chủ hộ</h2>
+                    <span className="room-badge">{pendingHeadResident.roomNumber}</span>
+                  </div>
+                </div>
+                <p>
+                  Chủ hộ hiện tại: <strong>{currentHeadName}</strong>
+                  {" → "}
+                  Chủ hộ mới: <strong>{confirmHeadPayload.fullName}</strong>
+                </p>
+                <p className="hint">
+                  Lưu ý nghiệp vụ: Khi xác nhận, chủ hộ cũ ({currentHeadName}) sẽ
+                  chuyển sang quan hệ <strong>&quot;Khác&quot;</strong>. Bạn có thể
+                  bấm Sửa trên các thành viên trong hộ để cập nhật lại quan hệ với
+                  chủ hộ mới nếu cần.
+                </p>
+                <div className="row-actions" style={{ marginTop: "var(--space-5)" }}>
+                  <button type="button" disabled={busy} onClick={onConfirmMakeHead}>
+                    {busy ? "Đang lưu…" : "Xác nhận đổi Chủ hộ"}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmHeadPayload(null)}
+                  >
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {selectedResident && (
+            <ResidencyStatusForm
+              resident={selectedResident}
+              residencyStatus={residencyStatus}
+              setResidencyStatus={setResidencyStatus}
+              startDate={startDate}
+              setStartDate={setStartDate}
+              endDate={endDate}
+              setEndDate={setEndDate}
+              busy={busy}
+              error={residencyError}
+              onSubmit={onUpdateResidency}
+              onCancel={closeResidencyModal}
+            />
+          )}
+
+          <div className="surface-card dom-res">
+            <h2 style={{ marginBottom: "var(--space-3)" }}>
+              Danh sách nhân khẩu ({residents.length})
+              {activeSearch ? ` · Tìm: "${activeSearch}"` : ""}
+              {activeRoomLabel ? ` · Phòng: ${activeRoomLabel}` : ""}
+              {activeStatus ? ` · Trạng thái: ${activeStatus}` : ""}
+            </h2>
+            {loading ? (
+              <div className="empty-state">
+                <p className="muted">Đang tải danh sách…</p>
+              </div>
+            ) : residents.length === 0 ? (
+              <div className="empty-state">
+                <p style={{ margin: 0 }}>Không tìm thấy hộ hoặc nhân khẩu phù hợp.</p>
+              </div>
+            ) : (
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style={{ width: "86px" }}>Phòng</th>
+                      <th>Họ và tên &amp; Hồ sơ</th>
+                      <th style={{ width: "126px" }}>Quan hệ</th>
+                      <th className="num-col" style={{ width: "136px" }}>
+                        CCCD / Ngày sinh
+                      </th>
+                      <th style={{ width: "188px" }}>Trạng thái cư trú</th>
+                      <th style={{ width: "248px" }}>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {residents.map((resident) => (
+                      <tr key={resident.id}>
+                        <td>
+                          <span className="room-badge">{resident.roomNumber}</span>
+                        </td>
+                        <td>
+                          {editingResidentId === resident.id ? (
+                            <div style={{ display: "grid", gap: "0.4rem" }}>
+                              <input
+                                aria-label={`Họ và tên ${resident.fullName}`}
+                                value={editFullName}
+                                onChange={(e) => setEditFullName(e.target.value)}
+                                placeholder="Họ và tên"
+                              />
+                              <input
+                                type="date"
+                                aria-label={`Ngày sinh ${resident.fullName}`}
+                                max={today}
+                                value={editBirthDate}
+                                onChange={(e) => setEditBirthDate(e.target.value)}
+                              />
+                              <input
+                                aria-label={`Số CCCD/CMND ${resident.fullName}`}
+                                value={editCccd}
+                                placeholder="Số CCCD/CMND (9 hoặc 12 số)"
+                                onChange={(e) => setEditCccd(e.target.value)}
+                              />
+                            </div>
                           ) : (
-                            <ul
-                              className="history-list"
-                              style={{ margin: "0.25rem 0" }}
-                            >
-                              {(resident.residencyHistory || []).map((item) => (
-                                <li key={item.id}>
-                                  {item.status}:{" "}
-                                  <span className="mono">
-                                    {formatRangeVN(item.startDate, item.endDate)}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
+                            <>
+                              <strong>{resident.fullName}</strong>
+                              <details>
+                                <summary className="hint" style={{ cursor: "pointer" }}>
+                                  Lịch sử cư trú ({(resident.residencyHistory || []).length})
+                                </summary>
+                                <p className="hint" style={{ margin: "0.25rem 0" }}>
+                                  {resident.householdHeadName && (
+                                    <>
+                                      Chủ hộ: <strong>{resident.householdHeadName}</strong>
+                                    </>
+                                  )}
+                                </p>
+                                {(resident.residencyHistory || []).length === 0 ? (
+                                  <p className="muted" style={{ margin: "0.2rem 0" }}>
+                                    Chưa có lịch sử biến động cư trú.
+                                  </p>
+                                ) : (
+                                  <ul
+                                    className="history-list"
+                                    style={{ margin: "0.25rem 0" }}
+                                  >
+                                    {(resident.residencyHistory || []).map((item) => (
+                                      <li key={item.id}>
+                                        {item.status}:{" "}
+                                        <span className="mono">
+                                          {formatRangeVN(item.startDate, item.endDate)}
+                                        </span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </details>
+                            </>
                           )}
-                        </details>
-                      </>
-                    )}
-                  </td>
-                  <td>
-                    {editingResidentId === resident.id ? (
-                      <select
-                        aria-label={`Quan hệ với chủ hộ của ${resident.fullName}`}
-                        value={editRelationship}
-                        onChange={(e) => setEditRelationship(e.target.value)}
-                      >
-                        {RELATIONSHIPS.filter(
-                          (rel) =>
-                            rel !== "Chủ hộ" ||
-                            resident.currentStatus !== "Chuyển đi" ||
-                            resident.relationship === "Chủ hộ",
-                        ).map((rel) => (
-                          <option key={rel} value={rel}>
-                            {rel}
-                          </option>
-                        ))}
-                      </select>
-                    ) : resident.relationship === "Chủ hộ" ? (
-                      <span className="status-badge tone-info">
-                        <span className="status-dot" aria-hidden="true" />
-                        <span>Chủ hộ</span>
-                      </span>
-                    ) : (
-                      resident.relationship
-                    )}
-                  </td>
-                  <td className="num-col">
-                    <div>{resident.cccd || "Chưa cấp"}</div>
-                    <div className="hint">{formatDateVN(resident.birthDate)}</div>
-                  </td>
-                  <td>
-                    <span
-                      className={`status-badge tone-${getResidencyTone(resident.currentStatus)}`}
-                    >
-                      <span className="status-dot" aria-hidden="true" />
-                      <span>{resident.currentStatus}</span>
-                    </span>
-                    {resident.statusStartDate && (
-                      <div className="hint mono" style={{ marginTop: 4 }}>
-                        {formatRangeVN(
-                          resident.statusStartDate,
-                          resident.statusEndDate,
-                        )}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    {editingResidentId === resident.id ? (
-                      <span className="row-actions">
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => onSaveResidentEdit(resident)}
-                        >
-                          Lưu
-                        </button>
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() => setEditingResidentId(null)}
-                        >
-                          Hủy
-                        </button>
-                      </span>
-                    ) : confirmDeleteId === resident.id ? (
-                      <span className="row-actions">
-                        <button
-                          type="button"
-                          className="danger"
-                          disabled={deletingId === resident.id}
-                          onClick={() => onDeleteResident(resident)}
-                        >
-                          {deletingId === resident.id
-                            ? "Đang xóa…"
-                            : "Xác nhận xóa"}
-                        </button>
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() => setConfirmDeleteId(null)}
-                        >
-                          Hủy
-                        </button>
-                      </span>
-                    ) : (
-                      <span className="row-actions">
-                        <button
-                          type="button"
-                          className="link"
-                          disabled={!canEdit}
-                          onClick={() => openResidencyModal(resident)}
-                        >
-                          Đổi cư trú
-                        </button>
-                        <button
-                          type="button"
-                          className="link"
-                          disabled={!canEdit}
-                          onClick={() => startEditResident(resident)}
-                        >
-                          Sửa
-                        </button>
-                        <details>
-                          <summary
-                            className="hint"
-                            style={{ cursor: "pointer" }}
+                        </td>
+                        <td>
+                          {editingResidentId === resident.id ? (
+                            <select
+                              aria-label={`Quan hệ với chủ hộ của ${resident.fullName}`}
+                              value={editRelationship}
+                              onChange={(e) => setEditRelationship(e.target.value)}
+                            >
+                              {RELATIONSHIPS.filter(
+                                (rel) =>
+                                  rel !== "Chủ hộ" ||
+                                  resident.currentStatus !== "Chuyển đi" ||
+                                  resident.relationship === "Chủ hộ",
+                              ).map((rel) => (
+                                <option key={rel} value={rel}>
+                                  {rel}
+                                </option>
+                              ))}
+                            </select>
+                          ) : resident.relationship === "Chủ hộ" ? (
+                            <span className="status-badge tone-info">
+                              <span className="status-dot" aria-hidden="true" />
+                              <span>Chủ hộ</span>
+                            </span>
+                          ) : (
+                            resident.relationship
+                          )}
+                        </td>
+                        <td className="num-col">
+                          <div>{resident.cccd || "Chưa cấp"}</div>
+                          <div className="hint">{formatDateVN(resident.birthDate)}</div>
+                        </td>
+                        <td>
+                          <span
+                            className={`status-badge tone-${getResidencyTone(resident.currentStatus)}`}
                           >
-                            Thêm ▾
-                          </summary>
-                          <div
-                            className="row-actions"
-                            style={{ marginTop: "0.35rem" }}
-                          >
-                            {resident.relationship !== "Chủ hộ" &&
-                              resident.currentStatus !== "Chuyển đi" && (
+                            <span className="status-dot" aria-hidden="true" />
+                            <span>{resident.currentStatus}</span>
+                          </span>
+                          {resident.statusStartDate && (
+                            <div className="hint mono" style={{ marginTop: 4 }}>
+                              {formatRangeVN(
+                                resident.statusStartDate,
+                                resident.statusEndDate,
+                              )}
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          {editingResidentId === resident.id ? (
+                            <span className="row-actions">
                               <button
                                 type="button"
-                                className="link"
-                                disabled={!canEdit || busy}
-                                onClick={() => {
-                                  setActionFilterKey(filterKey);
-                                  setConfirmDeleteId(null);
-                                  setEditingResidentId(null);
-                                  setConfirmHeadPayload({
-                                    resident,
-                                    fullName: resident.fullName,
-                                    birthDate: resident.birthDate,
-                                    cccd: resident.cccd || "",
-                                  });
-                                }}
+                                disabled={busy}
+                                onClick={() => onSaveResidentEdit(resident)}
                               >
-                                Đặt chủ hộ
+                                Lưu
                               </button>
-                            )}
-                            {resident.currentStatus !== "Chuyển đi" && (
+                              <button
+                                type="button"
+                                className="secondary"
+                                onClick={() => setEditingResidentId(null)}
+                              >
+                                Hủy
+                              </button>
+                            </span>
+                          ) : confirmDeleteId === resident.id ? (
+                            <span className="row-actions">
+                              <button
+                                type="button"
+                                className="danger"
+                                disabled={deletingId === resident.id}
+                                onClick={() => onDeleteResident(resident)}
+                              >
+                                {deletingId === resident.id
+                                  ? "Đang xóa…"
+                                  : "Xác nhận xóa"}
+                              </button>
+                              <button
+                                type="button"
+                                className="secondary"
+                                onClick={() => setConfirmDeleteId(null)}
+                              >
+                                Hủy
+                              </button>
+                            </span>
+                          ) : (
+                            <span className="row-actions">
                               <button
                                 type="button"
                                 className="link"
                                 disabled={!canEdit}
-                                onClick={() =>
-                                  navigate(
-                                    `/resident-accounts?residentId=${resident.id}&room=${encodeURIComponent(resident.roomNumber)}`,
-                                  )
-                                }
+                                onClick={() => openResidencyModal(resident)}
                               >
-                                Cấp TK
+                                Đổi cư trú
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              className="danger"
-                              disabled={!canEdit}
-                              onClick={() => {
-                                setActionFilterKey(filterKey);
-                                setConfirmHeadPayload(null);
-                                setEditingResidentId(null);
-                                setConfirmDeleteId(resident.id);
-                              }}
-                            >
-                              Xóa
-                            </button>
-                          </div>
-                        </details>
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                              <button
+                                type="button"
+                                className="link"
+                                disabled={!canEdit}
+                                onClick={() => startEditResident(resident)}
+                              >
+                                Sửa
+                              </button>
+                              <details>
+                                <summary
+                                  className="hint"
+                                  style={{ cursor: "pointer" }}
+                                >
+                                  Thêm ▾
+                                </summary>
+                                <div
+                                  className="row-actions"
+                                  style={{ marginTop: "0.35rem" }}
+                                >
+                                  {resident.relationship !== "Chủ hộ" &&
+                                    resident.currentStatus !== "Chuyển đi" && (
+                                      <button
+                                        type="button"
+                                        className="link"
+                                        disabled={!canEdit || busy}
+                                        onClick={() => {
+                                          setActionFilterKey(filterKey);
+                                          setConfirmDeleteId(null);
+                                          setEditingResidentId(null);
+                                          setConfirmHeadPayload({
+                                            resident,
+                                            fullName: resident.fullName,
+                                            birthDate: resident.birthDate,
+                                            cccd: resident.cccd || "",
+                                          });
+                                        }}
+                                      >
+                                        Đặt chủ hộ
+                                      </button>
+                                    )}
+                                  {resident.currentStatus !== "Chuyển đi" && (
+                                    <button
+                                      type="button"
+                                      className="link"
+                                      disabled={!canEdit}
+                                      onClick={() =>
+                                        navigate(
+                                          `/resident-accounts?residentId=${resident.id}&room=${encodeURIComponent(resident.roomNumber)}`,
+                                        )
+                                      }
+                                    >
+                                      Cấp TK
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="danger"
+                                    disabled={!canEdit}
+                                    onClick={() => {
+                                      setActionFilterKey(filterKey);
+                                      setConfirmHeadPayload(null);
+                                      setEditingResidentId(null);
+                                      setConfirmDeleteId(resident.id);
+                                    }}
+                                  >
+                                    Xóa
+                                  </button>
+                                </div>
+                              </details>
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

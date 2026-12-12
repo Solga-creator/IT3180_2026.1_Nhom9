@@ -10,6 +10,7 @@ import {
   todayIsoDate,
 } from "../utils/format.js";
 import { Feedback, Pager, Modal } from "../components/billing/FinancialUI.jsx";
+import { Icon } from "../components/ui/Icons.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 
 export default function FeeRatesAndCampaignsPage() {
@@ -20,6 +21,8 @@ export default function FeeRatesAndCampaignsPage() {
   const [refresh, setRefresh] = useState(0);
   const [ratePage, setRatePage] = useState(1);
   const [campaignPage, setCampaignPage] = useState(1);
+  const [simService, setSimService] = useState(6000);
+  const [simMgmt, setSimMgmt] = useState(7500);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [modalError, setModalError] = useState("");
@@ -31,6 +34,10 @@ export default function FeeRatesAndCampaignsPage() {
     `/api/campaigns?page=${campaignPage}`,
     refresh,
   );
+
+  const latestRate = rates.data?.items?.[0];
+  const activeService = Number(latestRate?.serviceUnitPrice ?? simService);
+  const activeMgmt = Number(latestRate?.managementUnitPrice ?? simMgmt);
 
   async function save(event, path, method, values, setErr = setError) {
     event.preventDefault();
@@ -52,13 +59,26 @@ export default function FeeRatesAndCampaignsPage() {
 
   return (
     <section>
-      <div className="page-header">
+      <div className="page-header dom-pay">
         <div>
-          <h1 className="page-title">Đơn giá & Quỹ tự nguyện</h1>
-          <p className="page-subtitle">
-            Cấu hình đơn giá dịch vụ, quản lý theo thời điểm hiệu lực và quản lý
-            các đợt vận động đóng góp.
-          </p>
+          <div className="page-header-title-row">
+            <span className="domain-icon-box dom-pay">
+              <Icon name="coins" size={20} />
+            </span>
+            <div>
+              <h1 className="page-title">Đơn giá m² &amp; Quỹ tự nguyện</h1>
+              <p className="page-subtitle">
+                Thiết lập biểu giá dịch vụ, quản lý tính trên diện tích căn hộ và
+                điều phối các đợt vận động quỹ cộng đồng.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="page-actions">
+          <span className="domain-pill dom-apt">
+            <Icon name="floorPlan" size={13} />
+            Hiện hành: {formatVnd(activeService + activeMgmt)} / m²
+          </span>
         </div>
       </div>
 
@@ -67,11 +87,38 @@ export default function FeeRatesAndCampaignsPage() {
         message={message}
       />
 
+      {/* Visual Apartment Fee Simulator Strip */}
+      <div className="kpi-grid">
+        {[
+          { label: "Căn 1PN mẫu · 60 m²", area: 60, domain: "dom-apt" },
+          { label: "Căn 2PN mẫu · 75,5 m²", area: 75.5, domain: "dom-bill" },
+          { label: "Căn góc 3PN · 95 m²", area: 95, domain: "featured" },
+        ].map((sample) => {
+          const total = Math.round(sample.area * simService) + Math.round(sample.area * simMgmt);
+          return (
+            <div
+              key={sample.label}
+              className={`kpi-card ${sample.domain === "featured" ? "featured" : sample.domain}`}
+            >
+              <div className="kpi-card-top">
+                <span className="kpi-label">{sample.label}</span>
+                <Icon name="building" size={16} />
+              </div>
+              <span className="kpi-value">{formatVnd(total)} / tháng</span>
+              <small className="mono">
+                DV {formatVnd(Math.round(sample.area * simService))} + QL{" "}
+                {formatVnd(Math.round(sample.area * simMgmt))}
+              </small>
+            </div>
+          );
+        })}
+      </div>
+
       {(canPrice || canCampaign) && (
-        <div className="two-col" style={{ marginBottom: "var(--space-6)" }}>
+        <div className="side-by-side-balanced" style={{ marginBottom: "var(--space-6)" }}>
           {canPrice && (
             <form
-              className="surface-card financial-form"
+              className="surface-card financial-form dom-bill"
               style={{ margin: 0 }}
               onSubmit={async (e) => {
                 const form = e.currentTarget;
@@ -88,7 +135,15 @@ export default function FeeRatesAndCampaignsPage() {
                 }
               }}
             >
-              <h2>Chốt đơn giá</h2>
+              <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-2)" }}>
+                <span className="domain-icon-box dom-bill" style={{ width: 34, height: 34 }}>
+                  <Icon name="invoice" size={17} />
+                </span>
+                <div>
+                  <h2 style={{ margin: 0 }}>Chốt đơn giá trên m²</h2>
+                  <small>Mô phỏng trực tiếp lên 3 cỡ căn hộ phía trên</small>
+                </div>
+              </div>
               <fieldset disabled={busy}>
                 <div className="form-row-2">
                   <label>
@@ -100,6 +155,7 @@ export default function FeeRatesAndCampaignsPage() {
                       max="16500"
                       step="1"
                       defaultValue="6000"
+                      onChange={(e) => setSimService(Number(e.target.value) || 0)}
                       required
                     />
                   </label>
@@ -112,6 +168,7 @@ export default function FeeRatesAndCampaignsPage() {
                       max="9999999999"
                       step="1"
                       defaultValue="7500"
+                      onChange={(e) => setSimMgmt(Number(e.target.value) || 0)}
                       required
                     />
                   </label>
@@ -130,7 +187,10 @@ export default function FeeRatesAndCampaignsPage() {
                   <input name="note" maxLength={255} />
                 </label>
                 <div style={{ marginTop: "var(--space-2)" }}>
-                  <button type="submit">Chốt giá</button>
+                  <button type="submit">
+                    <Icon name="check" size={16} />
+                    <span>Chốt giá</span>
+                  </button>
                 </div>
               </fieldset>
               <p className="hint" style={{ marginTop: "var(--space-3)", marginBottom: 0 }}>
@@ -142,7 +202,7 @@ export default function FeeRatesAndCampaignsPage() {
 
           {canCampaign && (
             <form
-              className="surface-card financial-form"
+              className="surface-card financial-form dom-pay"
               style={{ margin: 0 }}
               onSubmit={async (e) => {
                 const form = e.currentTarget;
@@ -157,7 +217,15 @@ export default function FeeRatesAndCampaignsPage() {
                 if (ok) form.reset();
               }}
             >
-              <h2>Tạo đợt vận động</h2>
+              <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-2)" }}>
+                <span className="domain-icon-box dom-pay" style={{ width: 34, height: 34 }}>
+                  <Icon name="heart" size={17} />
+                </span>
+                <div>
+                  <h2 style={{ margin: 0 }}>Tạo đợt vận động tự nguyện</h2>
+                  <small>Phát động quỹ khuyến học, từ thiện, vì người nghèo…</small>
+                </div>
+              </div>
               <fieldset disabled={busy}>
                 <label>
                   Tên đợt
@@ -198,7 +266,10 @@ export default function FeeRatesAndCampaignsPage() {
                   <textarea name="description" maxLength={2000} />
                 </label>
                 <div style={{ marginTop: "var(--space-2)" }}>
-                  <button type="submit">Tạo đợt</button>
+                  <button type="submit">
+                    <Icon name="plus" size={16} />
+                    <span>Tạo đợt</span>
+                  </button>
                 </div>
               </fieldset>
             </form>
@@ -206,109 +277,132 @@ export default function FeeRatesAndCampaignsPage() {
         </div>
       )}
 
-      <h2>Lịch sử đơn giá</h2>
-      {rates.loading ? (
-        <p className="muted">Đang tải lịch sử đơn giá…</p>
-      ) : !rates.data?.items.length ? (
-        <div className="empty-state" style={{ marginBottom: "var(--space-6)" }}>
-          Chưa có cấu hình đơn giá nào.
-        </div>
-      ) : (
-        <>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Hiệu lực từ</th>
-                  <th className="num-col">Dịch vụ/m²</th>
-                  <th className="num-col">Quản lý/m²</th>
-                  <th>Ghi chú</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rates.data.items.map((r) => (
-                  <tr key={r.id}>
-                    <td className="mono">{r.effectiveFrom}</td>
-                    <td className="num-col">{formatVnd(r.serviceUnitPrice)}</td>
-                    <td className="num-col">
-                      {formatVnd(r.managementUnitPrice)}
-                    </td>
-                    <td>{r.note || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* Side-by-Side Histories: Rate Timeline + Voluntary Campaigns */}
+      <div className="side-by-side-balanced">
+        <div className="surface-card dom-bill">
+          <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-3)" }}>
+            <span className="domain-icon-box dom-bill" style={{ width: 34, height: 34 }}>
+              <Icon name="history" size={17} />
+            </span>
+            <div>
+              <h2 style={{ margin: 0 }}>Lịch sử đơn giá</h2>
+              <small>Các mốc biểu giá đã áp dụng theo ngày hiệu lực</small>
+            </div>
           </div>
-          <Pager pagination={rates.data?.pagination} onPage={setRatePage} />
-        </>
-      )}
 
-      <h2 style={{ marginTop: "var(--space-6)" }}>Các đợt vận động</h2>
-      {campaigns.loading ? (
-        <p className="muted">Đang tải các đợt vận động…</p>
-      ) : !campaigns.data?.items.length ? (
-        <div className="empty-state">Chưa có đợt vận động nào.</div>
-      ) : (
-        <>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Đợt / Quỹ</th>
-                  <th>Thời gian</th>
-                  <th>Trạng thái</th>
-                  <th className="num-col">Đã đóng góp</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {campaigns.data.items.map((c) => {
-                  const badge = getCampaignBadgeMeta(c);
-                  return (
-                  <tr key={c.id}>
-                    <td>
-                      <strong>{c.name}</strong>
-                      <small>{formatFundName(c.fundCode)}</small>
-                    </td>
-                    <td className="mono" style={{ whiteSpace: "nowrap" }}>
-                      {formatDateVN(c.startDate)} — {formatDateVN(c.endDate)}
-                    </td>
-                    <td>
-                      <StatusBadge
-                        status={badge.status}
-                        label={badge.label}
-                        tone={badge.tone}
-                      />
-                    </td>
-                    <td className="num-col">
-                      {formatVnd(c.totalContributed)}
-                    </td>
-                    <td>
-                      {canCampaign && c.status === "OPEN" && (
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() => {
-                            setModalError("");
-                            setClosing(c);
-                          }}
-                        >
-                          Đóng đợt
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          {rates.loading ? (
+            <p className="muted">Đang tải lịch sử đơn giá…</p>
+          ) : !rates.data?.items.length ? (
+            <div className="empty-state">Chưa có cấu hình đơn giá nào.</div>
+          ) : (
+            <>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Hiệu lực từ</th>
+                      <th className="num-col">Dịch vụ/m²</th>
+                      <th className="num-col">Quản lý/m²</th>
+                      <th>Ghi chú</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rates.data.items.map((r) => (
+                      <tr key={r.id}>
+                        <td className="mono">{r.effectiveFrom}</td>
+                        <td className="num-col">{formatVnd(r.serviceUnitPrice)}</td>
+                        <td className="num-col">
+                          {formatVnd(r.managementUnitPrice)}
+                        </td>
+                        <td>{r.note || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pager pagination={rates.data?.pagination} onPage={setRatePage} />
+            </>
+          )}
+        </div>
+
+        <div className="surface-card dom-pay">
+          <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-3)" }}>
+            <span className="domain-icon-box dom-pay" style={{ width: 34, height: 34 }}>
+              <Icon name="coins" size={17} />
+            </span>
+            <div>
+              <h2 style={{ margin: 0 }}>Các đợt vận động</h2>
+              <small>Tổng quỹ tiếp nhận và trạng thái đóng/mở</small>
+            </div>
           </div>
-          <Pager
-            pagination={campaigns.data?.pagination}
-            onPage={setCampaignPage}
-          />
-        </>
-      )}
+
+          {campaigns.loading ? (
+            <p className="muted">Đang tải các đợt vận động…</p>
+          ) : !campaigns.data?.items.length ? (
+            <div className="empty-state">Chưa có đợt vận động nào.</div>
+          ) : (
+            <>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Đợt / Quỹ</th>
+                      <th>Thời gian</th>
+                      <th>Trạng thái</th>
+                      <th className="num-col">Đã đóng góp</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {campaigns.data.items.map((c) => {
+                      const badge = getCampaignBadgeMeta(c);
+                      return (
+                        <tr key={c.id}>
+                          <td>
+                            <strong>{c.name}</strong>
+                            <small>{formatFundName(c.fundCode)}</small>
+                          </td>
+                          <td className="mono" style={{ whiteSpace: "nowrap" }}>
+                            {formatDateVN(c.startDate)} — {formatDateVN(c.endDate)}
+                          </td>
+                          <td>
+                            <StatusBadge
+                              status={badge.status}
+                              label={badge.label}
+                              tone={badge.tone}
+                            />
+                          </td>
+                          <td className="num-col">
+                            <strong>{formatVnd(c.totalContributed)}</strong>
+                          </td>
+                          <td>
+                            {canCampaign && c.status === "OPEN" && (
+                              <button
+                                type="button"
+                                className="secondary"
+                                onClick={() => {
+                                  setModalError("");
+                                  setClosing(c);
+                                }}
+                              >
+                                Đóng đợt
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <Pager
+                pagination={campaigns.data?.pagination}
+                onPage={setCampaignPage}
+              />
+            </>
+          )}
+        </div>
+      </div>
 
       {closing && (
         <Modal

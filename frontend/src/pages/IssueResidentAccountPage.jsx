@@ -46,6 +46,11 @@ export default function IssueResidentAccountPage() {
       ? String(filteredCandidates[0].id)
       : "";
 
+  const selectedPerson =
+    filteredCandidates.find(
+      (person) => String(person.id) === String(effectiveResidentId),
+    ) || null;
+
   async function load() {
     const [people, issued] = await Promise.all([
       api("/api/resident-accounts/candidates"),
@@ -181,12 +186,32 @@ export default function IssueResidentAccountPage() {
 
   return (
     <section>
-      <div className="page-header">
+      <div className="page-header dom-res">
         <div>
-          <h1 className="page-title">Tài khoản cư dân</h1>
-          <p className="page-subtitle">
-            Phê duyệt yêu cầu cư dân tự đăng ký và cấp tài khoản tra cứu nghĩa vụ phí theo hộ.
-          </p>
+          <div className="page-header-title-row">
+            <span className="domain-icon-box dom-res">
+              <Icon name="idCard" size={20} />
+            </span>
+            <div>
+              <h1 className="page-title">Thẻ &amp; Tài khoản cư dân</h1>
+              <p className="page-subtitle">
+                Phê duyệt yêu cầu cư dân tự đăng ký và phát hành thẻ tài khoản
+                truy cập cổng &ldquo;Căn hộ của tôi&rdquo;.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="page-actions">
+          <span className="domain-pill dom-res">
+            <Icon name="userCheck" size={13} />
+            Đang hoạt động: {activeAccounts.length}
+          </span>
+          {pendingAccounts.length > 0 && (
+            <span className="domain-pill dom-bill">
+              <Icon name="clock" size={13} />
+              Chờ duyệt: {pendingAccounts.length}
+            </span>
+          )}
         </div>
       </div>
 
@@ -203,25 +228,27 @@ export default function IssueResidentAccountPage() {
 
       {pendingAccounts.length > 0 && (
         <div
-          className="surface-card"
+          className="surface-card dom-bill"
           style={{
-            marginBottom: "var(--space-6)",
-            borderColor: "rgba(217, 119, 6, 0.35)",
+            marginBottom: "var(--space-5)",
+            borderColor: "rgba(217, 119, 6, 0.38)",
           }}
         >
           <div
+            className="row-actions"
             style={{
-              display: "flex",
-              alignItems: "center",
               justifyContent: "space-between",
-              gap: "var(--space-3)",
-              flexWrap: "wrap",
               marginBottom: "var(--space-3)",
             }}
           >
-            <h2 style={{ margin: 0 }}>
-              Yêu cầu tự đăng ký chờ duyệt ({pendingAccounts.length})
-            </h2>
+            <div className="row-actions" style={{ gap: "10px" }}>
+              <span className="domain-icon-box dom-bill" style={{ width: 34, height: 34 }}>
+                <Icon name="clock" size={17} />
+              </span>
+              <h2 style={{ margin: 0 }}>
+                Yêu cầu tự đăng ký chờ duyệt ({pendingAccounts.length})
+              </h2>
+            </div>
             <StatusBadge status="PENDING" label="Chờ phê duyệt" />
           </div>
           <div className="table-scroll">
@@ -308,11 +335,20 @@ export default function IssueResidentAccountPage() {
         </div>
       )}
 
-      <div className="split-aside">
-        <div>
-          <h2 style={{ marginBottom: "var(--space-3)" }}>
-            Tài khoản cư dân đang hoạt động ({activeAccounts.length})
-          </h2>
+      <div className="side-by-side-reverse">
+        <div className="surface-card dom-res">
+          <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-3)" }}>
+            <span className="domain-icon-box dom-res" style={{ width: 34, height: 34 }}>
+              <Icon name="users" size={17} />
+            </span>
+            <div>
+              <h2 style={{ margin: 0 }}>
+                Tài khoản cư dân đang hoạt động ({activeAccounts.length})
+              </h2>
+              <small>Danh sách cư dân đã có quyền tra cứu thông tin hộ &amp; hóa đơn</small>
+            </div>
+          </div>
+
           {loading ? (
             <div className="empty-state">
               <p className="muted">Đang tải danh sách tài khoản cư dân…</p>
@@ -403,88 +439,131 @@ export default function IssueResidentAccountPage() {
           )}
         </div>
 
-        <form className="surface-card" onSubmit={onSubmit}>
-          <h2>Cấp tài khoản cư dân</h2>
-          <p className="hint">
-            Chọn nhân khẩu chưa có tài khoản để cấp trực tiếp quyền đăng nhập cổng cư dân.
-          </p>
-          <label>
-            Tìm nhanh nhân khẩu theo tên hoặc số phòng
-            <input
-              value={candidateFilter}
-              onChange={(event) => {
-                const nextKw = event.target.value;
-                setCandidateFilter(nextKw);
-                const matches = nextKw.trim()
-                  ? candidates.filter((p) => {
-                      const kw = nextKw.trim().toLowerCase();
-                      return (
-                        String(p.fullName).toLowerCase().includes(kw) ||
-                        String(p.roomNumber).toLowerCase().includes(kw)
-                      );
-                    })
-                  : candidates;
-                if (matches[0]) {
-                  setResidentId(String(matches[0].id));
-                }
-              }}
-              placeholder="Gõ số phòng (vd: 050) hoặc tên"
-            />
-          </label>
-          <label>
-            Nhân khẩu ({filteredCandidates.length} người phù hợp)
-            <select
-              value={effectiveResidentId}
-              onChange={(event) => setResidentId(event.target.value)}
-              required
-              disabled={filteredCandidates.length === 0}
+        <aside style={{ display: "grid", gap: "var(--space-4)" }}>
+          {/* Visual Digital Resident Keycard Preview */}
+          <div className="access-keycard">
+            <div
+              className="row-actions"
+              style={{ justifyContent: "space-between", marginBottom: "14px" }}
             >
-              {filteredCandidates.length === 0 ? (
-                <option value="">
-                  Không có nhân khẩu chưa cấp tài khoản khớp bộ lọc
-                </option>
-              ) : (
-                filteredCandidates.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    Phòng {person.roomNumber} · {person.fullName} (
-                    {person.relationship})
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
-          <label>
-            Tên đăng nhập
-            <input
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder="Ví dụ: p101_an"
-              autoComplete="off"
-              required
-            />
-          </label>
-          <label>
-            Mật khẩu khởi tạo
-            <PasswordInput
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Tối thiểu 6 ký tự"
-              autoComplete="new-password"
-              required
-              minLength={6}
-            />
-          </label>
-          <div style={{ marginTop: "var(--space-4)" }}>
-            <button
-              type="submit"
-              disabled={!canEdit || busy || !effectiveResidentId}
-              style={{ width: "100%" }}
-            >
-              <Icon name="userPlus" size={16} />
-              {busy ? "Đang cấp…" : "Cấp tài khoản"}
-            </button>
+              <div className="keycard-chip" aria-hidden="true" />
+              <span className="mono" style={{ fontSize: "0.74rem", color: "#99f6e4" }}>
+                BLUEMOON RESIDENT PASS
+              </span>
+            </div>
+            <div style={{ marginBottom: "12px" }}>
+              <small style={{ color: "rgba(226,238,248,0.72)" }}>Chủ thẻ dự kiến</small>
+              <h3 style={{ margin: "2px 0 4px", fontSize: "1.1rem" }}>
+                {selectedPerson ? selectedPerson.fullName : "Chọn nhân khẩu bên dưới"}
+              </h3>
+              <div className="row-actions" style={{ justifyContent: "space-between" }}>
+                <span className="mono" style={{ fontSize: "0.82rem", color: "#bae6fd" }}>
+                  @{username || "ten_dang_nhap"}
+                </span>
+                {selectedPerson && (
+                  <span
+                    className="room-badge"
+                    style={{
+                      background: "rgba(45,212,191,0.18)",
+                      color: "#ffffff",
+                      borderColor: "rgba(45,212,191,0.4)",
+                    }}
+                  >
+                    P.{selectedPerson.roomNumber}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-        </form>
+
+          <form className="surface-card dom-res" onSubmit={onSubmit}>
+            <div className="row-actions" style={{ gap: "8px", marginBottom: "6px" }}>
+              <span className="domain-icon-box dom-res" style={{ width: 32, height: 32 }}>
+                <Icon name="userPlus" size={16} />
+              </span>
+              <h2 style={{ margin: 0 }}>Cấp tài khoản cư dân</h2>
+            </div>
+            <p className="hint">
+              Chọn nhân khẩu chưa có tài khoản để cấp trực tiếp quyền đăng nhập cổng cư dân.
+            </p>
+            <label>
+              Tìm nhanh nhân khẩu theo tên hoặc số phòng
+              <input
+                value={candidateFilter}
+                onChange={(event) => {
+                  const nextKw = event.target.value;
+                  setCandidateFilter(nextKw);
+                  const matches = nextKw.trim()
+                    ? candidates.filter((p) => {
+                        const kw = nextKw.trim().toLowerCase();
+                        return (
+                          String(p.fullName).toLowerCase().includes(kw) ||
+                          String(p.roomNumber).toLowerCase().includes(kw)
+                        );
+                      })
+                    : candidates;
+                  if (matches[0]) {
+                    setResidentId(String(matches[0].id));
+                  }
+                }}
+                placeholder="Gõ số phòng (vd: 050) hoặc tên"
+              />
+            </label>
+            <label>
+              Nhân khẩu ({filteredCandidates.length} người phù hợp)
+              <select
+                value={effectiveResidentId}
+                onChange={(event) => setResidentId(event.target.value)}
+                required
+                disabled={filteredCandidates.length === 0}
+              >
+                {filteredCandidates.length === 0 ? (
+                  <option value="">
+                    Không có nhân khẩu chưa cấp tài khoản khớp bộ lọc
+                  </option>
+                ) : (
+                  filteredCandidates.map((person) => (
+                    <option key={person.id} value={person.id}>
+                      Phòng {person.roomNumber} · {person.fullName} (
+                      {person.relationship})
+                    </option>
+                  ))
+                )}
+              </select>
+            </label>
+            <label>
+              Tên đăng nhập
+              <input
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder="Ví dụ: p101_an"
+                autoComplete="off"
+                required
+              />
+            </label>
+            <label>
+              Mật khẩu khởi tạo
+              <PasswordInput
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Tối thiểu 6 ký tự"
+                autoComplete="new-password"
+                required
+                minLength={6}
+              />
+            </label>
+            <div style={{ marginTop: "var(--space-4)" }}>
+              <button
+                type="submit"
+                disabled={!canEdit || busy || !effectiveResidentId}
+                style={{ width: "100%" }}
+              >
+                <Icon name="userPlus" size={16} />
+                {busy ? "Đang cấp…" : "Cấp tài khoản"}
+              </button>
+            </div>
+          </form>
+        </aside>
       </div>
     </section>
   );
