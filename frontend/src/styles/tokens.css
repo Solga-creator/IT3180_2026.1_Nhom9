@@ -1,0 +1,95 @@
+:root {
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Cool Mineral Ledger Surfaces */
+  --bg-canvas: #f1f5f8;
+  --bg-sidebar: #102332;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f7f9fb;
+  --bg-raised: #e8eef4;
+  --border-hairline: #dce4ed;
+  --border-strong: #c1cedb;
+
+  /* Dark Architectural Sidebar Plane */
+  --sidebar-bg: #102332;
+  --sidebar-bg-elevated: #173044;
+  --sidebar-border: rgba(226, 236, 245, 0.1);
+  --sidebar-text: #cbd8e6;
+  --sidebar-text-muted: #829ab1;
+  --sidebar-active-bg: rgba(45, 212, 191, 0.14);
+  --sidebar-active-text: #ffffff;
+  --sidebar-active-bar: #2dd4bf;
+
+  /* 3 Text Roles (WCAG 2.2 AA >= 4.5:1 on light surfaces) */
+  --text-primary: #132330;
+  --text-secondary: #485b6d;
+  --text-muted: #586b7e;
+
+  /* Brand & Action Accent — BlueMoon Mineral Teal + Deep Slate */
+  --accent: #0f6a73;
+  --accent-hover: #0b5259;
+  --accent-subtle: #e5f3f3;
+  --accent-border: rgba(15, 106, 115, 0.25);
+  --ink-strong: #102332;
+
+  /* Semantic Toned Colors (text / bg / dot) */
+  --tone-positive-text: #136339;
+  --tone-positive-bg: #e7f6ee;
+  --tone-positive-dot: #16a34a;
+
+  --tone-warning-text: #8a4b08;
+  --tone-warning-bg: #fef4e6;
+  --tone-warning-dot: #d97706;
+
+  --tone-danger-text: #991b1b;
+  --tone-danger-bg: #feecec;
+  --tone-danger-dot: #dc2626;
+
+  --tone-info-text: #155278;
+  --tone-info-bg: #e8f3fa;
+  --tone-info-dot: #0284c7;
+
+  --tone-neutral-text: #3b4c5c;
+  --tone-neutral-bg: #eaf0f5;
+  --tone-neutral-dot: #66788a;
+
+  /* Precision Architectural Radii */
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  /* Layered Structural Depth & Accessible Focus Ring */
+  --shadow-sm: 0 1px 2px rgba(16, 35, 50, 0.05);
+  --shadow-md: 0 6px 18px rgba(16, 35, 50, 0.07);
+  --shadow-lg: 0 16px 40px rgba(16, 35, 50, 0.16);
+  --focus-ring: 0 0 0 3px rgba(15, 106, 115, 0.18);
+
+  /* Typography */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+
+  /* Layout & Intrinsic Sizing Caps */
+  --sidebar-width: 248px;
+  --workspace-max: 1140px;
+  --form-card-max: 536px;
+  --form-card-wide-max: 720px;
+  --control-max: 496px;
+  --control-compact-max: 242px;
+  --filter-control-max: 340px;
+}

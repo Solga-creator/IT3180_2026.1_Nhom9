@@ -67,3 +67,15 @@ test("US-001 Validation: Diện tích bắt buộc phải lớn hơn 0 m²", () 
     "Diện tích căn hộ phải lớn hơn 0 m².",
   );
 });
+
+test("US-001 Validation: Chặn diện tích quá nhỏ (<0.01), quá 2 chữ số thập phân hoặc vượt giới hạn DECIMAL(10,2)", () => {
+  assert.equal(validateApartmentInput("050", 0.01), null);
+  assert.equal(validateApartmentInput("050", "99999999.99"), null);
+  for (const bad of [0.004, "0.004", "1e-5", "60.123", 100000000, "100000000"]) {
+    assert.notEqual(
+      validateApartmentInput("050", bad),
+      null,
+      `Expected ${bad} to be rejected`,
+    );
+  }
+});

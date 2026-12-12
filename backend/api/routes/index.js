@@ -1,3 +1,4 @@
+import sprint2Routes from "./sprint2Routes.js";
 import { Router } from "express";
 import accountRoutes from "./accountRoutes.js";
 import apartmentRoutes from "./apartmentRoutes.js";
@@ -12,5 +13,7 @@ router.use("/accounts", accountRoutes);
 router.use("/apartments", apartmentRoutes);
 router.use("/resident-accounts", residentAccountRoutes);
 router.use("/residents", residentRoutes);
+
+router.use(sprint2Routes);
 
 export default router;

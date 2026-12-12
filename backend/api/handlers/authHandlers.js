@@ -3,6 +3,7 @@ import {
   login as authenticate,
   saveProfile as updateProfile,
 } from "../../services/authService.js";
+import { hasTemporaryPassword } from "../../middlewares/auth.js";
 
 export async function login(req, res) {
   const result = await authenticate(
@@ -24,6 +25,13 @@ export function currentUser(req, res) {
 }
 
 export async function saveProfile(req, res) {
+  if (hasTemporaryPassword(req.user)) {
+    return res.status(403).json({
+      success: false,
+      message:
+        "Vui lòng đổi mật khẩu tạm thời trước khi thực hiện thao tác này.",
+    });
+  }
   if (req.user.role === "RESIDENT") {
     return res.status(403).json({
       success: false,
@@ -38,9 +46,10 @@ export async function saveProfile(req, res) {
 }
 
 export async function changePassword(req, res) {
-  await updatePassword(req.user.id, req.body);
+  const result = await updatePassword(req.user.id, req.body);
   return res.json({
     success: true,
     message: "Đổi mật khẩu thành công.",
+    ...(result || {}),
   });
 }

@@ -1,0 +1,157 @@
+export function buildQuery(input = {}) {
+  const q = new URLSearchParams();
+  for (const [key, value] of Object.entries(input))
+    if (value !== undefined && value !== null && value !== "")
+      q.set(key, String(value));
+  return q.toString();
+}
+
+export function pendingKey(actorId, kind) {
+  return `bluemoon.pending.${actorId}.${kind}`;
+}
+
+export function shouldClearPendingIntent(status) {
+  return [400, 404, 422].includes(Number(status));
+}
+
+function safeStorage(name) {
+  try {
+    const store = globalThis?.[name];
+    if (store && typeof store.getItem === "function") return store;
+  } catch {
+    // Ignore storage access errors
+  }
+  return null;
+}
+
+export function defaultIntentStorage() {
+  const local = safeStorage("localStorage");
+  const session = safeStorage("sessionStorage");
+  return {
+    getItem(key) {
+      try {
+        const fromLocal = local?.getItem(key);
+        if (fromLocal !== null && fromLocal !== undefined) return fromLocal;
+      } catch {
+        // Fall back to sessionStorage
+      }
+      try {
+        const fromSession = session?.getItem(key);
+        return fromSession ?? null;
+      } catch {
+        return null;
+      }
+    },
+    setItem(key, value) {
+      try {
+        local?.setItem(key, value);
+      } catch {
+        // Ignore storage write errors
+      }
+      try {
+        session?.setItem(key, value);
+      } catch {
+        // Ignore storage write errors
+      }
+    },
+    removeItem(key) {
+      try {
+        local?.removeItem(key);
+      } catch {
+        // Ignore storage remove errors
+      }
+      try {
+        session?.removeItem(key);
+      } catch {
+        // Ignore storage remove errors
+      }
+    },
+  };
+}
+
+export function readIntent(storage, key) {
+  if (!storage || !key) return null;
+  try {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      !parsed.payload ||
+      typeof parsed.payload !== "object" ||
+      typeof parsed.payload.idempotencyKey !== "string" ||
+      !parsed.payload.idempotencyKey.trim()
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveIntent(storage, key, intent) {
+  if (!storage || !key) return;
+  try {
+    storage.setItem(key, JSON.stringify(intent));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+export function clearIntent(storage, key) {
+  if (!storage || !key) return;
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Ignore storage remove errors
+  }
+}
+
+function generateUuidV4() {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function createIntent(payload, randomUUID = generateUuidV4) {
+  return { payload: { ...payload, idempotencyKey: randomUUID() } };
+}
+
+export function integerAmount(value) {
+  if (
+    !/^\d+$/.test(String(value)) ||
+    !Number.isSafeInteger(Number(value)) ||
+    Number(value) <= 0 ||
+    Number(value) > 99999999999999
+  )
+    throw new Error("Nhập số nguyên đồng lớn hơn 0.");
+  return Number(value);
+}
+
+export function paymentAllocation(bill, amount) {
+  const service = Math.min(
+    amount,
+    Math.max(0, bill.serviceFee - bill.servicePaid),
+  );
+  return { service, management: amount - service };
+}

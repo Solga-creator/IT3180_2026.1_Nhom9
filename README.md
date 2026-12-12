@@ -1,17 +1,31 @@
 # BlueMoon SE09
 
-Ứng dụng web quản lý thu phí chung cư, xây dựng bằng JavaScript với React/Vite, Express và MySQL.
+> **Cập nhật 10/12/2026 (`fix/s2-audit-and-portal-sync`):** Đã khắc phục toàn bộ 4 lỗi `S2-BUG-001`..`004`, áp dụng giao diện Light Ink lên toàn bộ 11 màn hình, đồng bộ cổng cư dân, bổ sung CI GitHub Actions (`.github/workflows/ci.yml`), và hoàn tất đợt hardening toàn dự án. Đã kiểm chứng toàn diện: Backend **83/83** unit + **13/13** HTTP e2e + **27/27** MySQL 8.0.46 thật (`npm run test:db`), Frontend **`oxlint` 0 lỗi** + **28/28** tests + Vite build sạch, và xuất PDF thực tế qua Google Chrome CDP (**lô 10 giấy báo A4/A5 đúng 10/10 trang**, **biên lai hủy A5**, **giấy báo hủy A5** có dấu `Đã hủy chứng từ`). Chi tiết xem [danh sách lỗi S2](docs/sprint2-open-bugs.md) và [báo cáo kiểm thử S2](docs/test-report-s2.md).
+
+Ứng dụng web quản lý cư trú, tài khoản và thu phí chung cư BlueMoon, xây dựng bằng JavaScript với React/Vite, Express và MySQL.
+
+## Tổng hợp và kế hoạch tiếp theo
+
+- [Bắt đầu từ đây — thứ tự đọc và tài liệu theo vai trò](docs/README.md).
+- [Quy trình nhận task, review và bàn giao](CONTRIBUTING.md).
+- [Tổng hợp trạng thái dự án, review, sửa lỗi và lộ trình](docs/project-summary-and-roadmap.md).
+- [Kế hoạch triển khai Sprint 2 — 12 task, phân công và tiêu chí Done](docs/sprint2-implementation-plan.md).
+- [Bộ thiết kế giao diện mới và hướng dẫn nhập Figma](design/bluemoon-ui-redesign/README.md) — bản đề xuất, chưa áp vào frontend.
+
+Cập nhật **08/12/2026**: nhánh `integration/s2-all-on-s1` lấy nền SP1/kế hoạch của Vĩ `7ae122f`, tích hợp phạm vi cả 11 US SP2 từ Nhật `a14b2d4` và sửa theo DEC-01–11. Commit tích hợp `5400f5d`. Backend 64 test + 10 HTTP, frontend 9 test, lint/build đều qua; 21 subtest MySQL thật qua (runner 22 gồm test cha) trong lần triển khai. Đã đo hiệu năng và backup/restore local trên fixture riêng. [Bàn giao và cách chạy](docs/sprint2-handover.md), [kết quả/giới hạn nghiệm thu](docs/test-report-s2.md), [4 lỗi cần nhóm sửa](docs/sprint2-open-bugs.md). Chưa merge main/deploy; chưa đóng Sprint 2.
+
+> **Phạm vi bản tích hợp:** Giữ 8 US Sprint 1 (`US-001`..`005`, `US-015`..`017`), thêm 11 US Sprint 2 (`US-006`..`014`, `US-018`..`019`) và tra cứu tài chính của cư dân. Dùng 6 bảng tài chính/audit; mọi thu/hủy/phát hành có kiểm quyền, transaction, snapshot và audit. DB từng chạy schema 10 bảng của nhánh Nhật sẽ bị dừng migration để bảo toàn lịch sử; xem hướng dẫn bàn giao trước khi đổi môi trường.
 
 ## Phạm vi hiện tại
 
-- **US-001:** Lưu căn hộ và diện tích (m²) tại màn hình chính, làm cơ sở lưu nhân khẩu (US-002) và tính phí dịch vụ/quản lý (US-008).
-- **US-002:** Lưu chủ hộ và nhân khẩu theo từng căn hộ.
-- **US-003:** Tìm hồ sơ hộ/nhân khẩu theo số phòng hoặc họ tên.
-- **US-004:** Ghi tình trạng tạm trú, tạm vắng, chuyển đi, chuyển đến và lưu lịch sử.
-- **US-005:** Xuất file Excel danh sách nhân khẩu theo trạng thái cư trú hiện tại, kèm căn hộ trong hồ sơ.
-- **US-015:** Quản trị viên cấp và quản lý tài khoản thành viên BQT.
-- **US-016:** Đăng nhập bằng tài khoản được cấp; API và trang nghiệp vụ yêu cầu xác thực.
-- **US-017:** Thành viên cập nhật hồ sơ của mình và đổi mật khẩu sau khi xác minh mật khẩu hiện tại.
+- **US-001:** Lưu, sửa nhanh tại chỗ (inline), xóa căn hộ trống và mở xem nhân khẩu trực tiếp theo từng căn hộ và diện tích (m²) tại màn hình Căn hộ, làm cơ sở lưu nhân khẩu (US-002) và tính phí dịch vụ/quản lý (US-008).
+- **US-002:** Lưu, sửa nhanh tại chỗ, xóa nhân khẩu nhập nhầm (kèm CCCD/CMND) và đổi chủ hộ có bước xác nhận rõ người cũ → người mới theo từng căn hộ.
+- **US-003:** Tìm hồ sơ hộ/nhân khẩu theo số phòng hoặc họ tên (hỗ trợ lọc theo căn hộ, trạng thái và tùy chọn tải lịch sử).
+- **US-004:** Ghi tình trạng tạm trú, tạm vắng, chuyển đi, chuyển đến theo ngày hiệu lực (cho phép để trống ngày kết thúc với trạng thái chưa biết thời điểm kết thúc; sự kiện tương lai hoặc quá khứ không ghi đè sai trạng thái hiện tại; tự động thu hồi quyền truy cập hộ cũ khi cư dân `"Chuyển đi"`).
+- **US-005:** Xuất file Excel danh sách nhân khẩu theo trạng thái cư trú hiện tại, đồng bộ với từ khóa tìm kiếm đang lọc.
+- **US-015:** Quản trị viên cấp, đặt lại mật khẩu tạm ngẫu nhiên (kèm thu hồi phiên cũ `token_version` và yêu cầu đổi mật khẩu lần đăng nhập kế tiếp) cho tài khoản thành viên BQT; hỗ trợ Cư dân tự đăng ký tài khoản chờ BQT phê duyệt và xem thông tin hộ gia đình của mình (che bảo mật CCCD của các thành viên khác từ API).
+- **US-016:** Đăng nhập bằng tài khoản được cấp (bắt buộc cấu hình `JWT_SECRET` khi khởi động server, khóa tạm 5 phút khi đăng nhập sai 5 lần liên tiếp chống brute-force); API và trang nghiệp vụ yêu cầu xác thực.
+- **US-017:** Thành viên cập nhật hồ sơ của mình và đổi mật khẩu sau khi xác minh mật khẩu hiện tại (tự động tăng `token_version` để thu hồi mọi token phiên cũ).
 
 ## Kiến trúc và công nghệ
 
@@ -77,19 +91,32 @@ Các API dùng JSON, ngoại trừ phản hồi xuất Excel là dữ liệu nh�
 | Method | Endpoint | Quyền | Dữ liệu gửi lên |
 |---|---|---|---|
 | `GET` | `/api/health` | Công khai | Không có; kiểm tra backend còn hoạt động |
-| `POST` | `/api/auth/login` | Công khai | `username`, `password`; trả token và thông tin user |
+| `POST` | `/api/auth/login` | Công khai | `username`, `password`; trả token và thông tin user (khóa tạm 5 phút nếu sai 5 lần) |
+| `POST` | `/api/auth/register-resident` | Công khai (có rate-limit) | `roomNumber`, `fullName`, `birthDate`, `username`, `password`; cư dân tự gửi yêu cầu tạo tài khoản (`PENDING`) sau khi khớp hồ sơ đang cư trú |
 | `GET` | `/api/auth/me` | Đã đăng nhập | Không có; trả user của token hiện tại |
-| `PATCH` | `/api/auth/profile` | Đã đăng nhập | `fullName`, `phone` |
-| `POST` | `/api/auth/password` | Đã đăng nhập | `currentPassword`, `newPassword` |
+| `GET` | `/api/auth/residence` | RESIDENT | Không có; trả thông tin căn hộ, danh sách thành viên đang cư trú (che bảo mật CCCD thành viên khác) và lịch sử cư trú; chặn `403` nếu cư dân đã `"Chuyển đi"` |
+| `PATCH` | `/api/auth/profile` | ADMIN / BQT | `fullName`, `phone` |
+| `POST` | `/api/auth/password` | Đã đăng nhập | `currentPassword`, `newPassword`; đổi mật khẩu, thu hồi các token phiên cũ và cấp token mới |
 | `POST` | `/api/accounts` | ADMIN | `username`, `fullName`, `password` |
-| `GET` | `/api/accounts` | ADMIN | Không có; trả danh sách tài khoản |
+| `GET` | `/api/accounts` | ADMIN | Không có; trả danh sách tài khoản BQT/ADMIN |
+| `POST` | `/api/accounts/:id/reset-password` | ADMIN | Cấp mật khẩu tạm thời ngẫu nhiên, thu hồi phiên cũ, mở khóa tạm và bật cờ yêu cầu đổi mật khẩu |
 | `DELETE` | `/api/accounts/:id` | ADMIN | ID tài khoản nằm trên URL |
-| `GET` | `/api/apartments` | Đã đăng nhập | Không có; trả danh mục căn hộ (US-001) |
-| `POST` | `/api/apartments` | Đã đăng nhập | `roomNumber`, `area`; lưu căn hộ mới (US-001) |
-| `GET` | `/api/residents?search=` | Đã đăng nhập | Tùy chọn `search`; tìm theo số phòng hoặc họ tên (US-003), kèm lịch sử cư trú |
-| `GET` | `/api/residents/export?status=` | Đã đăng nhập | Bắt buộc `status` thuộc một trong năm trạng thái cư trú; trả file `.xlsx` (US-005) |
-| `POST` | `/api/residents` | Đã đăng nhập | `apartmentId`, `fullName`, `birthDate`, `relationship`; lưu chủ hộ/nhân khẩu (US-002) |
-| `POST` | `/api/residents/:id/residency-events` | Đã đăng nhập | `status`, `startDate`, `endDate`; cập nhật trạng thái và lưu lịch sử (US-004) |
+| `GET` | `/api/resident-accounts/candidates` | ADMIN / BQT | Danh sách nhân khẩu đang cư trú chưa có tài khoản cư dân |
+| `GET` | `/api/resident-accounts` | ADMIN / BQT | Danh sách tài khoản cư dân (`PENDING` chờ duyệt & `ACTIVE` đang hoạt động) |
+| `POST` | `/api/resident-accounts` | ADMIN / BQT | `residentId`, `username`, `password`; BQT chủ động cấp ngay tài khoản cư dân (`ACTIVE`) |
+| `PATCH` | `/api/resident-accounts/:id/approve` | ADMIN / BQT | Duyệt yêu cầu đăng ký tài khoản cư dân (`PENDING` -> `ACTIVE`) |
+| `POST` | `/api/resident-accounts/:id/reset-password` | ADMIN / BQT | Cấp mật khẩu tạm thời ngẫu nhiên cho tài khoản cư dân, thu hồi phiên cũ và yêu cầu đổi mật khẩu |
+| `DELETE` | `/api/resident-accounts/:id` | ADMIN / BQT | Xóa hoặc từ chối tài khoản cư dân |
+| `GET` | `/api/apartments` | ADMIN / BQT | Không có; trả danh mục căn hộ (US-001) |
+| `POST` | `/api/apartments` | ADMIN / BQT | `roomNumber`, `area`; lưu căn hộ mới (US-001) |
+| `PUT` | `/api/apartments/:id` | ADMIN / BQT | `roomNumber`, `area`; sửa nhanh số phòng hoặc diện tích căn hộ (US-001) |
+| `DELETE` | `/api/apartments/:id` | ADMIN / BQT | Xóa căn hộ tạo nhầm khi căn hộ chưa có nhân khẩu nào (US-001) |
+| `GET` | `/api/residents?search=` | ADMIN / BQT | Tùy chọn `search`; tìm theo số phòng hoặc họ tên (US-003), kèm CCCD và lịch sử cư trú |
+| `GET` | `/api/residents/export?status=` | ADMIN / BQT | Bắt buộc `status` thuộc một trong năm trạng thái cư trú; trả file `.xlsx` (US-005) |
+| `POST` | `/api/residents` | ADMIN / BQT | `apartmentId`, `fullName`, `birthDate`, `cccd`, `relationship`; lưu chủ hộ/nhân khẩu (US-002) |
+| `PUT` | `/api/residents/:id` | ADMIN / BQT | `fullName`, `birthDate`, `cccd`, `relationship`; sửa thông tin nhân khẩu hoặc chuyển quyền Chủ hộ (US-002) |
+| `DELETE` | `/api/residents/:id` | ADMIN / BQT | Xóa nhân khẩu nhập thừa (chặn xóa Chủ hộ nếu trong hộ vẫn còn thành viên khác) (US-002) |
+| `POST` | `/api/residents/:id/residency-events` | ADMIN / BQT | `status`, `startDate`, `endDate`; cập nhật trạng thái và lưu lịch sử (US-004) |
 
 Frontend gửi JWT trong header `Authorization: Bearer <token>` cho API cần đăng nhập. Backend luôn tự kiểm tra token và role; ẩn route ở frontend chỉ nhằm điều hướng giao diện, không thay thế kiểm tra quyền phía server.
 
@@ -148,7 +175,12 @@ Các lệnh dưới đây giả định terminal bắt đầu tại thư mục g
 
    Vite chạy tại `http://localhost:5174` và proxy `/api` sang backend. Giữ terminal này mở và truy cập địa chỉ đó để dùng web.
 
-Tài khoản ADMIN mẫu là `admin` / `admin123` nếu dùng giá trị mặc định trong `.env.example`. Đổi mật khẩu mẫu trước khi seed nếu cần. Seed chỉ tạo tài khoản nếu username chưa tồn tại; thay `ADMIN_PASSWORD` rồi chạy seed lại sẽ **không** đổi mật khẩu tài khoản đã có.
+Tài khoản mẫu được tạo sẵn bởi `npm run seed`:
+- **ADMIN:** `admin` / `admin123` (nếu dùng giá trị mặc định trong `.env.example`).
+- **Thành viên BQT:** `bqt01` / `123456`, `bqt02` / `123456`.
+- **Cư dân đã duyệt (`ACTIVE`):** `cudan050` / `123456` (Chủ hộ phòng `050`).
+- **Cư dân chờ duyệt (`PENDING`):** `cudan102` / `123456` (Chủ hộ phòng `102` — dùng để demo BQT bấm duyệt 1-click).
+- Kèm theo **6 căn hộ mẫu** (`050`, `101`, `102`, `201`, `202`, `301`) và **10 nhân khẩu mẫu** có sẵn số CCCD và lịch sử biến động cư trú (`Thường trú`, `Tạm trú`, `Tạm vắng`, `Chuyển đi`).
 
 ## Một số lỗi thường gặp
 
@@ -174,7 +206,7 @@ Chạy API integration tests:
 npm run test:e2e
 ```
 
-Các test API hiện có bao phủ luồng US-001 và xuất Excel US-005; US-002–US-004 chưa có automated test riêng.
+Bộ kiểm thử tự động (chạy ngày `28/11/2026`, nền commit `b065008` + working tree local) đạt **70/70 PASS** (`0 fail`, `0 skip`: `56` backend unit/functional tests + `8` backend HTTP integration tests + `6` frontend tests trong `tests/*.test.mjs`; `oxlint` `0 warnings, 0 errors`), bao phủ 8/8 User Stories của Sprint 1 (`US-001`..`005`, `US-015`..`017`), khóa `FOR UPDATE` khi xóa căn hộ trống, các quy tắc bảo mật `JWT_SECRET`, `token_version`, reset mật khẩu tạm, tính trạng thái cư trú hiệu lực theo ngày VN cho lọc API/Excel lẫn điều kiện ứng viên/đăng ký/cấp/duyệt/đăng nhập/xem hộ của cư dân và vòng đời bộ lọc/modal/form trên `ResidentsPage.jsx`. *(Lưu ý: các test validation không truy cập DB; các test có tương tác dữ liệu dùng mock DB và `residentsRefresh.test.mjs` chạy qua hook/effect harness, chưa thay thế kiểm thử MySQL thật và trình duyệt thật. Chi tiết xem tại [`docs/test-report-s1.md`](docs/test-report-s1.md)).*
 
 Kiểm tra frontend:
 
@@ -182,7 +214,7 @@ Kiểm tra frontend:
 cd frontend
 npm run lint
 npm run build
-node --test tests/api.test.mjs
+node --test tests/*.test.mjs
 ```
 
 `npm run build` tạo output production trong `frontend/dist/`; đây là file sinh tự động, không chỉnh sửa thủ công.
@@ -230,6 +262,6 @@ node --test tests/api.test.mjs
 4. Mở file `.xlsx`: kiểm tra STT, căn hộ, họ tên, ngày sinh, quan hệ với chủ hộ và trạng thái. Chỉ những người có trạng thái hiện tại khớp lựa chọn được xuất, mỗi người một dòng; lịch sử không tạo thêm dòng.
 5. Số phòng như `050` giữ nguyên số 0 đầu, ngày sinh hiển thị `dd/mm/yyyy`, tên tiếng Việt không lỗi dấu.
 6. Đổi trạng thái của một nhân khẩu bằng US-004 rồi xuất lại: người đó chỉ xuất hiện trong danh sách trạng thái mới.
-7. Chọn trạng thái không có người: giao diện báo không có nhân khẩu phù hợp, không tải file rỗng. Bộ lọc xuất độc lập với ô tìm kiếm.
+7. Chọn trạng thái không có người: giao diện báo không có nhân khẩu phù hợp, không tải file rỗng. Khi đang lọc theo số phòng hoặc từ khóa tìm kiếm trên bảng, file Excel xuất ra sẽ đồng bộ theo bộ lọc đang xem (hoặc xuất toàn bộ theo trạng thái nếu không nhập bộ lọc).
 
 API yêu cầu đăng nhập, trả `400` nếu trạng thái thiếu/sai và `404` nếu không có kết quả. Căn hộ được lấy từ liên kết hồ sơ hiện có, kể cả người có trạng thái **Chuyển đi**; US-005 không thay đổi cách lưu căn hộ của US-004.

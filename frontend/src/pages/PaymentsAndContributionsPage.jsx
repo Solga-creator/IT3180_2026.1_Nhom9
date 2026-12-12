@@ -1,0 +1,378 @@
+import { useFinancialQuery } from "../hooks/useFinancialQuery.js";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../contexts/useAuth.js";
+import { api } from "../services/api.js";
+import {
+  currentPeriodCode,
+  formatVnd,
+  formatDateTime,
+} from "../utils/format.js";
+import {
+  clearIntent,
+  defaultIntentStorage,
+  readIntent,
+  pendingKey,
+} from "../services/billingRequests.mjs";
+import {
+  Feedback,
+  Pager,
+  PrintDialog,
+} from "../components/billing/FinancialUI.jsx";
+import BillPanel, { VoidDialog } from "../components/billing/BillPanel.jsx";
+import ContributionForm from "../components/billing/ContributionForm.jsx";
+import { RoomBadge } from "../components/ui/RoomBadge.jsx";
+import { StatusBadge } from "../components/ui/StatusBadge.jsx";
+
+export default function PaymentsAndContributionsPage() {
+  const { user, logout } = useAuth();
+  const canCollect = ["ADMIN", "TREASURER"].includes(user.role);
+  const canContribute = ["ADMIN", "BQT", "TREASURER"].includes(user.role);
+  const [params, setParams] = useSearchParams();
+  const p = params.get("period") || currentPeriodCode();
+
+  const [page, setPage] = useState(1);
+  const [prevPeriod, setPrevPeriod] = useState(p);
+  if (prevPeriod !== p) {
+    setPrevPeriod(p);
+    if (page !== 1) setPage(1);
+  }
+  const [contributionPage, setContributionPage] = useState(1);
+  const [refresh, setRefresh] = useState(0);
+  const [, setIntentVersion] = useState(0);
+  const [confirmDiscardPending, setConfirmDiscardPending] = useState(false);
+  const [pendingSessionExpired, setPendingSessionExpired] = useState(false);
+  const [pendingNotFound, setPendingNotFound] = useState(false);
+  const [pendingBusy, setPendingBusy] = useState(false);
+  const [active, setActive] = useState(null);
+  const [documents, setDocuments] = useState(null);
+  const [voiding, setVoiding] = useState(null);
+  const [error, setError] = useState("");
+
+  const bills = useFinancialQuery(
+    `/api/billing-periods/${p}/bills?unpaidOnly=true&page=${page}`,
+    refresh,
+  );
+  const apartments = useFinancialQuery("/api/apartments");
+  const contributions = useFinancialQuery(
+    `/api/contributions?page=${contributionPage}`,
+    refresh,
+  );
+
+  const storage = useMemo(() => defaultIntentStorage(), []);
+  const pending = readIntent(storage, pendingKey(user.id, "payment"));
+
+  return (
+    <section>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Thu phí & Đóng góp</h1>
+          <p className="page-subtitle">
+            Ghi nhận thu phí bắt buộc theo kỳ và các khoản ủng hộ quỹ tự nguyện.
+          </p>
+        </div>
+      </div>
+
+      <Feedback
+        error={
+          error || bills.error || apartments.error || contributions.error
+        }
+      />
+
+      <h2>Thu phí bắt buộc</h2>
+
+      {pending && (
+        <div className="warning-box" role="status">
+          <div
+            className="row-actions"
+            style={{ justifyContent: "space-between" }}
+          >
+            <span>
+              Có yêu cầu thu{" "}
+              <strong className="mono">
+                {formatVnd(pending.payload.amount)}
+              </strong>{" "}
+              cho hóa đơn{" "}
+              <strong className="mono">#{pending.payload.billId}</strong> đang
+              chờ xác định kết quả.
+            </span>
+            <div className="row-actions">
+              <button
+                type="button"
+                disabled={pendingBusy}
+                onClick={async () => {
+                  setPendingBusy(true);
+                  setError("");
+                  setPendingSessionExpired(false);
+                  setPendingNotFound(false);
+                  try {
+                    const data = await api(
+                      `/api/bills/${pending.payload.billId}/notice`,
+                      { suppressUnauthorizedHandler: true },
+                    );
+                    setActive(data.notice.bill);
+                  } catch (err) {
+                    if (err.status === 401) {
+                      setPendingSessionExpired(true);
+                      setError(
+                        "Phiên đăng nhập đã hết hạn. Mã yêu cầu thu tiền đang chờ vẫn được giữ an toàn — vui lòng đăng nhập lại rồi bấm tiếp tục để đối soát.",
+                      );
+                    } else if (err.status === 404) {
+                      setPendingNotFound(true);
+                      setError(
+                        `Không tìm thấy hóa đơn #${pending.payload.billId} trên hệ thống. Bạn có thể hủy yêu cầu treo sau khi kiểm tra lại lịch sử.`,
+                      );
+                    } else {
+                      setError(err.message);
+                    }
+                  } finally {
+                    setPendingBusy(false);
+                  }
+                }}
+              >
+                {pendingBusy
+                  ? "Đang mở…"
+                  : "Tiếp tục đúng yêu cầu đang chờ"}
+              </button>
+              {pendingSessionExpired && (
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={pendingBusy}
+                  onClick={() => logout()}
+                >
+                  Đăng nhập lại
+                </button>
+              )}
+              {(!canCollect || pendingNotFound) &&
+                !pendingSessionExpired &&
+                !confirmDiscardPending && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmDiscardPending(true)}
+                  >
+                    Hủy yêu cầu treo
+                  </button>
+                )}
+            </div>
+          </div>
+          {(!canCollect || pendingNotFound) &&
+            !pendingSessionExpired &&
+            confirmDiscardPending && (
+              <div style={{ marginTop: "var(--space-3)" }}>
+                <p style={{ marginBottom: "var(--space-2)" }}>
+                  {pendingNotFound
+                    ? "Hóa đơn gắn với yêu cầu treo không còn tồn tại trên hệ thống. Chỉ hủy yêu cầu treo sau khi đã đối soát."
+                    : "Tài khoản của bạn hiện không còn quyền thu phí. Chỉ hủy yêu cầu treo sau khi đã đối soát lịch sử hóa đơn."}
+                </p>
+                <div className="row-actions">
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={() => {
+                      clearIntent(storage, pendingKey(user.id, "payment"));
+                      setConfirmDiscardPending(false);
+                      setPendingNotFound(false);
+                      setError("");
+                      setIntentVersion((v) => v + 1);
+                    }}
+                  >
+                    Xác nhận hủy yêu cầu treo
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmDiscardPending(false)}
+                  >
+                    Giữ lại
+                  </button>
+                </div>
+              </div>
+            )}
+        </div>
+      )}
+
+      <div className="filter-bar">
+        <label>
+          Kỳ thu
+          <input
+            type="month"
+            value={p}
+            onChange={(e) => {
+              if (e.target.value) {
+                setPage(1);
+                setParams({ period: e.target.value });
+              }
+            }}
+          />
+        </label>
+      </div>
+
+      {bills.loading ? (
+        <p className="muted">Đang tải hóa đơn còn nợ…</p>
+      ) : !bills.data?.items.length ? (
+        <div className="empty-state" style={{ marginBottom: "var(--space-6)" }}>
+          Không có hóa đơn còn nợ trong kỳ {p}.
+        </div>
+      ) : (
+        <>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phòng / Chủ hộ</th>
+                  <th>Kỳ</th>
+                  <th className="num-col">Còn nợ</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {bills.data.items.map((b) => (
+                  <tr key={b.id}>
+                    <td>
+                      <div className="row-actions">
+                        <RoomBadge roomNumber={b.roomNumberSnapshot} />
+                        <span>{b.payerNameSnapshot}</span>
+                      </div>
+                    </td>
+                    <td className="mono">{b.period}</td>
+                    <td className="num-col">
+                      <strong>{formatVnd(b.debtAmount)}</strong>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => setActive(b)}
+                      >
+                        Chi tiết / Thu tiền
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager pagination={bills.data?.pagination} onPage={setPage} />
+        </>
+      )}
+
+      {canContribute && !apartments.loading && (
+        <div style={{ marginTop: "var(--space-6)" }}>
+          <ContributionForm
+            apartments={apartments.data?.apartments || []}
+            refresh={refresh}
+            onSaved={(data) => {
+              setRefresh((v) => v + 1);
+              setDocuments([
+                {
+                  contribution: data.contribution,
+                  voided: data.contribution.status === "VOIDED",
+                },
+              ]);
+            }}
+          />
+        </div>
+      )}
+
+      <h2 style={{ marginTop: "var(--space-6)" }}>Lịch sử đóng góp</h2>
+      {contributions.loading ? (
+        <p className="muted">Đang tải lịch sử đóng góp…</p>
+      ) : !contributions.data?.items.length ? (
+        <div className="empty-state">Chưa có khoản đóng góp nào được ghi nhận.</div>
+      ) : (
+        <>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phòng / Người nộp</th>
+                  <th>Đợt vận động</th>
+                  <th className="num-col">Số tiền</th>
+                  <th>Thời gian</th>
+                  <th>Trạng thái</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {contributions.data.items.map((c) => (
+                  <tr key={c.id}>
+                    <td>
+                      <div className="row-actions">
+                        <RoomBadge roomNumber={c.roomNumberSnapshot} />
+                        <span>{c.payerNameSnapshot}</span>
+                      </div>
+                    </td>
+                    <td>{c.campaignNameSnapshot}</td>
+                    <td className="num-col">{formatVnd(c.amount)}</td>
+                    <td className="mono">{formatDateTime(c.contributedAt)}</td>
+                    <td>
+                      <StatusBadge status={c.status} />
+                    </td>
+                    <td>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={async () => {
+                            try {
+                              setDocuments([
+                                (
+                                  await api(
+                                    `/api/contributions/${c.id}/receipt`,
+                                  )
+                                ).receipt,
+                              ]);
+                            } catch (err) {
+                              setError(err.message);
+                            }
+                          }}
+                        >
+                          In lại
+                        </button>
+                        {canContribute && c.status === "VALID" && (
+                          <button
+                            type="button"
+                            className="link"
+                            onClick={() => setVoiding(c)}
+                          >
+                            Hủy
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager
+            pagination={contributions.data?.pagination}
+            onPage={setContributionPage}
+          />
+        </>
+      )}
+
+      {active && (
+        <BillPanel
+          bill={active}
+          onClose={() => setActive(null)}
+          onChange={() => setRefresh((v) => v + 1)}
+          onPrint={setDocuments}
+        />
+      )}
+      {voiding && (
+        <VoidDialog
+          kind="contributions"
+          id={voiding.id}
+          onClose={() => setVoiding(null)}
+          onSaved={() => setRefresh((v) => v + 1)}
+        />
+      )}
+      {documents && (
+        <PrintDialog documents={documents} onClose={() => setDocuments(null)} />
+      )}
+    </section>
+  );
+}

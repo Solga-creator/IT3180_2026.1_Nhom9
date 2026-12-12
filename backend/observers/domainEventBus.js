@@ -1,3 +1,5 @@
+import { debug } from "../helpers/debug.js";
+
 /**
  * Base Observer Pattern (Domain Event Bus) kết nối các thao tác nghiệp vụ của Sprint 1
  * (nhân khẩu, biến động cư trú) với phân hệ Nhật ký kiểm toán (US-019) và Công nợ (US-012) của Sprint 2.
@@ -29,7 +31,12 @@ class DomainEventBus {
     }
     const results = [];
     for (const handler of handlers) {
-      results.push(await handler(payload));
+      try {
+        results.push(await handler(payload));
+      } catch (err) {
+        debug("domainEventBus handler error", eventName, err?.message || err);
+        results.push({ error: err });
+      }
     }
     return results;
   }

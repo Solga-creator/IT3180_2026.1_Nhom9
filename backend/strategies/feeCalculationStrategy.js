@@ -1,4 +1,5 @@
-import { AppError } from "../utils/errors.js";
+import { AppError } from "../helpers/AppError.js";
+import { areaFee } from "../helpers/financial.js";
 
 /**
  * Base Interface & Concrete Strategies cho bài toán tính phí theo diện tích căn hộ (apartments.area).
@@ -6,7 +7,9 @@ import { AppError } from "../utils/errors.js";
  */
 export class FeeCalculationStrategy {
   validateRate(_unitPrice) {
-    throw new Error("Method validateRate() must be implemented by concrete strategy");
+    throw new Error(
+      "Method validateRate() must be implemented by concrete strategy",
+    );
   }
 
   calculate(area, unitPrice) {
@@ -16,22 +19,36 @@ export class FeeCalculationStrategy {
       throw new AppError(400, "Diện tích căn hộ phải lớn hơn 0");
     }
     this.validateRate(numericRate);
-    return Math.round(numericArea * numericRate);
+    return areaFee(area, numericRate);
   }
 }
 
 export class ServiceFeePerSqmStrategy extends FeeCalculationStrategy {
   validateRate(unitPrice) {
-    if (!Number.isFinite(unitPrice) || unitPrice < 2500 || unitPrice > 16500) {
-      throw new AppError(400, "Đơn giá phí dịch vụ chung cư phải nằm trong khoảng 2.500 - 16.500 đ/m²");
+    if (
+      !Number.isSafeInteger(unitPrice) ||
+      unitPrice < 2500 ||
+      unitPrice > 16500
+    ) {
+      throw new AppError(
+        400,
+        "Đơn giá phí dịch vụ chung cư phải là số nguyên trong khoảng 2.500 - 16.500 đ/m²",
+      );
     }
   }
 }
 
 export class ManagementFeePerSqmStrategy extends FeeCalculationStrategy {
   validateRate(unitPrice) {
-    if (!Number.isFinite(unitPrice) || unitPrice < 7000) {
-      throw new AppError(400, "Đơn giá phí quản lý chung cư phải từ 7.000 đ/m² trở lên");
+    if (
+      !Number.isSafeInteger(unitPrice) ||
+      unitPrice < 7000 ||
+      unitPrice > 9999999999
+    ) {
+      throw new AppError(
+        400,
+        "Đơn giá phí quản lý chung cư phải là số nguyên từ 7.000 đ/m² trở lên",
+      );
     }
   }
 }
@@ -42,7 +59,10 @@ export const feeCalculationContext = Object.freeze({
   calculateFee(feeTypeCode, area, unitPrice) {
     const strategy = this[feeTypeCode];
     if (!strategy) {
-      throw new AppError(400, `Không hỗ trợ chiến lược tính phí cho loại phí: ${feeTypeCode}`);
+      throw new AppError(
+        400,
+        `Không hỗ trợ chiến lược tính phí cho loại phí: ${feeTypeCode}`,
+      );
     }
     return strategy.calculate(area, unitPrice);
   },

@@ -4,24 +4,35 @@ import apiRoutes from "./api/routes/index.js";
 import { debug } from "./helpers/debug.js";
 
 const app = express();
+app.disable("x-powered-by");
+
 const extraOrigins = (process.env.CORS_ORIGIN || "")
   .split(",")
   .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
-const allowedOrigins = [
-  "http://localhost:5174",
-  "http://127.0.0.1:5174",
-  "https://bluemoon-pied.vercel.app",
-  ...extraOrigins,
-];
+const defaultOrigins =
+  process.env.NODE_ENV === "production"
+    ? ["https://bluemoon-pied.vercel.app"]
+    : [
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "https://bluemoon-pied.vercel.app",
+      ];
+const allowedOrigins = [...new Set([...defaultOrigins, ...extraOrigins])];
 
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  next();
+});
 app.use(
   cors({
     origin: allowedOrigins,
     credentials: true,
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (_req, res) => {
   return res.json({
@@ -30,11 +41,29 @@ app.get("/api/health", (_req, res) => {
 });
 app.use("/api", apiRoutes);
 
-app.use((err, _req, res, _next) => {
+app.use((err, _req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
   debug("unhandled", err.message);
-  res.status(err.statusCode || 500).json({
+  const isMalformedJson = err.type === "entity.parse.failed";
+  const status = isMalformedJson
+    ? 400
+    : err.code === "ER_ROW_IS_REFERENCED_2" || err.code === "ER_DUP_ENTRY"
+      ? 409
+      : err.statusCode || 500;
+  const message = isMalformedJson
+    ? "Dữ liệu JSON gửi lên không hợp lệ."
+    : err.code === "ER_ROW_IS_REFERENCED_2"
+      ? "Dữ liệu đã được chứng từ tham chiếu; không thể xóa."
+      : err.code === "ER_DUP_ENTRY"
+        ? "Dữ liệu bị trùng lặp với bản ghi hiện có."
+        : err.statusCode
+          ? err.message
+          : "Lỗi máy chủ.";
+  return res.status(status).json({
     success: false,
-    message: err.statusCode ? err.message : "Lỗi máy chủ.",
+    message,
   });
 });
 
