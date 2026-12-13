@@ -10,7 +10,7 @@
 - [Quy trình nhận task, review và bàn giao](CONTRIBUTING.md).
 - [Tổng hợp trạng thái dự án, review, sửa lỗi và lộ trình](docs/project-summary-and-roadmap.md).
 - [Kế hoạch triển khai Sprint 2 — 12 task, phân công và tiêu chí Done](docs/sprint2-implementation-plan.md).
-- [Bộ thiết kế giao diện mới và hướng dẫn nhập Figma](design/bluemoon-ui-redesign/README.md) — bản đề xuất, chưa áp vào frontend.
+- [Bộ Hồ sơ Kiến trúc 5 mức, 24 Sơ đồ UML/ERD & Quản lý Dự án (Final v3 · 13/12/2026)](design/BlueMoon_Documents_v3_Final_2026-12-13/README.md) — bản chính thức đồng bộ nhánh `main`.
 
 Cập nhật **08/12/2026**: nhánh `integration/s2-all-on-s1` lấy nền SP1/kế hoạch của Vĩ `7ae122f`, tích hợp phạm vi cả 11 US SP2 từ Nhật `a14b2d4` và sửa theo DEC-01–11. Commit tích hợp `5400f5d`. Backend 64 test + 10 HTTP, frontend 9 test, lint/build đều qua; 21 subtest MySQL thật qua (runner 22 gồm test cha) trong lần triển khai. Đã đo hiệu năng và backup/restore local trên fixture riêng. [Bàn giao và cách chạy](docs/sprint2-handover.md), [kết quả/giới hạn nghiệm thu](docs/test-report-s2.md), [4 lỗi cần nhóm sửa](docs/sprint2-open-bugs.md). Chưa merge main/deploy; chưa đóng Sprint 2.
 

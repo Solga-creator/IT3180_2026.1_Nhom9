@@ -32,7 +32,7 @@ Bộ hồ sơ hoàn chỉnh **100%** cho **Sprint 1 + Sprint 2 + Lovable UI Rede
 - [`REPOSITORY-README.md`](REPOSITORY-README.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md): Bản tham chiếu quản trị từ root repository.
 - `01_Kien_truc_5_Muc/`: Báo cáo Word hoàn chỉnh ([`Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx)) và bản Markdown ([`.md`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.md)).
 - `01_Tai_lieu/`: Toàn bộ **28 tài liệu** đặc tả/kiểm thử/nghiệm thu từ `docs/` (bao gồm bản chính thức [`README.md`](01_Tai_lieu/README.md), [`VALIDATION.md`](01_Tai_lieu/VALIDATION.md), [`SPRINT-REVIEW.md`](01_Tai_lieu/SPRINT-REVIEW.md), [`product-vision-and-backlog.md`](01_Tai_lieu/product-vision-and-backlog.md), `bluemoon-class.puml`, `bluemoon-usecase.drawio`), 4 file bằng chứng MySQL (`evidence/*.json`), plan/review và báo cáo đối soát [`main-sync-and-delta-2026-12-13.md`](01_Tai_lieu/main-sync-and-delta-2026-12-13.md).
-- *(Ghi chú: Thư mục giao diện/wireframe đã được tách gọn khỏi gói nhánh này; 8 ảnh mockup Lovable và gói UI đã có sẵn tại `../lovable-mockups/` và `../bluemoon-ui-redesign/` trên repo GitHub.)*
+- *(Ghi chú: Các mockup/wireframe giao diện cũ đã được gỡ khỏi `design/` vì giao diện thật đã hoàn thiện trực tiếp trên `frontend/` nhánh `main` gồm bố cục Lovable mới, mặt bằng tầng tỷ lệ diện tích thật và Dark Theme.)*
 - `So_do/`:
   - `Nguon_Drawio/`: 9 file nguồn `.drawio` (bảo toàn toàn bộ tab gốc `ARCHIVE_20261124__*`).
   - `SVG/`: 24 file vector `.svg` (0 lỗi chồng chữ).
