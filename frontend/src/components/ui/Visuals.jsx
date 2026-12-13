@@ -14,7 +14,7 @@ const AVATAR_GRADIENTS = [
   "linear-gradient(135deg, #2dd4bf, #0ea5e9)",
 ];
 
-export function getInitials(name = "") {
+function getInitials(name = "") {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "BM";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();

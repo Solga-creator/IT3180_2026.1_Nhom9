@@ -17,7 +17,7 @@ import { Icon } from "../components/ui/Icons.jsx";
 import { RoomBadge } from "../components/ui/RoomBadge.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 import { Donut, PageHeader } from "../components/ui/Visuals.jsx";
-import { parseFloorInfo } from "../components/ui/BuildingVisualizer.jsx";
+import { parseFloorInfo } from "../utils/buildingHelpers.js";
 
 export default function BillingAndDebtPage() {
   const { user } = useAuth();

@@ -18,7 +18,7 @@
 | **Hiệu năng DEC-10 (100 căn, 1.000 thu)** | `npm --prefix backend run test:perf` | **PASS — 08/12** (`p95 13,29 ms`, sinh kỳ `73,41 ms`, Excel `37,29 ms`; log cũ không gắn SHA) | **PASS — 13/12 (`fa4ddbf`)** (`p95 = 8,01 ms`, sinh kỳ tối đa `52,20 ms`, Excel `28,57 ms`) | [s2-performance.json](evidence/s2-performance.json) (`08/12`) · [s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json) (`13/12`) |
 | **Backup & Restore 11 bảng** | `node backend/tests/db/backupRestore.mjs` | **PASS — 08/12** (`634,93 ms`, khớp 11 bảng & `486.000.000đ`; log cũ không gắn SHA) | **PASS — 13/12 (`fa4ddbf`)** (`430,85 ms`, khớp 11/11 bảng & `486.000.000đ`, login đủ 3 vai trò) | [s2-backup-restore.json](evidence/s2-backup-restore.json) (`08/12`) · [s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json) (`13/12`) |
 | **Frontend Unit & UI Tests** | `npm --prefix frontend test` | **28 / 28 PASS** (`597d3ff`) | **28 / 28 PASS** | Đã chạy trực tiếp ngày 13/12 trên `fa4ddbf` |
-| **Frontend Lint (`oxlint`)** | `npm --prefix frontend run lint` | **0 errors, 0 warnings** (`597d3ff`) | **0 errors, 9 warnings** (45 files) | 9 warnings nhẹ ở helper exports mới (`BuildingVisualizer.jsx`, `Visuals.jsx`, `ReportsAndHistoryPage.jsx`, `AuditLogsPage.jsx`) |
+| **Frontend Lint (`oxlint`)** | `npm --prefix frontend run lint` | **0 errors, 0 warnings** (`597d3ff`) | **0 errors, 0 warnings** (46 files) | Đã tách pure helpers sang `utils/buildingHelpers.js`, bọc `useMemo` ở `AuditLogsPage.jsx` và bỏ biến thừa ở `ReportsAndHistoryPage.jsx` |
 | **Frontend Build (Vite 8)** | `npm --prefix frontend run build` | **PASS** (56 modules) | **65 modules transformed** | Không lỗi cú pháp; máy local cũ bị EPERM xóa `frontend/dist/assets` (owner `CodexSandboxOffline`), build `--outDir` sạch |
 | **Xuất PDF A4/A5 trên CSS mới (`fa4ddbf`)** | Chrome Headless CDP (`Page.printToPDF`) | **PASS** trên `597d3ff` (lô 10 giấy báo A4/A5 `10/10` trang) | **PASS — 13/12 (`fa4ddbf`)**: Giấy báo A4 (`1/1` trang), A5 (`1/1` trang), Biên lai hủy A5 (`1/1` trang có dấu `Đã hủy chứng từ` + lý do hủy) | Đã đối chiếu trực quan từng trang PDF: nền trắng sạch, không dính navbar/modal, đủ số phòng `050`/`102` và dấu tiếng Việt |
 | **Smoke-test Trình duyệt E2E (6 kịch bản)** | Chrome CDP + Express 5 + Vite 8 + MySQL 8 cô lập | *(Chưa có UI Lovable & `/my-bills`)* | **6 / 6 PASS (`0` consoleErrors, `0` pageErrors)** | Bao gồm: `BuildingVisualizer`, `/fees-campaigns`, in PDF A4/A5, cắt mạng sau commit `FTC-S2-37`, lọc báo cáo/Excel `FTC-S2-44`, Cổng Cư dân E2E |
@@ -69,9 +69,9 @@ Các hạng mục smoke-test UI & in ấn đã hoàn tất ngày `13/12/2026`. C
    - [x] Chạy thử in PDF A4/A5 & biên lai hủy trên bộ CSS 5 file mới (`1/1` trang sạch, không dính navbar/modal).
    - [x] Diễn tập trọn luồng Cư dân tự đăng ký (`/login`) → BQT duyệt (`/resident-accounts`) → Cư dân đăng nhập xem `/` (`GET /api/auth/building-map` `200`) & `/my-bills`.
    - [x] Kiểm `BuildingVisualizer` (`/apartments`), lọc `/billing` & `/reports` (`FTC-S2-44`), và cắt phản hồi mạng sau commit (`FTC-S2-37`).
-2. **Dọn cảnh báo & hardening nhẹ (không chặn nghiệp vụ, khuyến nghị làm trước bảo vệ):**
-   - [ ] Dọn 9 cảnh báo `oxlint` trên `fa4ddbf` (tách helper pure function khỏi `BuildingVisualizer.jsx` & `Visuals.jsx`, bỏ biến thừa `voluntaryCol` ở `ReportsAndHistoryPage.jsx:131`, bọc `useMemo` ở `AuditLogsPage.jsx:119`).
-   - [ ] Thêm `app.set("trust proxy", 1)` tại `backend/app.js` (để `rateLimit` nhận đúng IP thật sau proxy Render) và bọc `escapeLike(q)` trong `backend/services/billingQueryService.js`.
+2. **Dọn cảnh báo & hardening nhẹ (đã hoàn tất ngày 13/12/2026):**
+   - [x] Dọn sạch 9 cảnh báo `oxlint` (`0 errors, 0 warnings` trên 46 file: tách `utils/buildingHelpers.js`, nội bộ hóa `getInitials`, bọc `useMemo` ở `AuditLogsPage.jsx`, bỏ biến thừa `voluntaryCol` ở `ReportsAndHistoryPage.jsx`).
+   - [x] Bổ sung `app.set("trust proxy", 1)` tại `backend/app.js` và bọc `escapeLike(q)` trong `backend/services/billingQueryService.js`.
 3. **Môi trường Cloud Production & Chốt nộp:**
    - [ ] Xác nhận Render & Vercel đã auto-deploy đúng commit mới nhất trên `main` và biến `CORS_ORIGIN` khớp domain chính thức.
    - [ ] Các số liệu hiệu năng (`p95 = 8,01 ms`) và backup/restore (`430,85 ms`) là kết quả đo trên MySQL 8.0.46 local (không dùng để cam kết độ trễ mạng Cloud).

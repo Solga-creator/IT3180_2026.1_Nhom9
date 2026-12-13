@@ -6,9 +6,11 @@ import { Donut, FundTube, PageHeader } from "../components/ui/Visuals.jsx";
 import {
   BuildingElevation,
   UnitLegend,
+} from "../components/ui/BuildingVisualizer.jsx";
+import {
   buildElevationFloors,
   formatAreaNum,
-} from "../components/ui/BuildingVisualizer.jsx";
+} from "../utils/buildingHelpers.js";
 import { summarizeRooms, unitToneFor } from "../utils/occupancy.js";
 import {
   currentPeriodCode,

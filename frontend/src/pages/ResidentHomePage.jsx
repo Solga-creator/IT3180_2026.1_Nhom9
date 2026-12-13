@@ -9,11 +9,13 @@ import {
   FloorPlan,
   TowerFacade,
   UnitThumbnail,
+} from "../components/ui/BuildingVisualizer.jsx";
+import {
   buildElevationFloors,
   formatAreaNum,
   getUnitTier,
   parseFloorInfo,
-} from "../components/ui/BuildingVisualizer.jsx";
+} from "../utils/buildingHelpers.js";
 
 function formatDateVN(isoDate) {
   if (!isoDate) return "—";

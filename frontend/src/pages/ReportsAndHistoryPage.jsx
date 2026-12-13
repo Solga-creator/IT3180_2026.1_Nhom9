@@ -128,7 +128,6 @@ export default function ReportsAndHistoryPage() {
 
   const grandTotal = Number(summary.data?.totals?.grandTotal || 0);
   const mandatoryCol = Number(summary.data?.totals?.mandatoryCollected || 0);
-  const voluntaryCol = Number(summary.data?.totals?.voluntaryCollected || 0);
   const mandatoryPct =
     grandTotal > 0 ? Math.round((mandatoryCol / grandTotal) * 100) : 0;
   const voluntaryPct = grandTotal > 0 ? 100 - mandatoryPct : 0;

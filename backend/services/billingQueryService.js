@@ -1,5 +1,5 @@
 import { AppError } from "../helpers/AppError.js";
-import { allow, id, period, text, pagination } from "../helpers/financial.js";
+import { allow, id, period, text, pagination, escapeLike } from "../helpers/financial.js";
 import { paginated, one } from "../repositories/billingRepository.js";
 export function billFilters(query = {}, alias = "b") {
   pagination(query);
@@ -14,7 +14,7 @@ export function billFilters(query = {}, alias = "b") {
       params.push(id(query[field]));
     }
   if (query.search) {
-    const q = text(query.search, "Từ khóa", 120);
+    const q = escapeLike(text(query.search, "Từ khóa", 120));
     where.push(
       `(${alias}.room_number_snapshot LIKE ? OR ${alias}.payer_name_snapshot LIKE ?)`,
     );

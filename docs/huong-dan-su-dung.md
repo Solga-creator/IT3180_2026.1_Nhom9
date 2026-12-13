@@ -6,11 +6,13 @@ Tài liệu này hướng dẫn cách thao tác trên ứng dụng web quản l�
 
 Mở trình duyệt vào `http://localhost:5174`. Chưa đăng nhập thì web sẽ tự đẩy về trang đăng nhập. Nếu bạn giữ nguyên file cấu hình mẫu lúc cài đặt, đăng nhập quản trị bằng tài khoản `admin` / `admin123`.
 
-Web có ba loại tài khoản, thanh menu phía trên sẽ tự ẩn/hiện tùy theo quyền của bạn:
+Web có năm vai trò tài khoản, thanh menu phía trên sẽ tự ẩn/hiện tùy theo quyền của bạn:
 
-- Tài khoản Quản trị (`ADMIN`) dùng được hết các chức năng quản lý chung cư, cộng thêm mục **Cấp tài khoản** để tạo, đặt lại mật khẩu 1-click hoặc xóa tài khoản cho thành viên BQT.
-- Tài khoản Thành viên BQT (`BQT`) quản lý căn hộ, hộ và nhân khẩu, xuất Excel, duyệt/cấp tài khoản cho cư dân và tự sửa hồ sơ cá nhân.
-- Tài khoản Cư dân (`RESIDENT`) xem được toàn bộ thông tin căn hộ (số phòng, diện tích, chủ hộ, tổng nhân khẩu), bảng thành viên cùng hộ gia đình, lịch sử biến động cư trú của hộ ở màn hình chính, kèm trang đổi mật khẩu.
+- Tài khoản Quản trị (`ADMIN`) dùng được hết các chức năng quản lý chung cư, phân quyền 5 vai trò, xem nhật ký kiểm toán (`/audit-logs`), cấp/đặt lại mật khẩu hoặc xóa tài khoản BQT.
+- Tài khoản Thành viên BQT (`BQT`) quản lý căn hộ, hộ và nhân khẩu, xuất Excel, tạo/đóng đợt đóng góp tự nguyện, ghi nhận đóng góp quỹ, duyệt/cấp tài khoản cho cư dân và tự sửa hồ sơ cá nhân.
+- Tài khoản Kế toán (`ACCOUNTANT`) cấu hình đơn giá phí dịch vụ/quản lý (`/fees-campaigns`), tạo/đóng đợt quỹ, xem trước và phát hành/hủy-thay bảng thu định kỳ (`/billing`), theo dõi công nợ và xuất báo cáo thu phí Excel (`/reports`).
+- Tài khoản Thủ quỹ (`TREASURER`) ghi nhận/hủy (`VOID`) khoản thu phí bắt buộc và đóng góp quỹ tự nguyện (`/payments`), in biên lai và tra cứu lịch sử thu.
+- Tài khoản Cư dân (`RESIDENT`) xem thông tin căn hộ của mình trên mô hình tòa nhà (`/`), thành viên cùng hộ, lịch sử cư trú, hóa đơn & đợt quỹ của riêng hộ mình (`/my-bills`), kèm trang đổi mật khẩu (`/profile`).
 
 > **Bảo mật đăng nhập:** Nếu nhập sai mật khẩu 5 lần liên tiếp, tài khoản sẽ tự động tạm khóa 5 phút để chống dò mật khẩu. Khi bấm **Đặt lại MK** cho tài khoản thuộc quyền quản lý, hệ thống mở khóa và hiển thị mật khẩu tạm vừa sinh. Người dùng đăng nhập bằng mật khẩu này rồi đổi sang mật khẩu mới.
 

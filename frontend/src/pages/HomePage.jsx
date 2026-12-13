@@ -9,11 +9,13 @@ import {
   BuildingElevation,
   FloorPlan,
   UnitLegend,
+} from "../components/ui/BuildingVisualizer.jsx";
+import {
   buildElevationFloors,
   formatAreaNum,
   getUnitTier,
   parseFloorInfo,
-} from "../components/ui/BuildingVisualizer.jsx";
+} from "../utils/buildingHelpers.js";
 import { summarizeRooms, unitToneFor } from "../utils/occupancy.js";
 
 function formatDate(isoString) {

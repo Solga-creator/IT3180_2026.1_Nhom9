@@ -6,7 +6,7 @@ import { AddResidentForm, ResidencyStatusForm } from "./ResidentForms.jsx";
 import { getBusinessDate } from "../../../shared/businessDate.mjs";
 import { Icon } from "../components/ui/Icons.jsx";
 import { Avatar, AvatarStack } from "../components/ui/Visuals.jsx";
-import { parseFloorInfo } from "../components/ui/BuildingVisualizer.jsx";
+import { parseFloorInfo } from "../utils/buildingHelpers.js";
 
 const RELATIONSHIPS = [
   "Chủ hộ",

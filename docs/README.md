@@ -36,7 +36,7 @@
 - [`test-plan-and-cases-s2.md`](test-plan-and-cases-s2.md) & [`sprint2-test-data.md`](sprint2-test-data.md): Kế hoạch kiểm thử và dữ liệu mẫu chuẩn (`810.000đ` / `990.000đ`).
 - [`sprint2-open-bugs.md`](sprint2-open-bugs.md): Hồ sơ 4 lỗi `S2-BUG-001`..`004` (đã **FIXED 4/4** ngày 10/12).
 - [`test-plan-and-cases-s1.md`](test-plan-and-cases-s1.md), [`test-report-s1.md`](test-report-s1.md), [`traceability-matrix-s1.md`](traceability-matrix-s1.md), [`regression-checklist-s1.md`](regression-checklist-s1.md): Hồ sơ kiểm thử & hồi quy Sprint 1.
-- `evidence/`: Bằng chứng JSON chạy thực tế MySQL 8.0.46 (`s2-performance.json`, `s2-backup-restore.json`, `s2-completion-recheck.json`, `s2-recheck-20261209.json`).
+- `evidence/`: Bằng chứng JSON chạy thực tế MySQL 8.0.46 & Chrome CDP (`s2-performance.json`, `s2-backup-restore.json`, `s2-completion-recheck.json`, `s2-recheck-20261209.json`, `s2-smoke-fa4ddbf-20261213.json`).
 
 ### C. Kế hoạch Triển khai, Giao diện & Vận hành
 - [`huong-dan-cai-dat.md`](huong-dan-cai-dat.md) & [`huong-dan-su-dung.md`](huong-dan-su-dung.md): Cài đặt môi trường local (Vite `5174` / Express `3001` / MySQL 8) và hướng dẫn vận hành theo từng vai trò.

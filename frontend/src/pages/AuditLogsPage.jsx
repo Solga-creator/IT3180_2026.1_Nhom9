@@ -102,7 +102,7 @@ export default function AuditLogsPage() {
     setParams(next);
   }
 
-  const items = query.data?.items || [];
+  const items = useMemo(() => query.data?.items || [], [query.data?.items]);
   const pulseStats = useMemo(() => {
     let creates = 0;
     let updates = 0;

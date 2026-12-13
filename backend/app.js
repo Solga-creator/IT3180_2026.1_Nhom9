@@ -5,6 +5,7 @@ import { debug } from "./helpers/debug.js";
 
 const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 
 const extraOrigins = (process.env.CORS_ORIGIN || "")
   .split(",")
