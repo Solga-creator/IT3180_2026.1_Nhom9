@@ -1,0 +1,129 @@
+<mxfile host="app.diagrams.net" agent="BlueMoon SE09">
+  <diagram id="bluemoon-usecase" name="Use case">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="system" value="BlueMoon" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=16;fillColor=#f7f9fb;strokeColor=#666666;align=center;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="820" height="1040" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="actor-admin" value="Quản trị viên" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#1e4d68;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="40" width="40" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor-bqt" value="Thành viên BQT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#1e4d68;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="500" width="40" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor-resident" value="Cư dân" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#1e4d68;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="250" width="40" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="uc-grant-bqt" value="Cấp tài khoản BQT" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="390" y="50" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-delete-bqt" value="Xóa tài khoản BQT" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="390" y="122" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-login" value="Đăng nhập" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="390" y="214" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-logout" value="Đăng xuất" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="390" y="286" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-password" value="Đổi mật khẩu" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="390" y="358" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-profile" value="Cập nhật hồ sơ cá nhân" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="450" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-apartment" value="Lưu căn hộ và diện tích" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="522" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-household" value="Lưu chủ hộ và nhân khẩu" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="594" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-search" value="Tìm hồ sơ hộ / nhân khẩu" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="666" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-status" value="Cập nhật tình trạng cư trú" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="738" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-export" value="Xuất danh sách nhân khẩu" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="810" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-grant-resident" value="Cấp tài khoản cư dân" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="902" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-delete-resident" value="Xóa tài khoản cư dân" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="390" y="974" width="230" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc-view-home" value="Xem thông tin cư trú của mình" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="760" y="286" width="250" height="52" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="gen-admin" style="endArrow=block;endFill=0;html=1;strokeColor=#1e4d68;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="actor-admin" target="actor-bqt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="a-grant-bqt" style="endArrow=none;html=1;strokeColor=#333333;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="actor-admin" target="uc-grant-bqt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a-delete-bqt" style="endArrow=none;html=1;strokeColor=#333333;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="actor-admin" target="uc-delete-bqt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="b-login" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.15;" edge="1" parent="1" source="actor-bqt" target="uc-login">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-logout" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.22;" edge="1" parent="1" source="actor-bqt" target="uc-logout">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-password" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.3;" edge="1" parent="1" source="actor-bqt" target="uc-password">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-profile" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.38;" edge="1" parent="1" source="actor-bqt" target="uc-profile">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-apartment" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.46;" edge="1" parent="1" source="actor-bqt" target="uc-apartment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-household" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.54;" edge="1" parent="1" source="actor-bqt" target="uc-household">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-search" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.62;" edge="1" parent="1" source="actor-bqt" target="uc-search">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-status" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.7;" edge="1" parent="1" source="actor-bqt" target="uc-status">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-export" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.78;" edge="1" parent="1" source="actor-bqt" target="uc-export">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-grant-resident" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.88;" edge="1" parent="1" source="actor-bqt" target="uc-grant-resident">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b-delete-resident" style="endArrow=none;html=1;strokeColor=#333333;entryX=0;entryY=0.5;exitX=1;exitY=0.96;" edge="1" parent="1" source="actor-bqt" target="uc-delete-resident">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r-login" style="endArrow=none;html=1;strokeColor=#333333;exitX=0;exitY=0.25;entryX=1;entryY=0.5;" edge="1" parent="1" source="actor-resident" target="uc-login">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-logout" style="endArrow=none;html=1;strokeColor=#333333;exitX=0;exitY=0.45;entryX=1;entryY=0.5;" edge="1" parent="1" source="actor-resident" target="uc-logout">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-password" style="endArrow=none;html=1;strokeColor=#333333;exitX=0;exitY=0.65;entryX=1;entryY=0.5;" edge="1" parent="1" source="actor-resident" target="uc-password">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-view" style="endArrow=none;html=1;strokeColor=#333333;exitX=0;exitY=0.8;entryX=1;entryY=0.5;" edge="1" parent="1" source="actor-resident" target="uc-view-home">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="note" value="Quản trị viên kế thừa mọi use case của Thành viên BQT, nên không kẻ lại các đường đó.&lt;br&gt;Tím: cả BQT và cư dân. Vàng: chỉ quản trị viên. Xanh dương: BQT. Xanh lá: chỉ cư dân.&lt;br&gt;Không có quan hệ include hay extend. Đăng nhập là điều kiện, không phải bước bên trong use case khác.&lt;br&gt;Không có đăng ký công khai. Một nhân khẩu chỉ có một tài khoản. Xóa tài khoản cư dân không xóa nhân khẩu." style="text;html=1;strokeColor=#666666;fillColor=#ffffff;align=left;verticalAlign=top;spacing=8;fontSize=12;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1080" width="820" height="110" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-08T12:25:15.852Z",
+  "node": "v24.21.0",
+  "mysql": "8.0.46",
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12800H",
+    "logicalCpus": 20,
+    "ramGiB": 32
+  },
+  "network": "127.0.0.1; isolated MySQL port 3367",
+  "fixture": {
+    "apartments": 100,
+    "residents": 400,
+    "periods": 6,
+    "payments": 1000,
+    "totalPaid": 1000000
+  },
+  "sessions": 3,
+  "warmupRequests": 9,
+  "requests": 120,
+  "readRequests": 80,
+  "paymentRequests": 40,
+  "p95Ms": 13.285399999999754,
+  "readP95Ms": 10.23720000000003,
+  "paymentP95Ms": 15.870900000000347,
+  "generationMs": [
+    73.41399999999999,
+    59.16059999999993,
+    62.32140000000004,
+    47.771799999999985,
+    44.190399999999954,
+    47.39670000000001
+  ],
+  "maxGenerationMs": 73.41399999999999,
+  "excelMs": 37.29070000000047,
+  "excelBytes": 8727,
+  "passed": true
+}

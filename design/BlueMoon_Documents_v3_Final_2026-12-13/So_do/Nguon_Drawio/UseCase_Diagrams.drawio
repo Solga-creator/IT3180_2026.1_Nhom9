@@ -1,0 +1,918 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-12T10:55:00.000Z" agent="BlueMoon SE09 UML/ERD Generator v3" version="28.0.0" type="device">
+  <diagram name="UC_00_TongQuan_HeThong" id="UC_00_TongQuan_HeThong">
+    <mxGraphModel dx="2100" dy="1260" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2100" pageHeight="1260" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="UC_00_TongQuan_HeThong_v1" value="UML Use Case Tổng quan — Hệ thống Quản trị Chung cư BlueMoon SE09&#10;Phạm vi hoàn chỉnh 19 User Stories (8 S1 + 11 S2) &amp; Cổng Tra cứu Cư dân trên 5 vai trò RBAC" style="text;html=0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="36" y="14" width="1780" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v2" value="BlueMoon SE09 · Cập nhật chuẩn code 13/12/2026 (main · fa4ddbf)" style="text;html=0;align=right;verticalAlign=middle;fontFamily=Segoe UI;fontSize=11;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1222" width="2028" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v3" value="ADMIN&#10;(Quản trị viên)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="165" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v4" value="BQT&#10;(Ban quản trị)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="420" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v5" value="ACCOUNTANT&#10;(Kế toán BQT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#F0FDFA;strokeColor=#0F6A73;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="675" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v6" value="TREASURER&#10;(Thủ quỹ BQT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#F0FDFA;strokeColor=#0F6A73;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="930" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v7" value="RESIDENT&#10;(Cư dân)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1955" y="530" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v8" value="Hệ thống Quản trị &amp; Thu phí Chung cư BlueMoon SE09 (v1.0)" style="rounded=0;whiteSpace=wrap;html=0;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#1E3A5F;strokeWidth=2;fontFamily=Segoe UI;fontSize=15;fontStyle=1;fontColor=#1E3A5F;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="290" y="118" width="1520" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v9" value="1. Xác thực, Tài khoản &amp; Kiểm toán (US-015..019)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=0;verticalAlign=top;dashed=1;fillColor=#FFFFFF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#1E3A5F;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="330" y="178" width="690" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v10" value="2. Căn hộ, Hộ/Nhân khẩu &amp; Cư trú (US-001..005)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=0;verticalAlign=top;dashed=1;fillColor=#FFFFFF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#1D4ED8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="330" y="505" width="690" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v11" value="3. Đơn giá &amp; Phát hành Hóa đơn (US-006, 008, 009)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=0;verticalAlign=top;dashed=1;fillColor=#FFFFFF;strokeColor=#0D9488;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F6A73;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="178" width="710" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v12" value="4. Thu phí, Quỹ Tự nguyện &amp; Báo cáo (US-007, 010..014)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=0;verticalAlign=top;dashed=1;fillColor=#FFFFFF;strokeColor=#0D9488;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F6A73;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="505" width="710" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v13" value="5. Cổng Cư dân (Tra cứu Hồ sơ, Hóa đơn &amp; Quỹ hộ mình)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=0;verticalAlign=top;dashed=1;fillColor=#FFFFFF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#1D4ED8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="510" y="895" width="1260" height="255" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v14" value="Đăng nhập, Hồ sơ &amp; Đổi MK&#10;(US-016 · US-017)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="365" y="222" width="275" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v15" value="Cấp/Đổi Role &amp; Reset MK BQT&#10;(US-015 · US-018)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="695" y="222" width="290" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v16" value="Cấp / Duyệt / Reset MK Cư dân&#10;(US-015)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="365" y="340" width="275" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v17" value="Tra cứu Nhật ký Kiểm toán&#10;(US-019 · chỉ ADMIN)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="695" y="340" width="290" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v18" value="Quản lý Danh mục Căn hộ&#10;(US-001 · Đọc: All Staff)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="365" y="550" width="280" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v19" value="Quản lý Hộ, Chủ hộ &amp; Nhân khẩu&#10;(US-002 · Đổi Chủ hộ)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="695" y="550" width="290" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v20" value="Cập nhật Biến động Cư trú&#10;(US-004 · Hiệu lực ngày VN)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="365" y="680" width="280" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v21" value="Tra cứu &amp; Xuất Excel Nhân khẩu&#10;(US-003 · US-005)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="695" y="680" width="290" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v22" value="Chốt Đơn giá Dịch vụ / Quản lý&#10;(US-006 · Ngày hiệu lực)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="222" width="290" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v23" value="Preview &amp; Phát hành Bảng thu kỳ&#10;(US-008 · previewToken)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1445" y="222" width="290" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v24" value="Hủy / Thay thế Hóa đơn sai&#10;(US-008 · revision v1→v2)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="340" width="290" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v25" value="Xem &amp; In Giấy báo Phí (Lô A4/A5)&#10;(US-009 · Snapshot)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1445" y="340" width="290" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v26" value="Thu phí Bắt buộc &amp; Hủy thu (VOID)&#10;(US-010 · Phân bổ DV→QL)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="555" width="290" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v27" value="Theo dõi Công nợ &amp; Lịch sử căn&#10;(US-012 · US-013)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1445" y="555" width="290" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v28" value="Tạo &amp; Đóng Đợt Quỹ Tự nguyện&#10;(US-007)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="665" width="290" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v29" value="Ghi nhận &amp; Hủy Đóng góp Quỹ&#10;(US-011 · Tách công nợ)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1445" y="665" width="290" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v30" value="Báo cáo Tổng hợp Thu &amp; Xuất Excel&#10;(US-014 · Theo kỳ / tháng VN)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1255" y="775" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v31" value="Tự Đăng ký Tài khoản (PENDING)&#10;&amp; Đổi Mật khẩu (US-015/016)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="550" y="945" width="340" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v32" value="Xem Căn hộ, Thành viên &amp; Lịch sử&#10;(Che CCCD người khác)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="955" y="945" width="360" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_v33" value="Xem/In Hóa đơn, Biên lai, Quỹ của Hộ&#10;(Chống IDOR · Chặn khi Chuyển đi)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1375" y="945" width="365" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e34" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v23" target="UC_00_TongQuan_HeThong_v22">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e35" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e36" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e37" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e38" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e39" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e40" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e41" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e42" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e43" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e44" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v3" target="UC_00_TongQuan_HeThong_v28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e45" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e46" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e47" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e48" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e49" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e50" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e51" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e52" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e53" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e54" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e55" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v4" target="UC_00_TongQuan_HeThong_v30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e56" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e57" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e58" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e59" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e60" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e61" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e62" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e63" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v5" target="UC_00_TongQuan_HeThong_v30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e64" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v6" target="UC_00_TongQuan_HeThong_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e65" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v6" target="UC_00_TongQuan_HeThong_v25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e66" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v6" target="UC_00_TongQuan_HeThong_v26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e67" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v6" target="UC_00_TongQuan_HeThong_v27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e68" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v6" target="UC_00_TongQuan_HeThong_v29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e69" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v6" target="UC_00_TongQuan_HeThong_v30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e70" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v7" target="UC_00_TongQuan_HeThong_v31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e71" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v7" target="UC_00_TongQuan_HeThong_v32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_00_TongQuan_HeThong_e72" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_00_TongQuan_HeThong_v7" target="UC_00_TongQuan_HeThong_v33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="UC_01_CuTru_TaiKhoan_S1" id="UC_01_CuTru_TaiKhoan_S1">
+    <mxGraphModel dx="1960" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="1180" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v1" value="UML Use Case Chi tiết Sprint 1 — Căn hộ, Hộ/Nhân khẩu, Cư trú &amp; Tài khoản&#10;Bao gồm toàn bộ US-001..005, US-015..017 và các cơ chế hardening (khóa tạm 5 lần, đổi MK tạm, thu hồi phiên)" style="text;html=0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="36" y="14" width="1640" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v2" value="BlueMoon SE09 · Cập nhật chuẩn code 13/12/2026 (main · fa4ddbf)" style="text;html=0;align=right;verticalAlign=middle;fontFamily=Segoe UI;fontSize=11;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1142" width="1888" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v3" value="ADMIN&#10;(Quản trị viên)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="210" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v4" value="BQT&#10;(Ban quản trị)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="520" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v5" value="ACCOUNTANT /&#10;(TREASURER (Đọc nền))" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#F0FDFA;strokeColor=#0F6A73;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="840" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v6" value="RESIDENT&#10;(Cư dân / Khách ĐK)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1815" y="520" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v7" value="Phân hệ Căn hộ, Cư trú &amp; Tài khoản (Sprint 1 + Hardening)" style="rounded=0;whiteSpace=wrap;html=0;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#1E3A5F;strokeWidth=2;fontFamily=Segoe UI;fontSize=15;fontStyle=1;fontColor=#1E3A5F;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="290" y="118" width="1410" height="995" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v8" value="Đăng nhập &amp; Giữ phiên JWT&#10;(US-016 · rateLimit 20/5p)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="180" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v9" value="Sửa Hồ sơ &amp; Đổi Mật khẩu&#10;(US-017 · tăng token_version)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="290" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v10" value="Cấp / Xóa / Reset MK Nhân sự&#10;(US-015 · chỉ ADMIN)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="405" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v11" value="Cấp / Duyệt / Xóa / Reset TK Cư dân&#10;(US-015 · PENDING → ACTIVE)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="520" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v12" value="Quản lý Căn hộ &amp; Diện tích&#10;(US-001 · Sửa/Xóa: ADMIN/BQT · Đọc: Staff)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="640" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v13" value="CRUD Nhân khẩu &amp; Đổi Chủ hộ&#10;(US-002 · Xác nhận chuyển quyền)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="755" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v14" value="Ghi Biến động Cư trú theo ngày VN&#10;(US-004 · Cho phép end_date NULL)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="870" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v15" value="Tìm kiếm &amp; Xuất Excel Nhân khẩu&#10;(US-003 · US-005 · Đồng bộ lọc)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="985" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v16" value="Khóa tạm 5 phút khi sai 5 lần&#10;(HTTP 423 · cleared on success)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="180" width="310" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v17" value="Bắt buộc đổi MK tạm thời&#10;(must_change_password = 1)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="285" width="310" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v18" value="Ghi Audit Log trong Transaction&#10;(Che CCCD trước/sau)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="435" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v19" value="Chặn xóa Căn/Hộ đã có Chứng từ&#10;(Kiểm apartment_bills / contributions)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="645" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v20" value="Tính Trạng thái Hiệu lực (Ngày VN)&#10;(resolveEffectiveResidencyStatus)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="810" width="310" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v21" value="Thu hồi Phiên Cư dân khi Chuyển đi&#10;(token_version + 1 · HTTP 403)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="930" width="310" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v22" value="Tự Đăng ký TK Cư dân&#10;(Khớp Phòng + Họ tên + Ngày sinh)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="400" width="280" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_v23" value="Xem Căn hộ của tôi&#10;(Thành viên + Che CCCD người khác)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="560" width="280" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e24" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e25" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e26" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e27" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e28" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e29" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e30" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e31" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v3" target="UC_01_CuTru_TaiKhoan_S1_v15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e32" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v4" target="UC_01_CuTru_TaiKhoan_S1_v8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e33" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v4" target="UC_01_CuTru_TaiKhoan_S1_v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e34" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v4" target="UC_01_CuTru_TaiKhoan_S1_v11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e35" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v4" target="UC_01_CuTru_TaiKhoan_S1_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e36" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v4" target="UC_01_CuTru_TaiKhoan_S1_v13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e37" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v4" target="UC_01_CuTru_TaiKhoan_S1_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e38" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v4" target="UC_01_CuTru_TaiKhoan_S1_v15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e39" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v5" target="UC_01_CuTru_TaiKhoan_S1_v8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e40" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v5" target="UC_01_CuTru_TaiKhoan_S1_v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e41" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v5" target="UC_01_CuTru_TaiKhoan_S1_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e42" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v5" target="UC_01_CuTru_TaiKhoan_S1_v15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e43" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v6" target="UC_01_CuTru_TaiKhoan_S1_v22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e44" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v6" target="UC_01_CuTru_TaiKhoan_S1_v23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e45" value="" style="endArrow=none;html=0;strokeColor=#64748B;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v6" target="UC_01_CuTru_TaiKhoan_S1_v8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e46" value="" style="endArrow=none;html=0;strokeColor=#64748B;strokeWidth=1.3;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v6" target="UC_01_CuTru_TaiKhoan_S1_v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e47" value="«extend»" style="dashed=1;endArrow=open;html=0;strokeColor=#B45309;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v16" target="UC_01_CuTru_TaiKhoan_S1_v8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e48" value="«extend»" style="dashed=1;endArrow=open;html=0;strokeColor=#B45309;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v17" target="UC_01_CuTru_TaiKhoan_S1_v8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e49" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v10" target="UC_01_CuTru_TaiKhoan_S1_v18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e50" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v11" target="UC_01_CuTru_TaiKhoan_S1_v18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e51" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v12" target="UC_01_CuTru_TaiKhoan_S1_v19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e52" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v13" target="UC_01_CuTru_TaiKhoan_S1_v19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e53" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v14" target="UC_01_CuTru_TaiKhoan_S1_v20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e54" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v15" target="UC_01_CuTru_TaiKhoan_S1_v20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e55" value="«extend»" style="dashed=1;endArrow=open;html=0;strokeColor=#B45309;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v21" target="UC_01_CuTru_TaiKhoan_S1_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_01_CuTru_TaiKhoan_S1_e56" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_01_CuTru_TaiKhoan_S1_v23" target="UC_01_CuTru_TaiKhoan_S1_v20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="UC_02_ThuPhi_Quy_KiemToan_S2" id="UC_02_ThuPhi_Quy_KiemToan_S2">
+    <mxGraphModel dx="2040" dy="1260" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2040" pageHeight="1260" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v1" value="UML Use Case Chi tiết Sprint 2 — Thu phí, Quỹ Tự nguyện, Báo cáo, Phân quyền &amp; Kiểm toán&#10;Đúng ma trận RBAC thực tế trong sprint2Routes.js &amp; services/* (US-006..014, US-018..019 + Cổng Cư dân)" style="text;html=0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="36" y="14" width="1720" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v2" value="BlueMoon SE09 · Cập nhật chuẩn code 13/12/2026 (main · fa4ddbf)" style="text;html=0;align=right;verticalAlign=middle;fontFamily=Segoe UI;fontSize=11;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1222" width="1968" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v3" value="ADMIN&#10;(Toàn quyền)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="195" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v4" value="ACCOUNTANT&#10;(Kế toán BQT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#F0FDFA;strokeColor=#0F6A73;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="445" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v5" value="TREASURER&#10;(Thủ quỹ BQT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#F0FDFA;strokeColor=#0F6A73;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="705" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v6" value="BQT&#10;(Thành viên BQT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="965" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v7" value="RESIDENT&#10;(Cư dân)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1895" y="580" width="54" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v8" value="Phân hệ Tài chính, Quỹ, Báo cáo &amp; Kiểm toán (Sprint 2)" style="rounded=0;whiteSpace=wrap;html=0;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#1E3A5F;strokeWidth=2;fontFamily=Segoe UI;fontSize=15;fontStyle=1;fontColor=#1E3A5F;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="290" y="118" width="1480" height="1075" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v9" value="US-006: Chốt Đơn giá Phí (Xem: Staff)&#10;(DV 2.5k–16.5k · QL &gt;= 7k/m²)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="185" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v10" value="US-008: Xem trước &amp; Phát hành Kỳ thu&#10;(previewToken 10p · kỳ &gt;= hiện tại)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="290" width="320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v11" value="US-008: Hủy / Thay thế Hóa đơn sai&#10;(revision + 1 · Chặn nếu còn thu VALID)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="398" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v12" value="US-009: Xem &amp; In Giấy báo Phí&#10;(Đơn lẻ &amp; Lô 1–100 giấy báo A4/A5)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="505" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v13" value="US-010: Thu phí Bắt buộc &amp; VOID thu&#10;(Một phần/Đủ · Phân bổ DV→QL)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="612" width="320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v14" value="US-012 / 013: Bảng thu, Công nợ&#10;&amp; Lịch sử Giao dịch Căn hộ" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="720" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v15" value="US-007: Tạo &amp; Đóng Đợt Quỹ Tự nguyện&#10;(Mã quỹ tự do / 5 gợi ý · Đóng khóa)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="825" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v16" value="US-011: Ghi nhận &amp; Hủy Đóng góp Quỹ&#10;(Tách khỏi công nợ · Lưu biên nhận)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="930" width="320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v17" value="US-014: Báo cáo Tổng thu &amp; Xuất Excel&#10;(Kỳ hóa đơn / Tháng thực thu VN)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="355" y="1038" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v18" value="US-018: Đổi Vai trò &amp; Thu hồi Phiên&#10;(Chỉ ADMIN · Giữ ADMIN cuối)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="965" y="185" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v19" value="US-019: Tra cứu Nhật ký Kiểm toán&#10;(Chỉ ADMIN · Lọc entity/from/to)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="965" y="290" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v20" value="Chặn Phát hành khi Thiếu Chủ hộ&#10;(blocked[] HTTP 422 · S2-BUG-002)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="965" y="405" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v21" value="Kiểm Idempotency Key &amp; SHA-256&#10;(Replay 200 / Conflict 409 / Keep on 401)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="965" y="585" width="320" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v22" value="ACID Transaction, FOR UPDATE&#10;&amp; Ghi Audit trước COMMIT" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="965" y="765" width="320" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v23" value="Đóng dấu ĐÃ HỦY CHỨNG TỪ&#10;(Khi in Biên lai VOIDED / Bill CANCELLED)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="965" y="930" width="320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v24" value="Xem Hóa đơn &amp; Công nợ Hộ&#10;(GET /api/me/bills · Chống IDOR)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1385" y="420" width="345" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v25" value="Xem/In Giấy báo &amp; Biên lai của Hộ&#10;(Chặn 403 khi đã Chuyển đi)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1385" y="580" width="345" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_v26" value="Xem Đợt Quỹ &amp; Biên nhận Ủng hộ Hộ&#10;(Không lộ người đóng căn khác)" style="ellipse;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.6;fontFamily=Segoe UI;fontSize=12;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1385" y="740" width="345" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e27" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e28" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e29" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e30" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e31" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e32" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e33" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e34" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e35" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e36" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v18">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="166" />
+              <mxPoint x="860" y="166" />
+              <mxPoint x="860" y="221" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e37" value="" style="endArrow=none;html=0;strokeColor=#1E3A5F;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v3" target="UC_02_ThuPhi_Quy_KiemToan_S2_v19">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="152" />
+              <mxPoint x="890" y="152" />
+              <mxPoint x="890" y="326" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e38" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v4" target="UC_02_ThuPhi_Quy_KiemToan_S2_v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e39" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v4" target="UC_02_ThuPhi_Quy_KiemToan_S2_v10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e40" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v4" target="UC_02_ThuPhi_Quy_KiemToan_S2_v11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e41" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v4" target="UC_02_ThuPhi_Quy_KiemToan_S2_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e42" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v4" target="UC_02_ThuPhi_Quy_KiemToan_S2_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e43" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v4" target="UC_02_ThuPhi_Quy_KiemToan_S2_v15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e44" value="" style="endArrow=none;html=0;strokeColor=#0F6A73;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v4" target="UC_02_ThuPhi_Quy_KiemToan_S2_v17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e45" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v5" target="UC_02_ThuPhi_Quy_KiemToan_S2_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e46" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v5" target="UC_02_ThuPhi_Quy_KiemToan_S2_v13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e47" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v5" target="UC_02_ThuPhi_Quy_KiemToan_S2_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e48" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v5" target="UC_02_ThuPhi_Quy_KiemToan_S2_v16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e49" value="" style="endArrow=none;html=0;strokeColor=#0F766E;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v5" target="UC_02_ThuPhi_Quy_KiemToan_S2_v17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e50" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v6" target="UC_02_ThuPhi_Quy_KiemToan_S2_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e51" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v6" target="UC_02_ThuPhi_Quy_KiemToan_S2_v14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e52" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v6" target="UC_02_ThuPhi_Quy_KiemToan_S2_v15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e53" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v6" target="UC_02_ThuPhi_Quy_KiemToan_S2_v16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e54" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v6" target="UC_02_ThuPhi_Quy_KiemToan_S2_v17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e55" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v7" target="UC_02_ThuPhi_Quy_KiemToan_S2_v24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e56" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v7" target="UC_02_ThuPhi_Quy_KiemToan_S2_v25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e57" value="" style="endArrow=none;html=0;strokeColor=#1D4ED8;strokeWidth=1.3;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v7" target="UC_02_ThuPhi_Quy_KiemToan_S2_v26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e58" value="«extend»" style="dashed=1;endArrow=open;html=0;strokeColor=#B45309;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v20" target="UC_02_ThuPhi_Quy_KiemToan_S2_v10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e59" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v13" target="UC_02_ThuPhi_Quy_KiemToan_S2_v21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e60" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v16" target="UC_02_ThuPhi_Quy_KiemToan_S2_v21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e61" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v10" target="UC_02_ThuPhi_Quy_KiemToan_S2_v22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e62" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v13" target="UC_02_ThuPhi_Quy_KiemToan_S2_v22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e63" value="«include»" style="dashed=1;endArrow=open;html=0;strokeColor=#0F6A73;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v16" target="UC_02_ThuPhi_Quy_KiemToan_S2_v22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e64" value="«extend»" style="dashed=1;endArrow=open;html=0;strokeColor=#B45309;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v23" target="UC_02_ThuPhi_Quy_KiemToan_S2_v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UC_02_ThuPhi_Quy_KiemToan_S2_e65" value="«extend»" style="dashed=1;endArrow=open;html=0;strokeColor=#B45309;strokeWidth=1.4;fontSize=11;fontFamily=Segoe UI;" edge="1" parent="1" source="UC_02_ThuPhi_Quy_KiemToan_S2_v23" target="UC_02_ThuPhi_Quy_KiemToan_S2_v25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="ARCHIVE_20261124__UC-00_TongQuan_Sprint1" id="archive_uc00_0">
+    <mxGraphModel dx="1100" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="690">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uc00_title" value="Use Case Diagram Tổng Quan — BlueMoon SE09 (Sprint 1: 8 US / 14 Use Cases)" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="960" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_box" value="Hệ thống BlueMoon SE09" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="60" width="720" height="585" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_act_bqt" value="Thành viên BQT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="36" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_act_admin" value="Quản trị viên (ADMIN)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="320" width="36" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_act_res" value="Cư dân (RESIDENT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="520" width="36" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc1" value="Cấp tài khoản BQT (US-015)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="80" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc2" value="Xóa tài khoản BQT (US-015)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="130" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc3" value="Đăng nhập / Đăng xuất (US-016)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="180" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc4" value="Cập nhật hồ sơ cá nhân (US-017)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="230" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc5" value="Đổi mật khẩu (US-017)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="280" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc6" value="Lưu căn hộ &amp; diện tích (US-001)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="330" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc7" value="Lưu chủ hộ &amp; nhân khẩu (US-002)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="380" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc8" value="Tìm hồ sơ hộ / nhân khẩu (US-003)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="430" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc9" value="Cập nhật tình trạng cư trú (US-004)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="480" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc10" value="Xuất danh sách nhân khẩu Excel (US-005)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="530" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_uc11" value="Xem thông tin cư trú của mình" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="580" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l0" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_admin" target="uc00_uc1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l1" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_admin" target="uc00_uc2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l2" value="«generalize»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_admin" target="uc00_act_bqt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l3" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l4" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l5" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l6" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l7" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l8" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l9" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l10" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_bqt" target="uc00_uc10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l11" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_res" target="uc00_uc3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l12" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_res" target="uc00_uc5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc00_l13" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc00_act_res" target="uc00_uc11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="ARCHIVE_20261124__UC-01_XacThuc_TaiKhoan" id="archive_uc01_1">
+    <mxGraphModel dx="1100" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="690">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uc01_title" value="Use Case Phân rã 1 — Xác thực &amp; Quản trị tài khoản (US-015, US-016, US-017)" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="960" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_box" value="Hệ thống BlueMoon SE09" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="60" width="720" height="585" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_act_admin" value="Quản trị viên (ADMIN)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="36" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_act_bqt" value="Thành viên BQT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="36" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_u1" value="Cấp tài khoản thành viên BQT (US-015)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="90" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_u2" value="Xóa tài khoản thành viên BQT (US-015)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="170" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_u3" value="Đăng nhập bằng JWT (US-016)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="280" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_u4" value="Cập nhật họ tên &amp; SĐT (US-017)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="360" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_u5" value="Đổi mật khẩu cá nhân (US-017)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="440" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_i1" value="Xác thực JWT &amp; Quyền ADMIN" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="650" y="130" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_i2" value="Băm / kiểm tra mật khẩu bcrypt" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="650" y="320" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_e1" value="Chặn trùng username / Xóa ADMIN cuối" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF1F2;strokeColor=#BE123C;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="650" y="220" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l0" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_act_admin" target="uc01_u1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l1" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_act_admin" target="uc01_u2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l2" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_act_bqt" target="uc01_u3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l3" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_act_bqt" target="uc01_u4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l4" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_act_bqt" target="uc01_u5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l5" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_u1" target="uc01_i1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l6" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_u2" target="uc01_i1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l7" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_u1" target="uc01_i2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l8" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_u3" target="uc01_i2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l9" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_u5" target="uc01_i2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l10" value="«extend»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_e1" target="uc01_u1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01_l11" value="«extend»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc01_e1" target="uc01_u2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="ARCHIVE_20261124__UC-02_CanHo_NhanKhau" id="archive_uc02_2">
+    <mxGraphModel dx="1100" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="690">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uc02_title" value="Use Case Phân rã 2 — Quản lý Căn hộ &amp; Hộ / Nhân khẩu (US-001, US-002, US-003)" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="960" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_box" value="Hệ thống BlueMoon SE09" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="60" width="720" height="585" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_act_bqt" value="Thành viên BQT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="260" width="36" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_u1" value="Xem danh mục căn hộ &amp; diện tích (US-001)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="100" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_u2" value="Thêm căn hộ mới &amp; diện tích m² (US-001)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="190" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_u3" value="Thêm Chủ hộ &amp; Nhân khẩu vào căn (US-002)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="290" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_u4" value="Tìm kiếm hộ / nhân khẩu theo phòng, tên (US-003)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="390" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_i1" value="Kiểm tra số phòng duy nhất &amp; diện tích &gt; 0" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="190" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_i2" value="Kiểm tra quy tắc 1 Chủ hộ / căn hộ" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="290" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_i3" value="Truy vấn kèm lịch sử cư trú (&lt; 2s)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="390" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_l0" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc02_act_bqt" target="uc02_u1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_l1" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc02_act_bqt" target="uc02_u2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_l2" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc02_act_bqt" target="uc02_u3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_l3" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc02_act_bqt" target="uc02_u4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_l4" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc02_u2" target="uc02_i1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_l5" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc02_u3" target="uc02_i2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02_l6" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc02_u4" target="uc02_i3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="ARCHIVE_20261124__UC-03_CuTru_XuatExcel" id="archive_uc03_3">
+    <mxGraphModel dx="1100" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="690">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uc03_title" value="Use Case Phân rã 3 — Biến động cư trú &amp; Xuất báo cáo Excel (US-004, US-005)" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="960" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_box" value="Hệ thống BlueMoon SE09" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="60" width="720" height="585" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_act_bqt" value="Thành viên BQT" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="250" width="36" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_u1" value="Ghi nhận biến động cư trú (US-004)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="150" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_u2" value="Xem lịch sử cư trú của nhân khẩu (US-004)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="250" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_u3" value="Lọc nhân khẩu theo trạng thái cư trú (US-005)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="350" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_u4" value="Xuất danh sách nhân khẩu ra file Excel .xlsx (US-005)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="440" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_i1" value="Kiểm tra 5 trạng thái &amp; khoảng ngày hợp lệ" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="150" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_i2" value="Lưu Transaction đồng bộ residents &amp; residency_events" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="240" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_i3" value="Định dạng Excel giữ nguyên số 0 đầu số phòng" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EBF3FB;strokeColor=#181818;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="440" width="260" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l0" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_act_bqt" target="uc03_u1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l1" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_act_bqt" target="uc03_u2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l2" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_act_bqt" target="uc03_u3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l3" value="" style="endArrow=none;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_act_bqt" target="uc03_u4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l4" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_u1" target="uc03_i1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l5" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_u1" target="uc03_i2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l6" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_u4" target="uc03_u3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03_l7" value="«include»" style="dashed=1;endArrow=open;strokeColor=#181818;fontSize=11;html=1;" edge="1" parent="1" source="uc03_u4" target="uc03_i3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

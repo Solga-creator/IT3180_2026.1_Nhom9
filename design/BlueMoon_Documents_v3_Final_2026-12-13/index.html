@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BlueMoon SE09 — Bộ Hồ sơ Kiến trúc 5 mức, UML 2.5, ERD &amp; Tài liệu (Final v3 · 13/12/2026)</title>
+  <style>
+    :root {
+      --navy: #1E3A5F; --teal: #0F6A73; --ink: #0F172A; --sec: #334155;
+      --muted: #64748B; --bg: #F8FAFC; --card: #FFFFFF; --line: #CBD5E1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Be Vietnam Pro', 'SF Pro Text', 'Segoe UI', Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+    header { background: linear-gradient(135deg, #1E3A5F 0%, #0F6A73 100%); color: #fff; padding: 36px 24px; }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: 1.8rem; }
+    header p { margin: 0; color: rgba(255,255,255,0.88); max-width: 90ch; }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .stat { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); padding: 6px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; }
+    main { padding: 28px 24px 60px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .pill { border: 1px solid var(--line); background: var(--card); color: var(--sec); padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all .15s; }
+    .pill:hover { border-color: var(--teal); color: var(--teal); }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    .thumb { background: #fff; border-bottom: 1px solid #E2E8F0; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; padding: 8px; }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .card-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+    .badge { background: #EFF6FF; color: var(--navy); border: 1px solid #BFDBFE; padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+    .mono { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; }
+    .dim { color: var(--muted); }
+    .card h3 { margin: 2px 0 0; font-size: 1.02rem; line-height: 1.35; }
+    .sub { margin: 0; font-size: 0.85rem; color: var(--sec); flex: 1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; border-top: 1px dashed #E2E8F0; font-size: 0.84rem; font-weight: 600; }
+    .actions a { color: var(--teal); text-decoration: none; }
+    .actions a:hover { text-decoration: underline; }
+    .lightbox { position: fixed; inset: 0; background: rgba(15,23,42,0.85); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
+    .lightbox.open { display: flex; }
+    .lb-box { background: #fff; border-radius: 12px; max-width: 95vw; max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; }
+    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
+    .lb-head strong { font-size: 1rem; }
+    .lb-body { overflow: auto; padding: 12px; background: #fff; }
+    .lb-body img { max-width: 100%; height: auto; display: block; }
+    .lb-close { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 14px; font-weight: 600; cursor: pointer; }
+    .quick-bar { background: var(--card); border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 18px; margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    .quick-bar strong { color: var(--navy); font-size: 0.9rem; margin-right: 4px; }
+    .quick-link { background: #F1F5F9; color: var(--teal); border: 1px solid #CBD5E1; padding: 5px 12px; border-radius: 8px; text-decoration: none; font-size: 0.84rem; font-weight: 600; transition: all .15s; }
+    .quick-link:hover { background: var(--teal); color: #fff; border-color: var(--teal); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>BlueMoon SE09 — Bộ Hồ sơ Kiến trúc 5 mức, UML 2.5, ERD &amp; Tài liệu (Final v3)</h1>
+      <p>Đồng bộ 100% với mã nguồn Sprint 1 + Sprint 2 &amp; Lovable UI trên nhánh <code>main</code> (commit <code>fa4ddbf</code> · ngày 13/12/2026).</p>
+      <div class="stats">
+        <span class="stat">01_Kien_truc_5_Muc · Báo cáo Word &amp; MD</span>
+        <span class="stat">01_Tai_lieu · 28 tài liệu + 4 evidence</span>
+        <span class="stat">So_do · 9 Draw.io · 24 Sơ đồ (0 overlap)</span>
+        <span class="stat">Quan_ly_du_an · 8 Bảng PM + CPM &amp; Backlog</span>
+        <span class="stat">11 Bảng MySQL 8 · 14 Pages · 19 US · 5 Vai trò</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="quick-bar" aria-label="Hồ sơ nộp cuối kỳ">
+      <strong>Đọc từ đây (Bản nộp 13/12 · Demo 25/12):</strong>
+      <a class="quick-link" href="01_Tai_lieu/README.md" target="_blank">Mục lục Sản phẩm</a>
+      <a class="quick-link" href="01_Tai_lieu/VALIDATION.md" target="_blank">Checklist Nghiệm thu (VALIDATION)</a>
+      <a class="quick-link" href="01_Tai_lieu/SPRINT-REVIEW.md" target="_blank">Báo cáo Sprint Review &amp; ROLE CHECK</a>
+      <a class="quick-link" href="01_Tai_lieu/product-vision-and-backlog.md" target="_blank">Backlog Chốt Thực tế</a>
+      <a class="quick-link" href="01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx" target="_blank">Báo cáo Kiến trúc 5 mức (.docx)</a>
+      <a class="quick-link" href="Quan_ly_du_an/" target="_blank">Quan_ly_du_an (9 Excel)</a>
+      <a class="quick-link" href="https://github.com/Solga-creator/IT3180_2026.1_Nhom9" target="_blank">GitHub (main · fa4ddbf)</a>
+    </nav>
+    <div class="filters"><button type="button" class="pill active" data-cat="all">Tất cả (24)</button>
+<button type="button" class="pill" data-cat="overview">Tổng quan (1)</button>
+<button type="button" class="pill" data-cat="arch5">Kiến trúc 5 mức (2)</button>
+<button type="button" class="pill" data-cat="erd">ERD (2)</button>
+<button type="button" class="pill" data-cat="usecase">Use Case (3)</button>
+<button type="button" class="pill" data-cat="class">Class (3)</button>
+<button type="button" class="pill" data-cat="sequence">Sequence (6)</button>
+<button type="button" class="pill" data-cat="activity">Activity (5)</button>
+<button type="button" class="pill" data-cat="architecture">Component &amp; Deployment (2)</button></div>
+    <section class="grid" id="grid">
+        <article class="card" data-cat="overview">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/UML_00_BanDo_TongQuan_v3.svg', 'Bản đồ Hệ thống Tài liệu Kiến trúc &amp; Đặc tả UML 2.5 / ERD — BlueMoon SE09 (Final v3)', 'So_do/PNG/UML_00_BanDo_TongQuan_v3.png', 'So_do/Nguon_Drawio/UML_Overview.drawio')">
+            <img src="So_do/SVG/UML_00_BanDo_TongQuan_v3.svg" alt="Bản đồ Hệ thống Tài liệu Kiến trúc &amp; Đặc tả UML 2.5 / ERD — BlueMoon SE09 (Final v3)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Tổng quan</span>
+              <span class="mono dim">1920×1140</span>
+            </div>
+            <h3>Bản đồ Hệ thống Tài liệu Kiến trúc &amp; Đặc tả UML 2.5 / ERD — BlueMoon SE09 (Final v3)</h3>
+            <p class="sub">Tổng hợp toàn bộ 9 file Draw.io · 24 Sơ đồ chuẩn công nghiệp + Báo cáo Phân tích Kiến trúc 5 mức khớp nhánh main (fa4ddbf)</p>
+            <div class="actions">
+              <a href="So_do/SVG/UML_00_BanDo_TongQuan_v3.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/UML_00_BanDo_TongQuan_v3.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/UML_Overview.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="arch5">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ARCH_01_System_Context.svg', 'Kiến trúc Mức 1 (System Architecture) — The Image of New Systems BlueMoon SE09', 'So_do/PNG/ARCH_01_System_Context.png', 'So_do/Nguon_Drawio/Architecture_5Levels.drawio')">
+            <img src="So_do/SVG/ARCH_01_System_Context.svg" alt="Kiến trúc Mức 1 (System Architecture) — The Image of New Systems BlueMoon SE09" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Kiến trúc 5 mức</span>
+              <span class="mono dim">1920×1100</span>
+            </div>
+            <h3>Kiến trúc Mức 1 (System Architecture) — The Image of New Systems BlueMoon SE09</h3>
+            <p class="sub">Mô hình bối cảnh tổng thể: 4 nhóm tác nhân, cổng HTTPS/Vercel Rewrite, lõi hệ thống Web Client–Server &amp; MySQL 8, cùng hệ thống ngoài</p>
+            <div class="actions">
+              <a href="So_do/SVG/ARCH_01_System_Context.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ARCH_01_System_Context.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Architecture_5Levels.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="arch5">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ARCH_02_Subsystem_Architecture.svg', 'Kiến trúc Mức 2 (Subsystem Architecture) — Phân rã 7 Phân hệ Nghiệp vụ &amp; Trục Kiểm toán', 'So_do/PNG/ARCH_02_Subsystem_Architecture.png', 'So_do/Nguon_Drawio/Architecture_5Levels.drawio')">
+            <img src="So_do/SVG/ARCH_02_Subsystem_Architecture.svg" alt="Kiến trúc Mức 2 (Subsystem Architecture) — Phân rã 7 Phân hệ Nghiệp vụ &amp; Trục Kiểm toán" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Kiến trúc 5 mức</span>
+              <span class="mono dim">1980×1160</span>
+            </div>
+            <h3>Kiến trúc Mức 2 (Subsystem Architecture) — Phân rã 7 Phân hệ Nghiệp vụ &amp; Trục Kiểm toán</h3>
+            <p class="sub">Làm rõ ranh giới dữ liệu giữa các phân hệ S1/S2, tách biệt Quỹ tự nguyện với Công nợ (DEC-08) và bảo vệ Cổng Cư dân (DEC-07)</p>
+            <div class="actions">
+              <a href="So_do/SVG/ARCH_02_Subsystem_Architecture.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ARCH_02_Subsystem_Architecture.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Architecture_5Levels.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="erd">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ERD_01_Full_11_Tables.svg', 'ERD Tổng thể — 11 Bảng MySQL Chính thức (Sprint 1 + Sprint 2)', 'So_do/PNG/ERD_01_Full_11_Tables.png', 'So_do/Nguon_Drawio/Database_ERD.drawio')">
+            <img src="So_do/SVG/ERD_01_Full_11_Tables.svg" alt="ERD Tổng thể — 11 Bảng MySQL Chính thức (Sprint 1 + Sprint 2)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">ERD</span>
+              <span class="mono dim">2740×1880</span>
+            </div>
+            <h3>ERD Tổng thể — 11 Bảng MySQL Chính thức (Sprint 1 + Sprint 2)</h3>
+            <p class="sub">5 bảng nền Sprint 1 + 6 bảng tài chính/kiểm toán Sprint 2 · Bảo toàn dữ liệu bằng FK ON DELETE RESTRICT</p>
+            <div class="actions">
+              <a href="So_do/SVG/ERD_01_Full_11_Tables.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ERD_01_Full_11_Tables.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Database_ERD.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="erd">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ERD_02_Financial_Integrity.svg', 'ERD Trọng tâm — Toàn vẹn Tài chính, Bất biến Snapshot &amp; Audit (Sprint 2)', 'So_do/PNG/ERD_02_Financial_Integrity.png', 'So_do/Nguon_Drawio/Database_ERD.drawio')">
+            <img src="So_do/SVG/ERD_02_Financial_Integrity.svg" alt="ERD Trọng tâm — Toàn vẹn Tài chính, Bất biến Snapshot &amp; Audit (Sprint 2)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">ERD</span>
+              <span class="mono dim">1980×1180</span>
+            </div>
+            <h3>ERD Trọng tâm — Toàn vẹn Tài chính, Bất biến Snapshot &amp; Audit (Sprint 2)</h3>
+            <p class="sub">Minh họa 6 bảng tài chính/audit, cột sinh active_apartment_id, idempotency_key và nguyên tắc DEC-01..DEC-11</p>
+            <div class="actions">
+              <a href="So_do/SVG/ERD_02_Financial_Integrity.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ERD_02_Financial_Integrity.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Database_ERD.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="usecase">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/UC_00_TongQuan_HeThong.svg', 'UML Use Case Tổng quan — Hệ thống Quản trị Chung cư BlueMoon SE09', 'So_do/PNG/UC_00_TongQuan_HeThong.png', 'So_do/Nguon_Drawio/UseCase_Diagrams.drawio')">
+            <img src="So_do/SVG/UC_00_TongQuan_HeThong.svg" alt="UML Use Case Tổng quan — Hệ thống Quản trị Chung cư BlueMoon SE09" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Use Case</span>
+              <span class="mono dim">2100×1260</span>
+            </div>
+            <h3>UML Use Case Tổng quan — Hệ thống Quản trị Chung cư BlueMoon SE09</h3>
+            <p class="sub">Phạm vi hoàn chỉnh 19 User Stories (8 S1 + 11 S2) &amp; Cổng Tra cứu Cư dân trên 5 vai trò RBAC</p>
+            <div class="actions">
+              <a href="So_do/SVG/UC_00_TongQuan_HeThong.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/UC_00_TongQuan_HeThong.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/UseCase_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="usecase">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/UC_01_CuTru_TaiKhoan_S1.svg', 'UML Use Case Chi tiết Sprint 1 — Căn hộ, Hộ/Nhân khẩu, Cư trú &amp; Tài khoản', 'So_do/PNG/UC_01_CuTru_TaiKhoan_S1.png', 'So_do/Nguon_Drawio/UseCase_Diagrams.drawio')">
+            <img src="So_do/SVG/UC_01_CuTru_TaiKhoan_S1.svg" alt="UML Use Case Chi tiết Sprint 1 — Căn hộ, Hộ/Nhân khẩu, Cư trú &amp; Tài khoản" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Use Case</span>
+              <span class="mono dim">1960×1180</span>
+            </div>
+            <h3>UML Use Case Chi tiết Sprint 1 — Căn hộ, Hộ/Nhân khẩu, Cư trú &amp; Tài khoản</h3>
+            <p class="sub">Bao gồm toàn bộ US-001..005, US-015..017 và các cơ chế hardening (khóa tạm 5 lần, đổi MK tạm, thu hồi phiên)</p>
+            <div class="actions">
+              <a href="So_do/SVG/UC_01_CuTru_TaiKhoan_S1.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/UC_01_CuTru_TaiKhoan_S1.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/UseCase_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="usecase">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/UC_02_ThuPhi_Quy_KiemToan_S2.svg', 'UML Use Case Chi tiết Sprint 2 — Thu phí, Quỹ Tự nguyện, Báo cáo, Phân quyền &amp; Kiểm toán', 'So_do/PNG/UC_02_ThuPhi_Quy_KiemToan_S2.png', 'So_do/Nguon_Drawio/UseCase_Diagrams.drawio')">
+            <img src="So_do/SVG/UC_02_ThuPhi_Quy_KiemToan_S2.svg" alt="UML Use Case Chi tiết Sprint 2 — Thu phí, Quỹ Tự nguyện, Báo cáo, Phân quyền &amp; Kiểm toán" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Use Case</span>
+              <span class="mono dim">2040×1260</span>
+            </div>
+            <h3>UML Use Case Chi tiết Sprint 2 — Thu phí, Quỹ Tự nguyện, Báo cáo, Phân quyền &amp; Kiểm toán</h3>
+            <p class="sub">Đúng ma trận RBAC thực tế trong sprint2Routes.js &amp; services/* (US-006..014, US-018..019 + Cổng Cư dân)</p>
+            <div class="actions">
+              <a href="So_do/SVG/UC_02_ThuPhi_Quy_KiemToan_S2.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/UC_02_ThuPhi_Quy_KiemToan_S2.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/UseCase_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="class">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/CLASS_01_Domain_Model.svg', 'UML Class Diagram — Mô hình Thực thể Miền &amp; Enumerations (11 Entities)', 'So_do/PNG/CLASS_01_Domain_Model.png', 'So_do/Nguon_Drawio/Class_Diagram.drawio')">
+            <img src="So_do/SVG/CLASS_01_Domain_Model.svg" alt="UML Class Diagram — Mô hình Thực thể Miền &amp; Enumerations (11 Entities)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Class Diagram</span>
+              <span class="mono dim">2460×1680</span>
+            </div>
+            <h3>UML Class Diagram — Mô hình Thực thể Miền &amp; Enumerations (11 Entities)</h3>
+            <p class="sub">Ánh xạ chính xác các lớp miền dữ liệu Sprint 1 + Sprint 2 cùng toàn bộ giá trị Enum từ MySQL schema</p>
+            <div class="actions">
+              <a href="So_do/SVG/CLASS_01_Domain_Model.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/CLASS_01_Domain_Model.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Class_Diagram.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="class">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/CLASS_02_Backend_Layered.svg', 'UML Module / Class Diagram — Kiến trúc Phân tầng Backend (Express 5 ESM)', 'So_do/PNG/CLASS_02_Backend_Layered.png', 'So_do/Nguon_Drawio/Class_Diagram.drawio')">
+            <img src="So_do/SVG/CLASS_02_Backend_Layered.svg" alt="UML Module / Class Diagram — Kiến trúc Phân tầng Backend (Express 5 ESM)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Class Diagram</span>
+              <span class="mono dim">2200×1360</span>
+            </div>
+            <h3>UML Module / Class Diagram — Kiến trúc Phân tầng Backend (Express 5 ESM)</h3>
+            <p class="sub">Tổ chức module thực tế: Routes → Middlewares/Validators → Handlers → Services → Repositories/Helpers → MySQL</p>
+            <div class="actions">
+              <a href="So_do/SVG/CLASS_02_Backend_Layered.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/CLASS_02_Backend_Layered.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Class_Diagram.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="class">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/CLASS_03_Design_Patterns.svg', 'UML Class Diagram — Mẫu Thiết kế Strategy &amp; Observer (Trong Code Thực tế)', 'So_do/PNG/CLASS_03_Design_Patterns.png', 'So_do/Nguon_Drawio/Class_Diagram.drawio')">
+            <img src="So_do/SVG/CLASS_03_Design_Patterns.svg" alt="UML Class Diagram — Mẫu Thiết kế Strategy &amp; Observer (Trong Code Thực tế)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Class Diagram</span>
+              <span class="mono dim">2100×1180</span>
+            </div>
+            <h3>UML Class Diagram — Mẫu Thiết kế Strategy &amp; Observer (Trong Code Thực tế)</h3>
+            <p class="sub">Đối chiếu trực tiếp backend/strategies/feeCalculationStrategy.js, collectionReportExportStrategy.js &amp; observers/domainEventBus.js</p>
+            <div class="actions">
+              <a href="So_do/SVG/CLASS_03_Design_Patterns.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/CLASS_03_Design_Patterns.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Class_Diagram.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="sequence">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/SEQ_01_Auth_Security.svg', 'UML Sequence Diagram — Xác thực, Khóa tạm 5 lần, Đổi Vai trò &amp; Chặn Mật khẩu tạm', 'So_do/PNG/SEQ_01_Auth_Security.png', 'So_do/Nguon_Drawio/Sequence_Diagrams.drawio')">
+            <img src="So_do/SVG/SEQ_01_Auth_Security.svg" alt="UML Sequence Diagram — Xác thực, Khóa tạm 5 lần, Đổi Vai trò &amp; Chặn Mật khẩu tạm" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Sequence Diagram</span>
+              <span class="mono dim">1920×1140</span>
+            </div>
+            <h3>UML Sequence Diagram — Xác thực, Khóa tạm 5 lần, Đổi Vai trò &amp; Chặn Mật khẩu tạm</h3>
+            <p class="sub">Bao phủ US-016, US-017, US-018 và bản vá S2-BUG-003 (đồng bộ kiểm must_change_password ở route + allow())</p>
+            <div class="actions">
+              <a href="So_do/SVG/SEQ_01_Auth_Security.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/SEQ_01_Auth_Security.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Sequence_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="sequence">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/SEQ_02_Preview_Generate_Bills.svg', 'UML Sequence Diagram — Xem trước (previewToken) &amp; Phát hành Bảng thu Kỳ (US-008)', 'So_do/PNG/SEQ_02_Preview_Generate_Bills.png', 'So_do/Nguon_Drawio/Sequence_Diagrams.drawio')">
+            <img src="So_do/SVG/SEQ_02_Preview_Generate_Bills.svg" alt="UML Sequence Diagram — Xem trước (previewToken) &amp; Phát hành Bảng thu Kỳ (US-008)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Sequence Diagram</span>
+              <span class="mono dim">1920×1140</span>
+            </div>
+            <h3>UML Sequence Diagram — Xem trước (previewToken) &amp; Phát hành Bảng thu Kỳ (US-008)</h3>
+            <p class="sub">Minh họa luồng tách căn trống (skipped) với căn thiếu Chủ hộ (blocked -&gt; HTTP 422), khóa FOR UPDATE và rollback nguyên tử</p>
+            <div class="actions">
+              <a href="So_do/SVG/SEQ_02_Preview_Generate_Bills.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/SEQ_02_Preview_Generate_Bills.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Sequence_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="sequence">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/SEQ_03_Payment_Idempotent.svg', 'UML Sequence Diagram — Thu phí Bắt buộc, Phân bổ DV→QL &amp; Chống thu trùng (S2-BUG-001)', 'So_do/PNG/SEQ_03_Payment_Idempotent.png', 'So_do/Nguon_Drawio/Sequence_Diagrams.drawio')">
+            <img src="So_do/SVG/SEQ_03_Payment_Idempotent.svg" alt="UML Sequence Diagram — Thu phí Bắt buộc, Phân bổ DV→QL &amp; Chống thu trùng (S2-BUG-001)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Sequence Diagram</span>
+              <span class="mono dim">1920×1180</span>
+            </div>
+            <h3>UML Sequence Diagram — Thu phí Bắt buộc, Phân bổ DV→QL &amp; Chống thu trùng (S2-BUG-001)</h3>
+            <p class="sub">Cơ chế giữ idempotencyKey trong localStorage/sessionStorage qua lỗi 401/rớt mạng và xử lý Replay/Conflict ở PaymentService</p>
+            <div class="actions">
+              <a href="So_do/SVG/SEQ_03_Payment_Idempotent.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/SEQ_03_Payment_Idempotent.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Sequence_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="sequence">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/SEQ_04_Void_And_Replace_Bill.svg', 'UML Sequence Diagram — Hủy khoản thu (VOID) &amp; Hủy/Thay thế Hóa đơn (DEC-05)', 'So_do/PNG/SEQ_04_Void_And_Replace_Bill.png', 'So_do/Nguon_Drawio/Sequence_Diagrams.drawio')">
+            <img src="So_do/SVG/SEQ_04_Void_And_Replace_Bill.svg" alt="UML Sequence Diagram — Hủy khoản thu (VOID) &amp; Hủy/Thay thế Hóa đơn (DEC-05)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Sequence Diagram</span>
+              <span class="mono dim">1920×1120</span>
+            </div>
+            <h3>UML Sequence Diagram — Hủy khoản thu (VOID) &amp; Hủy/Thay thế Hóa đơn (DEC-05)</h3>
+            <p class="sub">Bảo toàn bất biến chứng từ: không DELETE tài chính; VOID hoàn công nợ từ các giao dịch VALID còn lại rồi mới cho Cancel/Replace hóa đơn</p>
+            <div class="actions">
+              <a href="So_do/SVG/SEQ_04_Void_And_Replace_Bill.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/SEQ_04_Void_And_Replace_Bill.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Sequence_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="sequence">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/SEQ_05_Resident_Portal_Report.svg', 'UML Sequence Diagram — Cổng Cư dân (Chống IDOR) &amp; Xuất Báo cáo Excel (US-014)', 'So_do/PNG/SEQ_05_Resident_Portal_Report.png', 'So_do/Nguon_Drawio/Sequence_Diagrams.drawio')">
+            <img src="So_do/SVG/SEQ_05_Resident_Portal_Report.svg" alt="UML Sequence Diagram — Cổng Cư dân (Chống IDOR) &amp; Xuất Báo cáo Excel (US-014)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Sequence Diagram</span>
+              <span class="mono dim">1920×1140</span>
+            </div>
+            <h3>UML Sequence Diagram — Cổng Cư dân (Chống IDOR) &amp; Xuất Báo cáo Excel (US-014)</h3>
+            <p class="sub">Bên trên: Cư dân tra cứu hóa đơn/giấy báo/biên nhận của hộ; Bên dưới: Báo cáo tổng thu theo kỳ hóa đơn hoặc tháng thực thu VN</p>
+            <div class="actions">
+              <a href="So_do/SVG/SEQ_05_Resident_Portal_Report.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/SEQ_05_Resident_Portal_Report.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Sequence_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="sequence">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/SEQ_06_Voluntary_Fund.svg', 'UML Sequence Diagram — Quỹ Đóng góp Tự nguyện (US-007, US-011) &amp; Hủy/Đóng Đợt (DEC-08)', 'So_do/PNG/SEQ_06_Voluntary_Fund.png', 'So_do/Nguon_Drawio/Sequence_Diagrams.drawio')">
+            <img src="So_do/SVG/SEQ_06_Voluntary_Fund.svg" alt="UML Sequence Diagram — Quỹ Đóng góp Tự nguyện (US-007, US-011) &amp; Hủy/Đóng Đợt (DEC-08)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Sequence Diagram</span>
+              <span class="mono dim">1920×1160</span>
+            </div>
+            <h3>UML Sequence Diagram — Quỹ Đóng góp Tự nguyện (US-007, US-011) &amp; Hủy/Đóng Đợt (DEC-08)</h3>
+            <p class="sub">Minh họa trọn vẹn chu trình: Tạo đợt vận động -&gt; Ghi đóng góp an toàn Idempotency &amp; tách công nợ -&gt; Hủy nhầm (VOID) -&gt; Đóng đợt một chiều</p>
+            <div class="actions">
+              <a href="So_do/SVG/SEQ_06_Voluntary_Fund.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/SEQ_06_Voluntary_Fund.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Sequence_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="activity">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ACT_01_Residency_And_Export.svg', 'Activity Diagram (Swimlane) — Biến động Cư trú theo Ngày VN, Thu hồi Phiên &amp; Xuất Excel', 'So_do/PNG/ACT_01_Residency_And_Export.png', 'So_do/Nguon_Drawio/Activity_Diagrams.drawio')">
+            <img src="So_do/SVG/ACT_01_Residency_And_Export.svg" alt="Activity Diagram (Swimlane) — Biến động Cư trú theo Ngày VN, Thu hồi Phiên &amp; Xuất Excel" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Activity Diagram</span>
+              <span class="mono dim">1860×1120</span>
+            </div>
+            <h3>Activity Diagram (Swimlane) — Biến động Cư trú theo Ngày VN, Thu hồi Phiên &amp; Xuất Excel</h3>
+            <p class="sub">Mô tả luồng US-004 &amp; US-005 dùng chung resolver ngày Việt Nam (Asia/Ho_Chi_Minh) và lọc apartmentId</p>
+            <div class="actions">
+              <a href="So_do/SVG/ACT_01_Residency_And_Export.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ACT_01_Residency_And_Export.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Activity_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="activity">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ACT_02_Billing_Generate_Replace.svg', 'Activity Diagram (Swimlane) — Preview, Phát hành Bảng thu &amp; Hủy/Thay Hóa đơn (S2-BUG-002 Fix)', 'So_do/PNG/ACT_02_Billing_Generate_Replace.png', 'So_do/Nguon_Drawio/Activity_Diagrams.drawio')">
+            <img src="So_do/SVG/ACT_02_Billing_Generate_Replace.svg" alt="Activity Diagram (Swimlane) — Preview, Phát hành Bảng thu &amp; Hủy/Thay Hóa đơn (S2-BUG-002 Fix)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Activity Diagram</span>
+              <span class="mono dim">1920×1180</span>
+            </div>
+            <h3>Activity Diagram (Swimlane) — Preview, Phát hành Bảng thu &amp; Hủy/Thay Hóa đơn (S2-BUG-002 Fix)</h3>
+            <p class="sub">Minh họa luồng US-006/US-008: tách căn trống (skipped) với căn thiếu Chủ hộ (blocked -&gt; HTTP 422) và previewToken 10 phút</p>
+            <div class="actions">
+              <a href="So_do/SVG/ACT_02_Billing_Generate_Replace.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ACT_02_Billing_Generate_Replace.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Activity_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="activity">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ACT_03_Payment_Retry_Void.svg', 'Activity Diagram (Swimlane) — Thu phí, Phân bổ DV→QL, Giữ Idempotency Key &amp; Hủy Thu (VOID)', 'So_do/PNG/ACT_03_Payment_Retry_Void.png', 'So_do/Nguon_Drawio/Activity_Diagrams.drawio')">
+            <img src="So_do/SVG/ACT_03_Payment_Retry_Void.svg" alt="Activity Diagram (Swimlane) — Thu phí, Phân bổ DV→QL, Giữ Idempotency Key &amp; Hủy Thu (VOID)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Activity Diagram</span>
+              <span class="mono dim">1920×1180</span>
+            </div>
+            <h3>Activity Diagram (Swimlane) — Thu phí, Phân bổ DV→QL, Giữ Idempotency Key &amp; Hủy Thu (VOID)</h3>
+            <p class="sub">Xử lý đầy đủ vòng đời pendingIntent chống thu trùng khi 401/rớt mạng (S2-BUG-001) và tính lại số dư khi VOID (US-010)</p>
+            <div class="actions">
+              <a href="So_do/SVG/ACT_03_Payment_Retry_Void.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ACT_03_Payment_Retry_Void.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Activity_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="activity">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ACT_04_Voluntary_And_Resident.svg', 'Activity Diagram (Swimlane) — Quỹ Tự nguyện (US-007, US-011) &amp; Cổng Tra cứu Cư dân', 'So_do/PNG/ACT_04_Voluntary_And_Resident.png', 'So_do/Nguon_Drawio/Activity_Diagrams.drawio')">
+            <img src="So_do/SVG/ACT_04_Voluntary_And_Resident.svg" alt="Activity Diagram (Swimlane) — Quỹ Tự nguyện (US-007, US-011) &amp; Cổng Tra cứu Cư dân" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Activity Diagram</span>
+              <span class="mono dim">1880×1120</span>
+            </div>
+            <h3>Activity Diagram (Swimlane) — Quỹ Tự nguyện (US-007, US-011) &amp; Cổng Tra cứu Cư dân</h3>
+            <p class="sub">Đợt vận động quỹ lọc activeOnly + tìm kiếm server (S2-BUG-004), tách rời công nợ, và bảo vệ chống IDOR cho Cư dân</p>
+            <div class="actions">
+              <a href="So_do/SVG/ACT_04_Voluntary_And_Resident.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ACT_04_Voluntary_And_Resident.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Activity_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="activity">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/ACT_05_Account_Auth_RBAC.svg', 'Activity Diagram (Swimlane) — Cấp Tài khoản, Đăng nhập Bảo mật &amp; Phân quyền RBAC (US-015..018)', 'So_do/PNG/ACT_05_Account_Auth_RBAC.png', 'So_do/Nguon_Drawio/Activity_Diagrams.drawio')">
+            <img src="So_do/SVG/ACT_05_Account_Auth_RBAC.svg" alt="Activity Diagram (Swimlane) — Cấp Tài khoản, Đăng nhập Bảo mật &amp; Phân quyền RBAC (US-015..018)" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Activity Diagram</span>
+              <span class="mono dim">1960×1180</span>
+            </div>
+            <h3>Activity Diagram (Swimlane) — Cấp Tài khoản, Đăng nhập Bảo mật &amp; Phân quyền RBAC (US-015..018)</h3>
+            <p class="sub">Phủ trọn Luồng 1 đề bài gốc: Cấp TK nhân sự/cư dân, khóa 5 lần sai (423), chặn mật khẩu tạm (S2-BUG-003) và đổi vai trò thu hồi phiên</p>
+            <div class="actions">
+              <a href="So_do/SVG/ACT_05_Account_Auth_RBAC.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/ACT_05_Account_Auth_RBAC.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Activity_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="architecture">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/COMP_01_System_Architecture.svg', 'UML Component Diagram — Kiến trúc Thành phần Client–Server BlueMoon SE09', 'So_do/PNG/COMP_01_System_Architecture.png', 'So_do/Nguon_Drawio/Component_Diagram.drawio')">
+            <img src="So_do/SVG/COMP_01_System_Architecture.svg" alt="UML Component Diagram — Kiến trúc Thành phần Client–Server BlueMoon SE09" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Component</span>
+              <span class="mono dim">2100×1260</span>
+            </div>
+            <h3>UML Component Diagram — Kiến trúc Thành phần Client–Server BlueMoon SE09</h3>
+            <p class="sub">Trực quan hóa toàn bộ thành phần giao diện React 19, Backend Express 5 ESM (Routes/Services/Patterns/Repositories) và MySQL 8</p>
+            <div class="actions">
+              <a href="So_do/SVG/COMP_01_System_Architecture.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/COMP_01_System_Architecture.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Component_Diagram.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-cat="architecture">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/DEPLOY_01_Production_Local.svg', 'UML Deployment Diagram — Hạ tầng Production (Vercel + Render + MySQL 8), CI/CD &amp; Local', 'So_do/PNG/DEPLOY_01_Production_Local.png', 'So_do/Nguon_Drawio/Deployment_Diagram.drawio')">
+            <img src="So_do/SVG/DEPLOY_01_Production_Local.svg" alt="UML Deployment Diagram — Hạ tầng Production (Vercel + Render + MySQL 8), CI/CD &amp; Local" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">Deployment</span>
+              <span class="mono dim">1980×1180</span>
+            </div>
+            <h3>UML Deployment Diagram — Hạ tầng Production (Vercel + Render + MySQL 8), CI/CD &amp; Local</h3>
+            <p class="sub">Phản ánh đúng vercel.json (/api/* rewrite), backend/app.js (CORS &amp; SSL), .github/workflows/ci.yml &amp; deploy-vercel.yml</p>
+            <div class="actions">
+              <a href="So_do/SVG/DEPLOY_01_Production_Local.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/DEPLOY_01_Production_Local.png" target="_blank">Tải PNG (2x)</a>
+              <a href="So_do/Nguon_Drawio/Deployment_Diagram.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
+    </section>
+
+    <section style="margin-top:40px">
+      <h2 style="margin:0 0 14px;font-size:1.25rem;color:var(--navy)">Hồ sơ Báo cáo Kiến trúc (01_Kien_truc_5_Muc) &amp; Tài liệu Nghiệm thu (01_Tai_lieu)</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="card-body">
+            <div class="meta-row"><span class="badge">01_Kien_truc_5_Muc</span><span class="mono dim">DOCX · MD · 18 hình 2x</span></div>
+            <h3>Báo cáo Phân tích Kiến trúc 5 mức &amp; Kiểm chứng (Bước 0..6)</h3>
+            <p class="sub">Đã hiệu đính 100% tên file, schema 11 bảng MySQL, routes mới và nhúng lại trọn bộ 18 hình PNG 2x mới nhất (main · fa4ddbf).</p>
+            <div class="actions">
+              <a href="01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx" target="_blank">Tải Báo cáo Word (.docx)</a>
+              <a href="01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.md" target="_blank">Mở Markdown (.md)</a>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-body">
+            <div class="meta-row"><span class="badge">01_Tai_lieu</span><span class="mono dim">26 Tài liệu · 4 Evidence</span></div>
+            <h3>Đặc tả Kỹ thuật, API Contract, Quyết định &amp; Báo cáo Kiểm thử</h3>
+            <p class="sub">Đầy đủ hồ sơ Sprint 1 + Sprint 2 từ <code>docs/</code> (gồm <code>bluemoon-class.puml</code>, <code>bluemoon-usecase.drawio</code>) và bản đối soát <code>main (fa4ddbf)</code>.</p>
+            <div class="actions">
+              <a href="01_Tai_lieu/main-sync-and-delta-2026-12-13.md" target="_blank">Đối soát main (fa4ddbf)</a>
+              <a href="01_Tai_lieu/README.md" target="_blank">Mục lục Tài liệu</a>
+              <a href="01_Tai_lieu/api-contract-s2.md" target="_blank">API Contract S2</a>
+              <a href="01_Tai_lieu/test-report-s2.md" target="_blank">Test Report S2</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <div class="lightbox" id="lb" onclick="if(event.target===this) closeLb()">
+    <div class="lb-box">
+      <div class="lb-head">
+        <strong id="lb-title"></strong>
+        <div class="actions" style="border:0;padding:0">
+          <a id="lb-svg" target="_blank">SVG</a>
+          <a id="lb-png" target="_blank">PNG 2x</a>
+          <a id="lb-drawio" target="_blank">Draw.io</a>
+          <button type="button" class="lb-close" onclick="closeLb()">Đóng (Esc)</button>
+        </div>
+      </div>
+      <div class="lb-body"><img id="lb-img" alt=""></div>
+    </div>
+  </div>
+  <script>
+    const pills = document.querySelectorAll('.pill');
+    const cards = document.querySelectorAll('#grid .card');
+    pills.forEach(btn => btn.addEventListener('click', () => {
+      pills.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.cat;
+      cards.forEach(c => c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none');
+    }));
+    function openLightbox(svg, title, png, drawio) {
+      document.getElementById('lb-title').textContent = title;
+      document.getElementById('lb-img').src = svg;
+      document.getElementById('lb-svg').href = svg;
+      document.getElementById('lb-png').href = png;
+      document.getElementById('lb-drawio').href = drawio;
+      document.getElementById('lb').classList.add('open');
+    }
+    function closeLb() { document.getElementById('lb').classList.remove('open'); }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+  </script>
+</body>
+</html>

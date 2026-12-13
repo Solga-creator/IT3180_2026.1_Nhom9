@@ -1,0 +1,259 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-12T10:55:00.000Z" agent="BlueMoon SE09 UML/ERD Generator v3" version="28.0.0" type="device">
+  <diagram name="DEPLOY_01_Production_Local" id="DEPLOY_01_Production_Local">
+    <mxGraphModel dx="1980" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1980" pageHeight="1180" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="DEPLOY_01_Production_Local_v1" value="UML Deployment Diagram — Hạ tầng Production (Vercel + Render + MySQL 8), CI/CD &amp; Local&#10;Phản ánh đúng vercel.json (/api/* rewrite), backend/app.js (CORS &amp; SSL), .github/workflows/ci.yml &amp; deploy-vercel.yml" style="text;html=0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="36" y="14" width="1660" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v2" value="BlueMoon SE09 · Cập nhật chuẩn code 13/12/2026 (main · fa4ddbf)" style="text;html=0;align=right;verticalAlign=middle;fontFamily=Segoe UI;fontSize=11;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1142" width="1908" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v3" value="«device»&#10;Trình duyệt Client&#10;Desktop &amp; Mobile 390px" style="shape=cube;size=14;direction=south;boundedLbl=1;verticalAlign=top;spacingTop=10;html=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="145" width="380" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v4" value="«artifact»&#10;BlueMoon Web Client&#10;• React 19 + React Router&#10;• JWT trong sessionStorage&#10;• pendingIntent (localStorage)&#10;• Google Chrome / Safari Print&#10;  (A4/A5 CSS @media print)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="225" width="325" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v5" value="«cloud hosting»&#10;Vercel Edge Network&#10;vercel.json" style="shape=cube;size=14;direction=south;boundedLbl=1;verticalAlign=top;spacingTop=10;html=0;fillColor=#EFF6FF;strokeColor=#1E3A5F;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="510" y="145" width="430" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v6" value="«artifact»&#10;frontend/dist (Static SPA)&#10;• Domain: it-3180-2026-1-nhom9&#10;  &amp; bluemoon-pied.vercel.app&#10;• Rewrite /api/(.*) -&gt;&#10;  it3180-2026-1-nhom9.onrender.com&#10;• Rewrite /(.*) -&gt; /index.html" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="530" y="225" width="375" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v7" value="«executionEnvironment»&#10;Render Web Service&#10;Node.js 22 LTS" style="shape=cube;size=14;direction=south;boundedLbl=1;verticalAlign=top;spacingTop=10;html=0;fillColor=#F0FDFA;strokeColor=#0F6A73;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="145" width="440" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v8" value="«artifact»&#10;bluemoon-se09-backend&#10;• Express 5 ESM (PORT / 0.0.0.0)&#10;• Env: JWT_SECRET, CORS_ORIGIN,&#10;  DB_HOST, DB_SSL=true&#10;• Auto migrate() + migrateSprint2()&#10;• Graceful shutdown (SIGTERM)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="225" width="385" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v9" value="«database server»&#10;Managed MySQL 8&#10;Cloud DB / TiDB" style="shape=cube;size=14;direction=south;boundedLbl=1;verticalAlign=top;spacingTop=10;html=0;fillColor=#FEF2F2;strokeColor=#B91C1C;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1570" y="145" width="370" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v10" value="«artifact»&#10;bluemoon_se09 Schema&#10;• 11 bảng chính thức (5 S1 + 6 S2)&#10;• Connection timezone: '+00:00'&#10;• TLS/SSL verify (DB_SSL_CA)&#10;• FK ON DELETE RESTRICT" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="225" width="315" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v11" value="«CI/CD platform»&#10;GitHub + Actions&#10;.github/workflows/" style="shape=cube;size=14;direction=south;boundedLbl=1;verticalAlign=top;spacingTop=10;html=0;fillColor=#FFFBEB;strokeColor=#B45309;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="620" width="610" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v12" value="«artifact»&#10;ci.yml (Push &amp; PR)&#10;backend-checks:&#10;• npm ci&#10;• npm test (83/83 PASS)&#10;• npm run test:e2e (13/13)&#10;frontend-checks:&#10;• npm run lint (oxlint 0 err)&#10;• npm test (28/28 PASS)&#10;• npm run build (Vite)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#FFFBEB;strokeColor=#D97706;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="65" y="705" width="260" height="285" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v13" value="«artifact»&#10;deploy-vercel.yml&#10;Trigger: push -&gt; main&#10;• vercel pull --prod&#10;• vercel build --prod&#10;• vercel deploy --prebuilt&#10;&#10;Nhánh chốt hiện tại:&#10;main (commit fa4ddbf)&#10;(S1+S2 + Lovable UI)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="345" y="705" width="265" height="285" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v14" value="«workstation»&#10;Môi trường Local Dev&#10;macOS / Windows" style="shape=cube;size=14;direction=south;boundedLbl=1;verticalAlign=top;spacingTop=10;html=0;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="740" y="620" width="580" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v15" value="«artifact»&#10;Vite Dev (:5174)&#10;• npm run dev&#10;• Proxy /api -&gt; :3001&#10;• API_PROXY_TARGET&#10;• Chrome CDP Verify&#10;  (PDF A4/A5 10/10 trang)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="765" y="705" width="250" height="285" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v16" value="«artifact»&#10;Node API (:3001)&#10;• npm run dev (nodemon)&#10;• npm run seed&#10;• Đọc backend/.env riêng&#10;  (ngoài Git)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#F0FDFA;strokeColor=#0D9488;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="705" width="250" height="285" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v17" value="«database server»&#10;MySQL 8.0.46 Local&#10;127.0.0.1:3306 / 3368" style="shape=cube;size=14;direction=south;boundedLbl=1;verticalAlign=top;spacingTop=10;html=0;fillColor=#FEF2F2;strokeColor=#B91C1C;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1410" y="620" width="530" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v18" value="«artifact»&#10;DB Dev (bluemoon_se09)&#10;• Chứa dữ liệu seed demo (6 căn, 10 nhân khẩu, admin/bqt/cudan)&#10;• Guard chống test reset ghi nhầm vào DB chính" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#3B82F6;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1435" y="705" width="465" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_v19" value="«artifact»&#10;DB Test Cô lập (*_s2_test + ALLOW_TEST_DB_RESET=yes)&#10;• bluemoon_verify_s2_test -&gt; npm run test:db (27/27 PASS)&#10;• bluemoon_perf_s2_test -&gt; npm run test:perf (p95: 13.29ms)&#10;• bluemoon_restore_s2_test -&gt; backupRestore.mjs" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#FEF2F2;strokeColor=#DC2626;fontFamily=Segoe UI;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1435" y="855" width="465" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_e20" value="HTTPS / TLS" style="edgeStyle=none;rounded=0;strokeWidth=1.5;endArrow=open;html=0;strokeColor=#475569;exitX=1.0;exitY=0.45;entryX=0.0;entryY=0.45;" edge="1" parent="1" source="DEPLOY_01_Production_Local_v3" target="DEPLOY_01_Production_Local_v5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_e21" value="/api/* Rewrite" style="edgeStyle=none;rounded=0;strokeWidth=1.5;endArrow=open;html=0;strokeColor=#475569;exitX=1.0;exitY=0.45;entryX=0.0;entryY=0.45;" edge="1" parent="1" source="DEPLOY_01_Production_Local_v5" target="DEPLOY_01_Production_Local_v7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_e22" value="TCP 3306/4000 + SSL" style="edgeStyle=none;rounded=0;strokeWidth=1.5;endArrow=open;html=0;strokeColor=#475569;exitX=1.0;exitY=0.45;entryX=0.0;entryY=0.45;" edge="1" parent="1" source="DEPLOY_01_Production_Local_v7" target="DEPLOY_01_Production_Local_v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_e23" value="Auto Deploy main" style="edgeStyle=none;rounded=0;strokeWidth=1.5;dashed=1;endArrow=open;html=0;strokeColor=#475569;exitX=0.8;exitY=0.0;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="DEPLOY_01_Production_Local_v11" target="DEPLOY_01_Production_Local_v5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="540" />
+              <mxPoint x="725" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DEPLOY_01_Production_Local_e24" value="TCP Loopback" style="edgeStyle=none;rounded=0;strokeWidth=1.5;endArrow=open;html=0;strokeColor=#475569;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="DEPLOY_01_Production_Local_v14" target="DEPLOY_01_Production_Local_v17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="ARCHIVE_20261124__Page-1" id="archive_58IwVwXtNCKX6mw6blLm_0">
+    <mxGraphModel dx="1174" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="" plantUmlData="{&#10;  &quot;data&quot;: &quot;@startuml\ntitle Deployment Diagram: Sơ đồ Triển khai Hệ thống BlueMoon SE09\nskinparam roundcorner 8\nskinparam shadowing false\nskinparam ranksep 48\nskinparam nodesep 36\nskinparam defaultTextAlignment center\n\nnode \&quot;&lt;&lt;device&gt;&gt;\\nClient Device (PC / Laptop)\&quot; as ClientDevice #F8F9FA {\n  node \&quot;&lt;&lt;execution environment&gt;&gt;\\nWeb Browser (Chrome, Edge, Safari)\&quot; as Browser {\n    artifact \&quot;&lt;&lt;artifact&gt;&gt;\\nReact Single Page Application\\n(HTML5, JS Bundle, CSS)\&quot; as ClientArtifact\n  }\n}\n\nnode \&quot;&lt;&lt;device&gt;&gt;\\nWeb Host Server\&quot; as WebServer #FFF9DB {\n  node \&quot;&lt;&lt;execution environment&gt;&gt;\\nVite Dev Server / Nginx Static Server\\n[Port 5174]\&quot; as ViteServer {\n    artifact \&quot;&lt;&lt;artifact&gt;&gt;\\nfrontend/dist/\\n(Compiled Static Assets)\&quot; as DistArtifact\n  }\n}\n\nnode \&quot;&lt;&lt;device&gt;&gt;\\nBackend Application Server\&quot; as BackendServer #EBF3FB {\n  node \&quot;&lt;&lt;execution environment&gt;&gt;\\nNode.js Runtime (v20+) &amp; Express 5\\n[Port 3001]\&quot; as NodeRuntime {\n    artifact \&quot;&lt;&lt;artifact&gt;&gt;\\nbackend/index.js &amp; app.js\\n(REST API Services)\&quot; as BackendApp\n    artifact \&quot;&lt;&lt;artifact&gt;&gt;\\nnode_modules/\\n(Express, bcrypt, jwt, ExcelJS)\&quot; as Libs\n    artifact \&quot;&lt;&lt;configuration&gt;&gt;\\nbackend/.env\\n(DB Config, JWT Secret)\&quot; as EnvConfig\n  }\n}\n\nnode \&quot;&lt;&lt;device&gt;&gt;\\nDatabase Server\&quot; as DBServer #F1F3F5 {\n  node \&quot;&lt;&lt;execution environment&gt;&gt;\\nMySQL Server 8.0 RDBMS\\n[Port 3306]\&quot; as MySQLInstance {\n    database \&quot;&lt;&lt;database&gt;&gt;\\nbluemoon_se09 (InnoDB)\&quot; as DB {\n      artifact \&quot;Tables:\\n- users\\n- apartments\\n- households\\n- residents\\n- residency_events\&quot; as Tables\n    }\n  }\n}\n\nClientDevice -- WebServer : &lt;&lt;protocol&gt;&gt; HTTP/HTTPS\\n[Port 5174]\\nLoad Static App\nClientDevice -- BackendServer : &lt;&lt;protocol&gt;&gt; RESTful HTTP/JSON\\n[Port 3001]\\nHeader: Bearer &lt;JWT&gt;\nBackendServer -- DBServer : &lt;&lt;protocol&gt;&gt; MySQL TCP/IP\\n[Port 3306]\\nConnection Pool (mysql2)\n\n@enduml&quot;,&#10;  &quot;config&quot;: null&#10;}" id="ClS7WReP9sWTbguqGEA0-1">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«device»&#10;Client Device (PC / Laptop)" plantUmlId="c_0" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=#F8F9FA;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«device»&#10;Client Device (PC / Laptop)" id="ClS7WReP9sWTbguqGEA0-2">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-1" style="shape=cube;size=10;flipH=1;fillColor=#F8F9FA;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="204" width="368.95" x="334.3" y="66" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«execution environment»&#10;Web Browser (Chrome, Edge, Safari)" plantUmlId="c_1" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«execution environment»&#10;Web Browser (Chrome, Edge, Safari)" id="ClS7WReP9sWTbguqGEA0-3">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-2" style="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="133" width="328.94500000000005" x="15" y="55" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«artifact»&#10;React Single Page Application&#10;(HTML5, JS Bundle, CSS)" plantUmlId="n_2" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" plantUmlBaseValue="«artifact»&#10;React Single Page Application&#10;(HTML5, JS Bundle, CSS)" id="ClS7WReP9sWTbguqGEA0-4">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-3" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="62" width="220" x="49" y="55" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="ci_3" plantUmlBaseStyle="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" plantUmlBaseValue="" id="ClS7WReP9sWTbguqGEA0-5">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-4" style="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="14" relative="1" width="12" x="1" as="geometry">
+              <mxPoint x="-17" y="5" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«device»&#10;Web Host Server" plantUmlId="c_4" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=#FFF9DB;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«device»&#10;Web Host Server" id="ClS7WReP9sWTbguqGEA0-6">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-1" style="shape=cube;size=10;flipH=1;fillColor=#FFF9DB;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="219" width="373.67" x="30" y="318" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«execution environment»&#10;Vite Dev Server / Nginx Static Server&#10;[Port 5174]" plantUmlId="c_5" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«execution environment»&#10;Vite Dev Server / Nginx Static Server&#10;[Port 5174]" id="ClS7WReP9sWTbguqGEA0-7">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-6" style="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="148" width="333.6700000000001" x="15" y="55" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«artifact»&#10;frontend/dist/&#10;(Compiled Static Assets)" plantUmlId="n_6" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" plantUmlBaseValue="«artifact»&#10;frontend/dist/&#10;(Compiled Static Assets)" id="ClS7WReP9sWTbguqGEA0-8">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-7" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="62" width="185" x="69" y="70" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="ci_7" plantUmlBaseStyle="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" plantUmlBaseValue="" id="ClS7WReP9sWTbguqGEA0-9">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-8" style="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="14" relative="1" width="12" x="1" as="geometry">
+              <mxPoint x="-17" y="5" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«device»&#10;Backend Application Server" plantUmlId="c_8" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=#EBF3FB;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«device»&#10;Backend Application Server" id="ClS7WReP9sWTbguqGEA0-10">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-1" style="shape=cube;size=10;flipH=1;fillColor=#EBF3FB;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="219" width="764" x="438.67" y="318" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«execution environment»&#10;Node.js Runtime (v20+) &amp; Express 5&#10;[Port 3001]" plantUmlId="c_9" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«execution environment»&#10;Node.js Runtime (v20+) &amp; Express 5&#10;[Port 3001]" id="ClS7WReP9sWTbguqGEA0-11">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-10" style="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="148" width="724" x="15" y="55" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«artifact»&#10;backend/index.js &amp; app.js&#10;(REST API Services)" plantUmlId="n_10" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" plantUmlBaseValue="«artifact»&#10;backend/index.js &amp; app.js&#10;(REST API Services)" id="ClS7WReP9sWTbguqGEA0-12">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-11" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="62" width="200" x="15" y="70" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="ci_11" plantUmlBaseStyle="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" plantUmlBaseValue="" id="ClS7WReP9sWTbguqGEA0-13">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-12" style="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="14" relative="1" width="12" x="1" as="geometry">
+              <mxPoint x="-17" y="5" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«artifact»&#10;node_modules/&#10;(Express, bcrypt, jwt, ExcelJS)" plantUmlId="n_12" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" plantUmlBaseValue="«artifact»&#10;node_modules/&#10;(Express, bcrypt, jwt, ExcelJS)" id="ClS7WReP9sWTbguqGEA0-14">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-11" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="62" width="233" x="250" y="70" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="ci_13" plantUmlBaseStyle="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" plantUmlBaseValue="" id="ClS7WReP9sWTbguqGEA0-15">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-14" style="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="14" relative="1" width="12" x="1" as="geometry">
+              <mxPoint x="-17" y="5" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«configuration»&#10;backend/.env&#10;(DB Config, JWT Secret)" plantUmlId="n_14" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" plantUmlBaseValue="«configuration»&#10;backend/.env&#10;(DB Config, JWT Secret)" id="ClS7WReP9sWTbguqGEA0-16">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-11" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="62" width="181" x="518" y="70" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="ci_15" plantUmlBaseStyle="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" plantUmlBaseValue="" id="ClS7WReP9sWTbguqGEA0-17">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-16" style="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="14" relative="1" width="12" x="1" as="geometry">
+              <mxPoint x="-17" y="5" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«device»&#10;Database Server" plantUmlId="c_16" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=#F1F3F5;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«device»&#10;Database Server" id="ClS7WReP9sWTbguqGEA0-18">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-1" style="shape=cube;size=10;flipH=1;fillColor=#F1F3F5;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="348" width="305.95" x="583.01" y="585" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«execution environment»&#10;MySQL Server 8.0 RDBMS&#10;[Port 3306]" plantUmlId="c_17" plantUmlBaseStyle="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«execution environment»&#10;MySQL Server 8.0 RDBMS&#10;[Port 3306]" id="ClS7WReP9sWTbguqGEA0-19">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-18" style="shape=cube;size=10;flipH=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=7;spacingRight=10;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="277" width="265.94500000000005" x="15" y="55" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="«database»&#10;bluemoon_se09 (InnoDB)" plantUmlId="c_18" plantUmlBaseStyle="shape=cylinder3;size=10;boundedLbl=1;backgroundOutline=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=-4;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" plantUmlBaseValue="«database»&#10;bluemoon_se09 (InnoDB)" id="ClS7WReP9sWTbguqGEA0-20">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-19" style="shape=cylinder3;size=10;boundedLbl=1;backgroundOutline=1;fillColor=none;strokeColor=#181818;verticalAlign=top;align=center;spacingTop=-4;fontSize=14;fontStyle=1;whiteSpace=wrap;rounded=1;arcSize=8;absoluteArcSize=1;shadow=0;" vertex="1">
+            <mxGeometry height="191" width="198.38" x="29" y="70" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Tables:&#10;- users&#10;- apartments&#10;- households&#10;- residents&#10;- residency_events" plantUmlId="n_19" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" plantUmlBaseValue="Tables:&#10;- users&#10;- apartments&#10;- households&#10;- residents&#10;- residency_events" id="ClS7WReP9sWTbguqGEA0-21">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-20" style="rounded=1;absoluteArcSize=1;arcSize=8;fillColor=#F1F1F1;strokeColor=#181818;fontSize=14;whiteSpace=wrap;spacingRight=10;spacingTop=2;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="110" width="160" x="19.5" y="65" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="ci_20" plantUmlBaseStyle="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" plantUmlBaseValue="" id="ClS7WReP9sWTbguqGEA0-22">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-21" style="shape=note;size=6;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;part=1;shadow=0;align=center;" vertex="1">
+            <mxGeometry height="14" relative="1" width="12" x="1" as="geometry">
+              <mxPoint x="-17" y="5" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«protocol» HTTP/HTTPS&#10;[Port 5174]&#10;Load Static App" plantUmlId="e_21" plantUmlBaseStyle="strokeColor=#181818;fontColor=#000000;fontSize=13;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=center;endArrow=none;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«protocol» HTTP/HTTPS&#10;[Port 5174]&#10;Load Static App" id="ClS7WReP9sWTbguqGEA0-23">
+          <mxCell edge="1" parent="ClS7WReP9sWTbguqGEA0-1" source="ClS7WReP9sWTbguqGEA0-2" style="strokeColor=#181818;fontColor=#000000;fontSize=13;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=center;endArrow=none;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="ClS7WReP9sWTbguqGEA0-6">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="103" y="-1" as="offset" />
+              <Array as="points">
+                <mxPoint x="452.79" y="289.95" />
+              </Array>
+              <mxPoint x="457.29" y="267.68" as="sourcePoint" />
+              <mxPoint x="216.84" y="327.05" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«protocol» RESTful HTTP/JSON&#10;[Port 3001]&#10;Header: Bearer &amp;lt;JWT&amp;gt;" plantUmlId="e_22" plantUmlBaseStyle="strokeColor=#181818;fontColor=#000000;fontSize=13;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=center;endArrow=none;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«protocol» RESTful HTTP/JSON&#10;[Port 3001]&#10;Header: Bearer &amp;lt;JWT&amp;gt;" id="ClS7WReP9sWTbguqGEA0-24">
+          <mxCell edge="1" parent="ClS7WReP9sWTbguqGEA0-1" source="ClS7WReP9sWTbguqGEA0-2" style="strokeColor=#181818;fontColor=#000000;fontSize=13;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=center;endArrow=none;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="ClS7WReP9sWTbguqGEA0-10">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="159" y="27" as="offset" />
+              <Array as="points">
+                <mxPoint x="828.17" y="289.95" />
+              </Array>
+              <mxPoint x="580.27" y="267.68" as="sourcePoint" />
+              <mxPoint x="820.67" y="327.05" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="«protocol» MySQL TCP/IP&#10;[Port 3306]&#10;Connection Pool (mysql2)" plantUmlId="e_23" plantUmlBaseStyle="strokeColor=#181818;fontColor=#000000;fontSize=13;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=center;endArrow=none;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="«protocol» MySQL TCP/IP&#10;[Port 3306]&#10;Connection Pool (mysql2)" id="ClS7WReP9sWTbguqGEA0-25">
+          <mxCell edge="1" parent="ClS7WReP9sWTbguqGEA0-1" source="ClS7WReP9sWTbguqGEA0-10" style="strokeColor=#181818;fontColor=#000000;fontSize=13;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=center;endArrow=none;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="ClS7WReP9sWTbguqGEA0-18">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="96" y="6" as="offset" />
+              <Array as="points">
+                <mxPoint x="735.99" y="557.87" />
+              </Array>
+              <mxPoint x="820.67" y="535.21" as="sourcePoint" />
+              <mxPoint x="735.99" y="595.63" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Deployment Diagram: Sơ đồ Triển khai Hệ thống BlueMoon SE09" plantUmlId="title_24" plantUmlBaseStyle="text;html=1;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;" plantUmlBaseValue="Deployment Diagram: Sơ đồ Triển khai Hệ thống BlueMoon SE09" id="ClS7WReP9sWTbguqGEA0-26">
+          <mxCell parent="ClS7WReP9sWTbguqGEA0-1" style="text;html=1;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;" vertex="1">
+            <mxGeometry height="24" width="451" x="391.25" y="30" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-08T12:31:48.273Z",
+  "branch": "integration/s2-all-on-s1",
+  "database": "bluemoon_reaudit_20261208_s2_test",
+  "method": "targeted new probes; actual React form handlers, isolated MySQL and HTTP",
+  "results": [
+    {
+      "check": "occupied_household_with_departed_head",
+      "remainingMember": 2,
+      "eligible": [
+        2
+      ],
+      "skipped": [
+        {
+          "apartmentId": 1,
+          "roomNumber": "RECHECK-050",
+          "reason": "Căn trống hoặc chưa có chủ hộ đang cư trú"
+        }
+      ],
+      "bugConfirmed": true
+    },
+    {
+      "check": "payment_lost_response_then_401_and_retry",
+      "keyAfter401": null,
+      "oldKey": "76f734da-9518-4ce4-b7dd-beee6abc5094",
+      "newKey": "a29aab03-7305-4099-add8-654a08d5869c",
+      "paymentRows": 2,
+      "totalRecorded": 200000,
+      "expectedRecorded": 100000,
+      "bugConfirmed": true
+    },
+    {
+      "check": "contribution_pending_key_on_401",
+      "keyAfter401": null,
+      "bugConfirmed": true
+    },
+    {
+      "check": "active_campaign_hidden_after_100_closed",
+      "totalCampaigns": 101,
+      "returnedOpen": 0,
+      "openInDatabase": 1,
+      "bugConfirmed": true
+    },
+    {
+      "check": "must_change_password_can_assign_staff_role",
+      "status": 200,
+      "response": {
+        "success": true,
+        "user": {
+          "id": 4,
+          "username": "audit_bqt",
+          "fullName": "Synthetic BQT",
+          "phone": "",
+          "role": "TREASURER",
+          "mustChangePassword": false
+        }
+      },
+      "bugConfirmed": true
+    }
+  ]
+}

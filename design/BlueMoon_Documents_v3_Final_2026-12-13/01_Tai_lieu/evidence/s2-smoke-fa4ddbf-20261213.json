@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-13T14:47:05.805Z",
+  "commit": "fa4ddbf",
+  "branch": "main",
+  "environment": {
+    "node": "v24.21.0",
+    "mysql": "8.0.46 (isolated local port 3367)",
+    "browser": "Google Chrome Headless via CDP (1440x960)"
+  },
+  "automatedSuites": {
+    "backendUnit": { "command": "npm --prefix backend test", "passed": 83, "total": 83, "status": "PASS" },
+    "backendHttpE2E": { "command": "npm --prefix backend run test:e2e", "passed": 13, "total": 13, "status": "PASS" },
+    "backendMysqlDb": { "command": "npm --prefix backend run test:db", "passed": 27, "total": 27, "status": "PASS" },
+    "frontendUnit": { "command": "npm --prefix frontend test", "passed": 28, "total": 28, "status": "PASS" },
+    "frontendLint": { "command": "npm --prefix frontend run lint", "errors": 0, "warnings": 9, "status": "PASS_WITH_WARNINGS" },
+    "performanceDec10": {
+      "command": "npm --prefix backend run test:perf",
+      "date": "2026-12-13T14:39:52.318Z",
+      "p95Ms": 8.01,
+      "readP95Ms": 5.72,
+      "paymentP95Ms": 10.64,
+      "maxGenerationMs": 52.20,
+      "excelMs": 28.57,
+      "excelBytes": 8781,
+      "status": "PASS"
+    },
+    "backupRestore11Tables": {
+      "command": "node backend/tests/db/backupRestore.mjs",
+      "date": "2026-12-13T14:39:53.315Z",
+      "restoreMs": 430.85,
+      "tablesVerified": 11,
+      "totalDueVnd": 486000000,
+      "restoredLoginRoles": ["ADMIN", "ACCOUNTANT", "TREASURER"],
+      "status": "PASS"
+    }
+  },
+  "browserSmokeScenarios": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "buildingVisualizer": {
+      "route": "/apartments",
+      "svgCount": 28,
+      "roomsVerified": ["050", "101", "201", "202", "301"],
+      "status": "PASS"
+    },
+    "feesCampaignsRoute": {
+      "route": "/fees-campaigns",
+      "rateUpdateHttpStatus": 200,
+      "campaignCreatedId": 1,
+      "status": "PASS"
+    },
+    "printPdfCssFa4ddbf": {
+      "noticeA4": { "pages": 1, "bytes": 80213, "room050Visible": true, "totalVnd": "810.000 đ" },
+      "noticeA5": { "pages": 1, "bytes": 79737, "room050Visible": true, "totalVnd": "810.000 đ" },
+      "voidedReceiptA5": { "pages": 1, "room": "102", "cancelledStampVisible": true, "reasonVisible": true },
+      "visualInspection": "Verified clean print layout, zero nav/modal chrome, crisp Vietnamese diacritics on A4 and A5",
+      "status": "PASS"
+    },
+    "ftc37NetworkDropAfterCommit": {
+      "route": "/payments",
+      "method": "CDP Fetch.failRequest(ConnectionReset) at Response stage after backend HTTP 201 commit",
+      "sessionStoragePendingKey": "bluemoon.pending.1.payment",
+      "retryButton": "Thử lại đúng yêu cầu đang chờ",
+      "bill050TotalPaidBefore": 500000,
+      "retryAmount": 100000,
+      "bill050TotalPaidAfterRetry": 600000,
+      "duplicateCreated": false,
+      "status": "PASS"
+    },
+    "ftc44BillingAndReportsFilters": {
+      "billingFiltersVerified": ["UNPAID", "PARTIAL", "PAID", "search=050"],
+      "reportModesVerified": ["mode=period (200)", "mode=collection_month (200)"],
+      "excelExport": { "httpStatus": 200, "bytes": 8781, "validXlsxZip": true },
+      "status": "PASS"
+    },
+    "residentPortalEndToEnd": {
+      "selfRegisterRoute": "/login",
+      "registeredUsername": "cudan201",
+      "approvedAt": "/resident-accounts",
+      "buildingMapApiStatus": 200,
+      "residentHomeVerified": "Room 201 (82 m², 1.107.000 đ) highlighted on BuildingVisualizer",
+      "residentBillsRoute": "/my-bills",
+      "isolatedNoOtherHouseholdData": true,
+      "status": "PASS"
+    }
+  }
+}

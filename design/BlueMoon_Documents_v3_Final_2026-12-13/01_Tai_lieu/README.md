@@ -1,0 +1,67 @@
+# Đọc từ đây — Mục lục Hồ sơ Sản phẩm BlueMoon SE09 (Bản Nộp Cuối kỳ)
+
+> **Bản chính thức dùng để chấm & nghiệm thu cuối kỳ (cập nhật 13/12/2026)**
+> - **Phiên bản mã nguồn:** Nhánh `main`, commit **`fa4ddbf`** ([https://github.com/Solga-creator/IT3180_2026.1_Nhom9](https://github.com/Solga-creator/IT3180_2026.1_Nhom9))
+> - **Phạm vi bàn giao:** **19/19 User Stories v1.0** (8 US Sprint 1 + 11 US Sprint 2 — 0 Should bị cắt) + **Cổng Cư dân** (`/`, `/my-bills`, 6 API `/api/me/*`) + **Yêu cầu tài khoản cư dân** + **Sơ đồ tòa nhà (`BuildingVisualizer`)** trên **11 bảng MySQL 8** & **14 Page components / 13 Routes**.
+> - **Trạng thái lỗi & kiểm chứng:** Đã sửa triệt để **4/4 lỗi** `S2-BUG-001`..`004` (`10/12 · 597d3ff`) và chạy xanh trực tiếp trên `main · fa4ddbf` (`13/12`): **83/83** BE unit + **13/13** HTTP e2e + **27/27** MySQL DB + **28/28** FE tests + `oxlint` **0 errors** + hiệu năng DEC-10 (`p95 = 8,01 ms`) + backup/restore (`430,85 ms`) + **6/6 kịch bản smoke-test trình duyệt Chrome CDP** (`0` consoleErrors, `43/43` FTC trong phạm vi PASS).
+> - **Dự kiến báo cáo & nghiệm thu trên lớp:** **25/12/2026** *(chưa ký xác nhận — chờ buổi demo thực tế)*.
+
+---
+
+## 1. Lộ trình Đọc Nhanh cho Giảng viên / Người Chấm (5 Tài liệu Chính thức)
+
+| TT | Hạng mục chấm | Tài liệu chính thức | Tóm tắt nội dung |
+|---:|---|---|---|
+| **1** | **Checklist nghiệm thu Sprint 2** | [`VALIDATION.md`](VALIDATION.md) | Bảng nghiệm thu chuẩn theo 11 US S2 + Cổng Cư dân + 45 `FTC-S2`, số liệu test đa mốc (`10/12` & `13/12`), điểm đạt một phần & checklist trước demo 25/12 |
+| **2** | **Báo cáo Sprint Review & Retrospective** | [`SPRINT-REVIEW.md`](SPRINT-REVIEW.md) | Kế hoạch vs thực tế, 4 lỗi đã sửa, **ROLE CHECK** 4 thành viên, kịch bản demo 4 luồng chính, Retrospective & khung ký xác nhận 25/12 |
+| **3** | **Product Vision, Product Backlog & Sprint Backlog** | [`product-vision-and-backlog.md`](product-vision-and-backlog.md) | 21 US (19 v1.0 + 2 v2.0), giữ nguyên cột kế hoạch gốc (`28/11`) và đối chiếu cột kết quả thực tế (`13/12 · fa4ddbf`) |
+| **4** | **Kiến trúc 5 mức & 24 Sơ đồ chính thức** | Bộ đóng gói Drive (`01_Kien_truc_5_Muc/` & `03_So_do/`) | Báo cáo Word `.docx` + `.md` nhúng 18 hình PNG 2x & trọn bộ 24 sơ đồ UML 2.5 / ERD 11 bảng (`.svg`, `.png`, 9 `.drawio`) |
+| **5** | **Hồ sơ Quản lý Dự án (8 bảng Excel + CPM)** | Bộ đóng gói Drive (`04_Quan_ly_du_an/`) | Charter, WBS, Agile Plan, Gantt + sheet `CPM & Thực tế`, Timeline, Dashboard, Risk Matrix, Risk Tracker & Product Backlog `.xlsx` đã chốt số liệu `13/12` |
+
+---
+
+## 2. Danh mục Đầy đủ Tài liệu trong Thư mục `docs/` (Hồ sơ Sản phẩm)
+
+### A. Tầm nhìn, Yêu cầu, Quyết định & Kiến trúc
+- [`product-vision-and-backlog.md`](product-vision-and-backlog.md): Product Vision, ADR-001 (Web Client–Server), Product Backlog 21 US, Sprint 1–2 Backlog chốt thực tế.
+- [`sprint2-decisions.md`](sprint2-decisions.md): Sổ 11 quyết định kiến trúc & phạm vi đã chốt (`DEC-01`..`DEC-11`).
+- [`sprint2-technical-base.md`](sprint2-technical-base.md): Thiết kế kỹ thuật Sprint 2 (schema 6 bảng tài chính/audit, quy tắc phân bổ tiền, idempotency, VOID, ma trận 5 vai trò RBAC).
+- [`api-contract-s2.md`](api-contract-s2.md): Hợp đồng REST API JSON, tham số truy vấn và mã lỗi Sprint 2.
+- [`project-summary-and-roadmap.md`](project-summary-and-roadmap.md): Tổng hợp lộ trình và hiện trạng dự án.
+
+### B. Nghiệm thu, Kiểm thử & Truy vết (QA & Verification)
+- [`VALIDATION.md`](VALIDATION.md): **Checklist nghiệm thu chính thức** (bản dùng để chấm).
+- [`SPRINT-REVIEW.md`](SPRINT-REVIEW.md): **Báo cáo Sprint Review, Bàn giao cuối kỳ, ROLE CHECK & Retrospective**.
+- [`test-report-s2.md`](test-report-s2.md) & [`traceability-matrix-s2.md`](traceability-matrix-s2.md): Báo cáo kiểm thử chi tiết 45 `FTC-S2` và ma trận truy vết US → Code → API → Test.
+- [`test-plan-and-cases-s2.md`](test-plan-and-cases-s2.md) & [`sprint2-test-data.md`](sprint2-test-data.md): Kế hoạch kiểm thử và dữ liệu mẫu chuẩn (`810.000đ` / `990.000đ`).
+- [`sprint2-open-bugs.md`](sprint2-open-bugs.md): Hồ sơ 4 lỗi `S2-BUG-001`..`004` (đã **FIXED 4/4** ngày 10/12).
+- [`test-plan-and-cases-s1.md`](test-plan-and-cases-s1.md), [`test-report-s1.md`](test-report-s1.md), [`traceability-matrix-s1.md`](traceability-matrix-s1.md), [`regression-checklist-s1.md`](regression-checklist-s1.md): Hồ sơ kiểm thử & hồi quy Sprint 1.
+- `evidence/`: Bằng chứng JSON chạy thực tế MySQL 8.0.46 & Chrome CDP (`s2-performance.json`, `s2-backup-restore.json`, `s2-completion-recheck.json`, `s2-recheck-20261209.json`, `s2-smoke-fa4ddbf-20261213.json`).
+
+### C. Kế hoạch Triển khai, Giao diện & Vận hành
+- [`huong-dan-cai-dat.md`](huong-dan-cai-dat.md) & [`huong-dan-su-dung.md`](huong-dan-su-dung.md): Cài đặt môi trường local (Vite `5174` / Express `3001` / MySQL 8) và hướng dẫn vận hành theo từng vai trò.
+- [`wireframes-and-ui-base-s1.md`](wireframes-and-ui-base-s1.md) & [`wireframes-sprint2-uiux.md`](wireframes-sprint2-uiux.md): Đặc tả giao diện Sprint 1 & Sprint 2 (gallery 43 SVG tại [`../02_Giao_dien/index.html`](../02_Giao_dien/index.html)).
+- [`sprint2-implementation-plan.md`](sprint2-implementation-plan.md) & [`huong-dan-lam-sprint2.md`](huong-dan-lam-sprint2.md): Kế hoạch 12 task `T00`–`T11` và quy ước phát triển Sprint 2.
+- [`sprint2-handover.md`](sprint2-handover.md): Nhật ký lịch sử tích hợp Sprint 2 (`08/12`) kèm banner cập nhật trạng thái cuối (`13/12`).
+- Root repo: [`../REPOSITORY-README.md`](../REPOSITORY-README.md), [`../CHANGELOG.md`](../CHANGELOG.md), [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
+
+---
+
+## 3. Lưu ý Bản Chính thức vs Bản Nháp / Lưu trữ Lịch sử
+
+| Tài liệu / Thư mục | Vai trò trong bản nộp | Ghi chú |
+|---|---|---|
+| `03_So_do/` (24 sơ đồ SVG/PNG + 9 `.drawio`) & `01_Kien_truc_5_Muc/` trên Drive | **Bản sơ đồ & kiến trúc CHÍNH THỨC** | Đã hiệu đính 100% theo `main · fa4ddbf` (11 bảng, 14 Pages, 0 chồng chữ) |
+| `docs/bluemoon-class.puml` & `docs/bluemoon-usecase.drawio` | **Bản nháp tham khảo trong repo** | Giữ để nhóm trao đổi nhanh; chấm điểm sơ đồ theo bộ 24 sơ đồ chính thức ở `03_So_do/` |
+| Các tab Draw.io tiền tố `ARCHIVE_20261124__*` | **Bản lưu trữ lịch sử Sprint 1** | Không dùng để chấm thiết kế v3 cuối kỳ |
+| `sprint2-handover.md` (phần 08/12) & cột *Kế hoạch gốc (28/11)* | **Bản đối chiếu lịch sử** | Giữ nguyên để thấy rõ quá trình xử lý 4 lỗi và đối chiếu kế hoạch vs thực tế |
+
+---
+
+## 4. Quy ước Thuật ngữ Dùng Thống nhất
+
+- **Căn hộ** là phòng vật lý (`apartments`, `area > 0`); **hộ gia đình** (`households`) gắn 1–1 với căn hộ theo mô hình v1.0 (`DEC-03`).
+- **Kỳ hóa đơn** (`billing_month`) là tháng phát sinh nghĩa vụ; **tháng thực thu** (`paid_at` theo giờ VN) là tháng nhận tiền.
+- **Trạng thái thanh toán**: `UNPAID` / `PARTIAL` / `PAID`; **vòng đời hóa đơn**: `ISSUED` / `CANCELLED`; **giao dịch**: `VALID` / `VOIDED`.
+- **Snapshot**: Diện tích, đơn giá và tên chủ hộ được chốt bất biến trên hóa đơn lúc phát hành; sửa đơn giá mới không làm thay đổi hóa đơn cũ.
+- **Idempotency Replay**: Gửi lại đúng `idempotencyKey` + payload sau lỗi mạng/`401` trả về giao dịch cũ, không tạo khoản thu trùng.

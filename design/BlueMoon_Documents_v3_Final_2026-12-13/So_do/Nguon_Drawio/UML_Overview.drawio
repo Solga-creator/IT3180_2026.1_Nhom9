@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-12T10:55:00.000Z" agent="BlueMoon SE09 UML/ERD Generator v3" version="28.0.0" type="device">
+  <diagram name="UML_00_BanDo_TongQuan_v3" id="UML_00_BanDo_TongQuan_v3">
+    <mxGraphModel dx="1920" dy="1140" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1140" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v1" value="Bản đồ Hệ thống Tài liệu Kiến trúc &amp; Đặc tả UML 2.5 / ERD — BlueMoon SE09 (Final v3)&#10;Tổng hợp toàn bộ 9 file Draw.io · 24 Sơ đồ chuẩn công nghiệp khớp 100% nhánh main (fa4ddbf)" style="text;html=0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="36" y="14" width="1600" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v2" value="BlueMoon SE09 · Cập nhật chuẩn code 13/12/2026 (main · fa4ddbf)" style="text;html=0;align=right;verticalAlign=middle;fontFamily=Segoe UI;fontSize=11;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1102" width="1848" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v3" value="«verified baseline»&#10;19 User Stories + Portal" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1D4ED8;fontColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="124" width="440" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v4" value="8 US Sprint 1 + 11 US Sprint 2&#10;+ Cổng tra cứu tài chính Cư dân" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v3">
+          <mxGeometry x="0" y="46" width="440" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v5" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v3">
+          <mxGeometry x="0" y="94" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v6" value=" " style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v3">
+          <mxGeometry x="0" y="98" width="440" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v7" value="«verified baseline»&#10;11 Bảng MySQL 8" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#0F6A73;fontColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="506.0" y="124" width="440" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v8" value="5 bảng S1 + 6 bảng S2&#10;(ON DELETE RESTRICT, no area_versions)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v7">
+          <mxGeometry x="0" y="46" width="440" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v9" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v7">
+          <mxGeometry x="0" y="94" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v10" value=" " style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v7">
+          <mxGeometry x="0" y="98" width="440" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v11" value="«verified baseline»&#10;5 Vai trò RBAC" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1E3A5F;fontColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="972.0" y="124" width="440" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v12" value="ADMIN · BQT · ACCOUNTANT&#10;TREASURER · RESIDENT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v11">
+          <mxGeometry x="0" y="46" width="440" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v13" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v11">
+          <mxGeometry x="0" y="94" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v14" value=" " style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v11">
+          <mxGeometry x="0" y="98" width="440" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v15" value="«verified baseline»&#10;Kiểm chứng Tự động" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#B45309;fontColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1438.0" y="124" width="440" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v16" value="83 Unit · 13 HTTP e2e · 27 DB&#10;28 Frontend · oxlint 0 errors" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v15">
+          <mxGeometry x="0" y="46" width="440" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v17" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v15">
+          <mxGeometry x="0" y="94" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v18" value=" " style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v15">
+          <mxGeometry x="0" y="98" width="440" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v19" value="«diagram package»&#10;1. Database_ERD.drawio (2 trang)" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#0F6A73;fontColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="375" width="440" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v20" value="• ERD_01_Full_11_Tables:&#10;  Đầy đủ 11 bảng, PK/FK/UK/GEN &amp; Crow's Foot&#10;• ERD_02_Financial_Integrity:&#10;  active_apartment_id, idempotency, snapshot" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v19">
+          <mxGeometry x="0" y="46" width="440" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v21" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v19">
+          <mxGeometry x="0" y="130" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v22" value="+ DEC-02/03/04/05/08 compliant" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v19">
+          <mxGeometry x="0" y="134" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v23" value="«diagram package»&#10;2. UseCase_Diagrams.drawio (3 trang)" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1D4ED8;fontColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="506" y="375" width="440" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v24" value="• UC_00_TongQuan_HeThong (5 Actors, 19 US)&#10;• UC_01_CuTru_TaiKhoan_S1 (8 US + Hardening)&#10;• UC_02_ThuPhi_Quy_KiemToan_S2 (11 US + Portal)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v23">
+          <mxGeometry x="0" y="46" width="440" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v25" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v23">
+          <mxGeometry x="0" y="112" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v26" value="+ «include» / «extend» chuẩn UML 2.5" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v23">
+          <mxGeometry x="0" y="116" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v27" value="«diagram package»&#10;3. Class_Diagram.drawio (3 trang)" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#B45309;fontColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="972" y="375" width="440" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v28" value="• CLASS_01_Domain_Model (11 Classes + 7 Enums)&#10;• CLASS_02_Backend_Layered (Routes..MySQL)&#10;• CLASS_03_Design_Patterns (Strategy &amp; Observer)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v27">
+          <mxGeometry x="0" y="46" width="440" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v29" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v27">
+          <mxGeometry x="0" y="112" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v30" value="+ Đối chiếu từng file trong backend/" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v27">
+          <mxGeometry x="0" y="116" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v31" value="«diagram package»&#10;4. Sequence_Diagrams.drawio (6 trang)" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1E3A5F;fontColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1438" y="375" width="440" height="178" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v32" value="• SEQ_01_Auth_Security (Lock 423, S2-BUG-003)&#10;• SEQ_02_Preview_Generate_Bills (S2-BUG-002)&#10;• SEQ_03_Payment_Idempotent (S2-BUG-001)&#10;• SEQ_04_Void_And_Replace_Bill (DEC-05)&#10;• SEQ_05_Resident_Portal_Report (IDOR &amp; Excel)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v31">
+          <mxGeometry x="0" y="46" width="440" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v33" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v31">
+          <mxGeometry x="0" y="148" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v34" value="+ Lifelines, Activation &amp; alt/opt Frames" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v31">
+          <mxGeometry x="0" y="152" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v35" value="«diagram package»&#10;5. Activity_Diagrams.drawio (5 trang)" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#0F6A73;fontColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="720" width="440" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v36" value="• ACT_01_Residency_And_Export (US-004/005)&#10;• ACT_02_Billing_Generate_Replace (US-006/008)&#10;• ACT_03_Payment_Retry_Void (US-010)&#10;• ACT_04_Voluntary_And_Resident (US-007/011)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v35">
+          <mxGeometry x="0" y="46" width="440" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v37" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v35">
+          <mxGeometry x="0" y="130" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v38" value="+ Swimlanes, Diamonds [guard], Initial/Final" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v35">
+          <mxGeometry x="0" y="134" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v39" value="«diagram package»&#10;6. Component_Diagram.drawio (1 trang)" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1D4ED8;fontColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="506" y="720" width="440" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v40" value="• COMP_01_System_Architecture:&#10;  React 19 SPA + shared/businessDate.mjs&#10;  &lt;-&gt; Express 5 REST API + Middlewares&#10;  &lt;-&gt; Patterns + Repositories &lt;-&gt; MySQL 8" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v39">
+          <mxGeometry x="0" y="46" width="440" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v41" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v39">
+          <mxGeometry x="0" y="130" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v42" value="+ UML Component glyph &amp; Lollipop interfaces" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v39">
+          <mxGeometry x="0" y="134" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v43" value="«diagram package»&#10;7. Deployment_Diagram.drawio (1 trang)" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1E3A5F;fontColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="972" y="720" width="440" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v44" value="• DEPLOY_01_Production_Local:&#10;  Browser &lt;-&gt; Vercel Edge (/api/* Rewrite)&#10;  &lt;-&gt; Render Node.js 22 &lt;-&gt; Cloud MySQL 8&#10;  + GitHub Actions CI/CD + Local Test DB" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v43">
+          <mxGeometry x="0" y="46" width="440" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v45" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v43">
+          <mxGeometry x="0" y="130" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v46" value="+ 3D Isometric Nodes &amp; «artifact» boxes" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v43">
+          <mxGeometry x="0" y="134" width="440" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v47" value="«diagram package»&#10;Quy chuẩn Lưu trữ &amp; Tương thích" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#B91C1C;fontColor=#FFFFFF;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Segoe UI;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1438" y="720" width="440" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v48" value="• Toàn bộ tab gốc ngày 24/11 được bảo toàn&#10;  dưới tiền tố ARCHIVE_20261124__* ở cuối file&#10;• Xuất đồng thời Draw.io XML, SVG vector &amp; PNG 2x&#10;• Đủ 01_Tai_lieu + 02_Giao_dien + 03_So_do" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v47">
+          <mxGeometry x="0" y="46" width="440" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v49" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v47">
+          <mxGeometry x="0" y="130" width="440" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="UML_00_BanDo_TongQuan_v3_v50" value="+ Mở trực tiếp tại app.diagrams.net" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;fontFamily=Courier New;fontSize=11;" vertex="1" parent="UML_00_BanDo_TongQuan_v3_v47">
+          <mxGeometry x="0" y="134" width="440" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
