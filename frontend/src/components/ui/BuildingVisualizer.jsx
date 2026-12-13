@@ -195,12 +195,25 @@ export function BuildingElevation({
   );
 }
 
-function splitRow(units, x0, width) {
-  const total = units.reduce((s, u) => s + Math.max(30, Number(u.apt.area) || 30), 0) || 1;
+function areaM2(unit) {
+  const n = Number(unit?.apt?.area);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function rowArea(units) {
+  return units.reduce((sum, unit) => sum + areaM2(unit), 0);
+}
+
+/**
+ * One metres-to-pixels scale for the whole floor. Every unit uses the same
+ * band height, so drawn area (width × height) stays proportional to m².
+ * A shorter row is not stretched to the plate: the leftover slab stays empty.
+ */
+function placeRow(units, x0, y, h, side, pxPerM2) {
   let x = x0;
-  return units.map((u) => {
-    const w = (Math.max(30, Number(u.apt.area) || 30) / total) * width;
-    const cell = { ...u, x, w };
+  return units.map((unit) => {
+    const w = areaM2(unit) > 0 ? areaM2(unit) * pxPerM2 : 0;
+    const cell = { ...unit, x, y, w, h, side };
     x += w;
     return cell;
   });
@@ -217,19 +230,33 @@ export function FloorPlan({ units = [], selectedRoom, onSelectUnit }) {
   const pad = 14;
   const corridorY = 178;
   const corridorH = 44;
+  const innerW = W - pad * 2;
+  const topH = corridorY - pad;
+  const bottomY = corridorY + corridorH;
+  const bottomH = H - pad - bottomY;
+  const bandH = Math.min(topH, bottomH);
   const topCount = Math.ceil(units.length / 2);
-  const top = splitRow(units.slice(0, topCount), pad, W - pad * 2).map((c) => ({
-    ...c,
-    y: pad,
-    h: corridorY - pad,
-    side: "top",
-  }));
-  const bottom = splitRow(units.slice(topCount), pad, W - pad * 2).map((c) => ({
-    ...c,
-    y: corridorY + corridorH,
-    h: H - pad - (corridorY + corridorH),
-    side: "bottom",
-  }));
+  const topUnits = units.slice(0, topCount);
+  const bottomUnits = units.slice(topCount);
+  const fullestRow = Math.max(rowArea(topUnits), rowArea(bottomUnits));
+  const pxPerM2 = fullestRow > 0 ? innerW / fullestRow : innerW / Math.max(topUnits.length, 1);
+  const top = placeRow(topUnits, pad, corridorY - bandH, bandH, "top", pxPerM2);
+  const bottom = placeRow(bottomUnits, pad, bottomY, bandH, "bottom", pxPerM2);
+  if (fullestRow <= 0) {
+    const share = (row) => (row.length ? innerW / row.length : 0);
+    let x = pad;
+    for (const cell of top) {
+      cell.w = share(top);
+      cell.x = x;
+      x += cell.w;
+    }
+    x = pad;
+    for (const cell of bottom) {
+      cell.w = share(bottom);
+      cell.x = x;
+      x += cell.w;
+    }
+  }
   const cells = [...top, ...bottom];
 
   if (units.length === 0) {
@@ -245,7 +272,7 @@ export function FloorPlan({ units = [], selectedRoom, onSelectUnit }) {
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         <defs>
           <pattern id="fpGrid" width="16" height="16" patternUnits="userSpaceOnUse">
-            <path d="M16 0H0V16" fill="none" stroke="#e2e8f0" strokeWidth="0.6" />
+            <path d="M16 0H0V16" fill="none" stroke="var(--plan-grid)" strokeWidth="0.6" />
           </pattern>
           <filter id="fpGlow" x="-35%" y="-35%" width="170%" height="170%">
             <feGaussianBlur stdDeviation="9" result="b" />
@@ -269,40 +296,45 @@ export function FloorPlan({ units = [], selectedRoom, onSelectUnit }) {
           </filter>
         </defs>
         <rect x="0" y="0" width={W} height={H} fill="url(#fpGrid)" />
-        <rect x={pad} y={corridorY} width={W - pad * 2} height={corridorH} fill="#f1f5f9" />
+        <rect x={pad} y={corridorY} width={W - pad * 2} height={corridorH} fill="var(--plan-corridor)" />
         {cells.map((c) => {
           const isSel = selectedRoom && c.apt.roomNumber === selectedRoom;
           const fill = isSel
-            ? "rgba(251, 191, 36, 0.22)"
+            ? "var(--plan-selected)"
             : c.tone === "occupied"
-              ? "rgba(16, 185, 129, 0.06)"
+              ? "var(--plan-occupied)"
               : c.tone === "temp"
-                ? "rgba(245, 158, 11, 0.07)"
-                : "#ffffff";
+                ? "var(--plan-temp)"
+                : "var(--plan-unit)";
           const inner = c.side === "top";
           const doorY = inner ? c.y + c.h : c.y;
           const splitX = c.x + c.w * 0.56;
           const midY = c.y + c.h / 2;
           return (
-            <g key={c.apt.id ?? c.apt.roomNumber} className={isSel ? "fp-unit is-selected" : "fp-unit"}>
+            <g
+              key={c.apt.id ?? c.apt.roomNumber}
+              className={isSel ? "fp-unit is-selected" : "fp-unit"}
+              data-room={c.apt.roomNumber}
+              data-area={c.apt.area}
+            >
               <rect
                 x={c.x}
                 y={c.y}
                 width={c.w}
                 height={c.h}
                 fill={fill}
-                stroke={isSel ? "#f59e0b" : "#94a3b8"}
+                stroke={isSel ? "#f59e0b" : "var(--plan-stroke)"}
                 strokeWidth={isSel ? 3.5 : 2.4}
                 filter={isSel ? "url(#fpGlowStrong)" : undefined}
               />
-              <line x1={splitX} y1={c.y} x2={splitX} y2={c.y + c.h} stroke="#cbd5e1" strokeWidth="1.4" />
-              <line x1={splitX} y1={midY} x2={c.x + c.w} y2={midY} stroke="#cbd5e1" strokeWidth="1.4" />
+              <line x1={splitX} y1={c.y} x2={splitX} y2={c.y + c.h} stroke="var(--plan-line)" strokeWidth="1.4" />
+              <line x1={splitX} y1={midY} x2={c.x + c.w} y2={midY} stroke="var(--plan-line)" strokeWidth="1.4" />
               <line
                 x1={c.x + 8}
                 y1={inner ? c.y + 6 : c.y + c.h - 6}
                 x2={c.x + c.w - 8}
                 y2={inner ? c.y + 6 : c.y + c.h - 6}
-                stroke="#bae6fd"
+                stroke="var(--plan-window)"
                 strokeWidth={isSel ? 3 : 2}
                 strokeDasharray={isSel ? "10 5" : "6 8"}
                 opacity={isSel ? 1 : 0.35}
@@ -312,22 +344,22 @@ export function FloorPlan({ units = [], selectedRoom, onSelectUnit }) {
                   ? `M${c.x + 14} ${doorY} a16 16 0 0 1 16 -16`
                   : `M${c.x + 14} ${doorY} a16 16 0 0 0 16 16`}
                 fill="none"
-                stroke="#94a3b8"
+                stroke="var(--plan-stroke)"
                 strokeWidth="1.2"
               />
             </g>
           );
         })}
         <g>
-          <rect x={W / 2 - 46} y={corridorY - 46} width="92" height="46" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="2" />
-          <rect x={W / 2 - 40} y={corridorY - 40} width="36" height="34" fill="#f8fafc" stroke="#94a3b8" />
-          <rect x={W / 2 + 4} y={corridorY - 40} width="36" height="34" fill="#f8fafc" stroke="#94a3b8" />
-          <path d={`M${W / 2 - 40} ${corridorY - 40}l36 34M${W / 2 - 4} ${corridorY - 40}l-36 34M${W / 2 + 4} ${corridorY - 40}l36 34M${W / 2 + 40} ${corridorY - 40}l-36 34`} stroke="#cbd5e1" />
-          <text x={W / 2} y={corridorY + corridorH / 2 + 4} textAnchor="middle" fontSize="12" fill="#64748b" fontFamily="Be Vietnam Pro, sans-serif">
+          <rect x={W / 2 - 46} y={corridorY - 46} width="92" height="46" fill="var(--plan-lobby)" stroke="var(--plan-stroke)" strokeWidth="2" />
+          <rect x={W / 2 - 40} y={corridorY - 40} width="36" height="34" fill="var(--plan-lobby-car)" stroke="var(--plan-stroke)" />
+          <rect x={W / 2 + 4} y={corridorY - 40} width="36" height="34" fill="var(--plan-lobby-car)" stroke="var(--plan-stroke)" />
+          <path d={`M${W / 2 - 40} ${corridorY - 40}l36 34M${W / 2 - 4} ${corridorY - 40}l-36 34M${W / 2 + 4} ${corridorY - 40}l36 34M${W / 2 + 40} ${corridorY - 40}l-36 34`} stroke="var(--plan-line)" />
+          <text x={W / 2} y={corridorY + corridorH / 2 + 4} textAnchor="middle" fontSize="12" fill="var(--text-muted)" fontFamily="Be Vietnam Pro, sans-serif">
             Sảnh thang máy
           </text>
         </g>
-        <rect x={pad} y={pad} width={W - pad * 2} height={H - pad * 2} fill="none" stroke="#64748b" strokeWidth="5" />
+        <rect x={pad} y={pad} width={W - pad * 2} height={H - pad * 2} fill="none" stroke="var(--plan-wall)" strokeWidth="5" />
       </svg>
       {cells.map((c) => {
         const isSel = selectedRoom && c.apt.roomNumber === selectedRoom;

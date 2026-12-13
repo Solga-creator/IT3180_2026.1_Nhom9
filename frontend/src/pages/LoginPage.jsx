@@ -6,13 +6,14 @@ import { Icon } from "../components/ui/Icons.jsx";
 import { PasswordInput } from "../components/ui/PasswordInput.jsx";
 import { todayIsoDate } from "../utils/format.js";
 import { BrandMark } from "../layouts/AppLayout.jsx";
+import { ThemeToggle } from "../components/ui/ThemeToggle.jsx";
 import { IsoTower } from "../components/ui/BuildingVisualizer.jsx";
 import { Avatar } from "../components/ui/Visuals.jsx";
 
 const SHOWCASE_METRICS = [
-  { label: "Căn hộ", value: "128", tone: "positive", icon: "building" },
-  { label: "Thu phí", value: "98,4%", tone: "info", icon: "sparkles" },
-  { label: "Cư dân", value: "342", tone: "res", icon: "users" },
+  { label: "Phí theo diện tích", value: "m²", tone: "positive", icon: "building" },
+  { label: "Hồ sơ hộ", value: "Hộ", tone: "info", icon: "users" },
+  { label: "Quỹ tự nguyện", value: "Quỹ", tone: "res", icon: "handHeart" },
 ];
 
 const ROLE_PILLS = [
@@ -67,12 +68,12 @@ function FeatureVisual({ type }) {
   if (type === "household") {
     return (
       <div className="showcase-mini-household" aria-hidden="true">
-        <Avatar name="Nguyễn Văn An" size={32} />
-        <Avatar name="Trần Thị Bình" size={32} />
-        <Avatar name="Nguyễn Minh" size={32} />
+        <Avatar name="Chủ hộ" size={32} />
+        <Avatar name="Thành viên" size={32} />
+        <Avatar name="Cư dân" size={32} />
         <span className="showcase-id-chip">
           <Icon name="idCard" size={14} />
-          452 nhân khẩu
+          Hồ sơ hộ
         </span>
       </div>
     );
@@ -187,9 +188,12 @@ export default function LoginPage() {
           </span>
         </a>
 
-        <button type="button" className="sm" onClick={() => openAuth(false)}>
-          Đăng nhập hệ thống
-        </button>
+        <div className="showcase-bar-actions">
+          <ThemeToggle className="secondary icon-only" />
+          <button type="button" className="sm" onClick={() => openAuth(false)}>
+            Đăng nhập hệ thống
+          </button>
+        </div>
       </header>
 
       <div id="hero" className="showcase-hero-grid">
@@ -237,7 +241,7 @@ export default function LoginPage() {
             </span>
             <span className="showcase-float-badge indigo">
               <span className="status-dot" />
-              Thời gian thực
+              Minh hoạ
             </span>
           </div>
           <IsoTower
@@ -246,7 +250,7 @@ export default function LoginPage() {
             onHoverFloor={setTowerFloor}
             callout={{
               title: `Tầng ${towerFloor}`,
-              lines: ["8/8 căn đang ở", "100% hoàn tất phí ✓"],
+              lines: ["Sơ đồ mặt bằng", "Minh hoạ toà nhà"],
             }}
           />
         </div>

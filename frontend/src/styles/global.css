@@ -978,7 +978,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fbff;
+  background: var(--accent-subtle);
 }
 
 .num-col {
