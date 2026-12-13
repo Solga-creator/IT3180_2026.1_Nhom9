@@ -8,29 +8,52 @@ on:
 
 jobs:
   deploy-vercel:
+    name: Deploy Frontend to Vercel
     runs-on: ubuntu-latest
-    if: ${{ secrets.VERCEL_TOKEN != '' }}
+    env:
+      VERCEL_ORG_ID: team_YQ02Ebe8p1MHruUvh33EMhJT
+      VERCEL_PROJECT_ID: prj_buEdYetp1ZB5V6PRrRm9NFcsHU5v
     steps:
+      - name: Check Vercel token
+        id: check-token
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::VERCEL_TOKEN secret is not configured; skipping GitHub Actions deploy."
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.check-token.outputs.has_token == 'true'
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        if: steps.check-token.outputs.has_token == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Install Vercel CLI
+        if: steps.check-token.outputs.has_token == 'true'
         run: npm install --global vercel@latest
 
       - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        if: steps.check-token.outputs.has_token == 'true'
         env:
-          VERCEL_ORG_ID: team_YQ02Ebe8p1MHruUvh33EMhJT
-          VERCEL_PROJECT_ID: prj_buEdYetp1ZB5V6PRrRm9NFcsHU5v
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
       - name: Build Project Artifacts
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        if: steps.check-token.outputs.has_token == 'true'
         env:
-          VERCEL_ORG_ID: team_YQ02Ebe8p1MHruUvh33EMhJT
-          VERCEL_PROJECT_ID: prj_buEdYetp1ZB5V6PRrRm9NFcsHU5v
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+        if: steps.check-token.outputs.has_token == 'true'
         env:
-          VERCEL_ORG_ID: team_YQ02Ebe8p1MHruUvh33EMhJT
-          VERCEL_PROJECT_ID: prj_buEdYetp1ZB5V6PRrRm9NFcsHU5v
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
