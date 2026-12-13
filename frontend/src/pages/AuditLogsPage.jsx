@@ -23,6 +23,26 @@ const ENTITY_LABEL_MAP = Object.fromEntries(
   ENTITY_OPTIONS.map((item) => [item.value, item.label]),
 );
 
+function auditIconName(log) {
+  const entity = log.entityType;
+  if (entity === "FEE_PAYMENT") return "receipt";
+  if (entity === "FEE_RATE") return "coins";
+  if (entity === "APARTMENT_BILL") return "invoice";
+  if (entity === "USER_ROLE") return "key";
+  if (entity === "CONTRIBUTION") return "heart";
+  if (actionTone(log.action) === "danger") return "alert";
+  return "history";
+}
+
+function feeRateDiff(log) {
+  if (log.entityType !== "FEE_RATE") return null;
+  const before = log.beforeData?.serviceUnitPrice;
+  const after = log.afterData?.serviceUnitPrice;
+  if (before == null || after == null) return null;
+  const delta = Number(after) - Number(before);
+  return { before, after, delta };
+}
+
 function actionTone(action = "") {
   const upper = String(action).toUpperCase();
   if (upper.includes("VOID") || upper.includes("CANCEL") || upper.includes("DELETE")) {
@@ -107,10 +127,10 @@ export default function AuditLogsPage() {
               <Icon name="shield" size={20} />
             </span>
             <div>
-              <h1 className="page-title">Nhật ký kiểm toán hệ thống</h1>
+              <h1 className="page-title">Nhật ký kiểm toán trực quan</h1>
               <p className="page-subtitle">
-                Lưu vết bất biến mọi thao tác tài chính, cư trú, căn hộ và phân
-                quyền kèm ảnh chụp dữ liệu trước/sau.
+                Dòng thời gian biến động tài chính, cư trú và phân quyền — mỗi
+                sự kiện kèm ảnh chụp trước / sau.
               </p>
             </div>
           </div>
@@ -266,100 +286,101 @@ export default function AuditLogsPage() {
             </div>
           ) : (
             <>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Thời gian VN</th>
-                      <th>Người thực hiện</th>
-                      <th>Thao tác</th>
-                      <th>Đối tượng</th>
-                      <th>Chi tiết thay đổi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {query.data.items.map((log) => (
-                      <tr key={log.id}>
-                        <td className="mono" style={{ whiteSpace: "nowrap" }}>
-                          {formatDateTime(log.createdAt)}
-                        </td>
-                        <td>
-                          <strong>
-                            {log.actorFullName || log.actorUsername || "Hệ thống"}
-                          </strong>
-                          {log.actorId && (
-                            <small className="mono">ID #{log.actorId}</small>
-                          )}
-                        </td>
-                        <td>
-                          <div style={{ display: "grid", gap: "var(--space-1)" }}>
-                            <span>{log.summary}</span>
-                            <div>
-                              <StatusBadge
-                                status={log.action}
-                                label={log.action}
-                                tone={actionTone(log.action)}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <div style={{ display: "grid", gap: "var(--space-1)" }}>
-                            <div>
-                              <StatusBadge
-                                status={log.entityType}
-                                label={
-                                  ENTITY_LABEL_MAP[log.entityType] || log.entityType
-                                }
-                                tone="neutral"
-                              />
-                            </div>
-                            {log.entityId != null && (
-                              <small className="mono">#{log.entityId}</small>
-                            )}
-                          </div>
-                        </td>
-                        <td style={{ minWidth: 210, maxWidth: 400 }}>
-                          <details>
-                            <summary style={{ cursor: "pointer" }}>
-                              Xem dữ liệu trước / sau
-                            </summary>
-                            <div
-                              style={{
-                                display: "grid",
-                                gap: "var(--space-2)",
-                                marginTop: "var(--space-2)",
-                              }}
-                            >
-                              {log.reason && (
-                                <p style={{ margin: 0, fontSize: "0.85rem" }}>
-                                  <strong>Lý do:</strong> {log.reason}
-                                </p>
-                              )}
-                              <pre style={{ maxWidth: "100%" }}>
-                                Trước:{" "}
-                                {JSON.stringify(log.beforeData ?? null, null, 2)}
-                              </pre>
-                              <pre style={{ maxWidth: "100%" }}>
-                                Sau:{" "}
-                                {JSON.stringify(log.afterData ?? null, null, 2)}
-                              </pre>
-                            </div>
-                          </details>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ol className="audit-stream" aria-label="Dòng nhật ký kiểm toán">
+                {query.data.items.map((log) => {
+                  const tone = actionTone(log.action);
+                  const diff = feeRateDiff(log);
+                  return (
+                    <li key={log.id} className="audit-stream-item">
+                      <span className={`audit-stream-icon tone-${tone}`}>
+                        <Icon name={auditIconName(log)} size={17} />
+                      </span>
+                      <div className="audit-stream-body">
+                        <AuditLogCard log={log} tone={tone} diff={diff} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
               <Pager
                 pagination={query.data?.pagination}
                 onPage={(n) => filter("page", String(n))}
               />
+              <details style={{ marginTop: "var(--space-4)" }}>
+                <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+                  Xem bảng chi tiết (JSON trước / sau)
+                </summary>
+                <AuditLogTable items={query.data.items} />
+              </details>
             </>
           )}
         </div>
       </div>
     </section>
+  );
+}
+
+function AuditLogCard({ log, tone, diff }) {
+  return (
+    <>
+      <div className="row-actions" style={{ justifyContent: "space-between", gap: 8 }}>
+        <strong>{log.summary}</strong>
+        <StatusBadge status={log.action} label={log.action} tone={tone} />
+      </div>
+      <small className="mono" style={{ marginTop: 4 }}>
+        {formatDateTime(log.createdAt)} ·{" "}
+        {log.actorFullName || log.actorUsername || "Hệ thống"}
+        {log.actorId ? ` #${log.actorId}` : ""}
+      </small>
+      <div className="row-actions" style={{ marginTop: 8, gap: 8 }}>
+        <StatusBadge
+          status={log.entityType}
+          label={ENTITY_LABEL_MAP[log.entityType] || log.entityType}
+          tone="neutral"
+        />
+        {log.entityId != null && <small className="mono">#{log.entityId}</small>}
+      </div>
+      {diff && (
+        <span className="audit-diff">
+          <span className="mono">{Number(diff.before).toLocaleString("vi-VN")} đ/m²</span>
+          <span>→</span>
+          <span className="mono">{Number(diff.after).toLocaleString("vi-VN")} đ/m²</span>
+          <span className={diff.delta >= 0 ? "positive" : "danger"}>
+            {diff.delta >= 0 ? "+" : ""}
+            {diff.delta.toLocaleString("vi-VN")} đ/m²
+          </span>
+        </span>
+      )}
+      <details style={{ marginTop: 8 }}>
+        <summary style={{ cursor: "pointer", fontSize: "0.82rem" }}>Dữ liệu trước / sau</summary>
+        <pre style={{ marginTop: 8 }}>Trước: {JSON.stringify(log.beforeData ?? null, null, 2)}</pre>
+        <pre>Sau: {JSON.stringify(log.afterData ?? null, null, 2)}</pre>
+      </details>
+    </>
+  );
+}
+
+function AuditLogTable({ items }) {
+  return (
+    <div className="table-scroll" style={{ marginTop: 12 }}>
+      <table>
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Người thực hiện</th>
+            <th>Tóm tắt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((log) => (
+            <tr key={log.id}>
+              <td className="mono">{formatDateTime(log.createdAt)}</td>
+              <td>{log.actorFullName || log.actorUsername || "Hệ thống"}</td>
+              <td>{log.summary}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -1,7 +1,3 @@
-import { useEffect } from "react";
-import { Icon } from "./Icons.jsx";
-import { RoomBadge } from "./RoomBadge.jsx";
-
 const areaFmt = new Intl.NumberFormat("vi-VN", {
   maximumFractionDigits: 2,
 });
@@ -58,11 +54,7 @@ export function groupApartmentsByFloor(apartments = []) {
   for (const apt of apartments) {
     const info = parseFloorInfo(apt.roomNumber);
     if (!map.has(info.key)) {
-      map.set(info.key, {
-        ...info,
-        apartments: [],
-        totalArea: 0,
-      });
+      map.set(info.key, { ...info, apartments: [], totalArea: 0 });
     }
     const bucket = map.get(info.key);
     bucket.apartments.push(apt);
@@ -76,8 +68,41 @@ export function groupApartmentsByFloor(apartments = []) {
       }),
     );
   }
-  // Architectural elevation order: top floor -> ground floor
   return floors.sort((a, b) => b.order - a.order);
+}
+
+const MAX_FILLED_FLOORS = 40;
+
+/**
+ * Elevation rows from the top floor down to floor 1. Floors without any
+ * declared apartment are kept (marked `empty`) so the tower keeps its real
+ * height instead of collapsing to only the floors that have data.
+ */
+export function buildElevationFloors(apartments = []) {
+  const floors = groupApartmentsByFloor(apartments);
+  const numericTop = Math.max(0, ...floors.map((f) => Math.floor(f.order)));
+  if (numericTop === 0 || numericTop > MAX_FILLED_FLOORS) return floors;
+  const byKey = new Map(floors.map((f) => [f.key, f]));
+  const rows = [];
+  for (let n = numericTop; n >= 1; n -= 1) {
+    for (const f of floors) {
+      if (f.order > n && f.order < n + 1) rows.push(f);
+    }
+    rows.push(
+      byKey.get(String(n)) || {
+        key: String(n),
+        order: n,
+        label: `Tầng ${n}`,
+        short: `T${n}`,
+        apartments: [],
+        totalArea: 0,
+        empty: true,
+      },
+    );
+  }
+  const ground = byKey.get("0") || byKey.get("G");
+  if (ground) rows.push(ground);
+  return rows;
 }
 
 export function getUnitTier(area) {
@@ -87,507 +112,424 @@ export function getUnitTier(area) {
   return { label: "Căn Studio / 1PN", rooms: 1, tone: "neutral" };
 }
 
+export const UNIT_TONES = {
+  occupied: { label: "Đang ở", color: "#10b981" },
+  temp: { label: "Tạm trú / Tạm vắng", color: "#f59e0b" },
+  vacant: { label: "Trống", color: "#cbd5e1" },
+};
+
+export function UnitLegend({ tones = ["occupied", "temp", "vacant"] }) {
+  return (
+    <div className="unit-legend">
+      {tones.map((tone) => (
+        <span key={tone}>
+          <i style={{ background: UNIT_TONES[tone].color }} />
+          {UNIT_TONES[tone].label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /**
- * Architectural floor-plan SVG shaped like an actual apartment unit
- * (outer walls, glazed balcony bay, interior partitions by m² tier, and entrance door swing arc).
+ * Front elevation of the tower (mockup 02): one glass band per floor with a
+ * dot per unit. Clicking a band selects that floor.
  */
-export function ApartmentBlueprintSvg({
-  area = 60,
-  isHighlighted = false,
+export function BuildingElevation({
+  floors,
+  selectedKey,
+  onSelect,
+  getUnitTone,
+  highlightRoom,
 }) {
-  const tier = getUnitTier(area);
-  const stroke = isHighlighted ? "#d97706" : "#0d9488";
-  const fillBg = isHighlighted ? "#fffbeb" : "#f0fdfa";
-  const roomFill = isHighlighted ? "rgba(251, 191, 36, 0.16)" : "rgba(13, 148, 136, 0.1)";
+  const maxUnits = Math.max(4, ...floors.map((f) => f.apartments.length));
+  const highlight = String(highlightRoom || "").toUpperCase();
+  return (
+    <div className="elevation-shell">
+      <div className="elevation" style={{ "--cols": maxUnits }}>
+        <div className="elevation-roof" aria-hidden="true">
+          <span />
+        </div>
+        <div className="elevation-body">
+        {floors.map((floor) => {
+          const selected = floor.key === selectedKey;
+          return (
+            <div
+              key={floor.key}
+              className={`elevation-row${selected ? " is-selected" : ""}${floor.empty ? " is-empty" : ""}`}
+            >
+              <span className="elevation-label">{floor.label}</span>
+              <button
+                type="button"
+                className="elevation-band"
+                aria-pressed={selected}
+                aria-label={`${floor.label}: ${floor.apartments.length} căn`}
+                onClick={() => onSelect?.(floor)}
+              >
+                {Array.from({ length: maxUnits }, (_, i) => {
+                  const apt = floor.apartments[i];
+                  if (!apt) return <span key={i} className="elevation-cell" />;
+                  const tone = getUnitTone ? getUnitTone(apt) : "vacant";
+                  const mine = highlight && String(apt.roomNumber).toUpperCase() === highlight;
+                  return (
+                    <span key={i} className="elevation-cell" title={`${apt.roomNumber} · ${formatAreaNum(apt.area)} m²`}>
+                      <i className={`unit-dot tone-${tone}${mine ? " is-mine" : ""}`} />
+                    </span>
+                  );
+                })}
+              </button>
+              {selected && <span className="elevation-tag">{floor.label} · Đang chọn</span>}
+            </div>
+          );
+        })}
+        <div className="elevation-row is-lobby" aria-hidden="true">
+          <span className="elevation-label">Sảnh</span>
+          <span className="elevation-band lobby">
+            <span className="lobby-door" />
+          </span>
+        </div>
+        </div>
+        <div className="elevation-ground" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
+function splitRow(units, x0, width) {
+  const total = units.reduce((s, u) => s + Math.max(30, Number(u.apt.area) || 30), 0) || 1;
+  let x = x0;
+  return units.map((u) => {
+    const w = (Math.max(30, Number(u.apt.area) || 30) / total) * width;
+    const cell = { ...u, x, w };
+    x += w;
+    return cell;
+  });
+}
+
+/**
+ * Architectural floor plan (mockup 02): units sized by m², arranged on both
+ * sides of a corridor with a central lift lobby. Callouts are HTML buttons
+ * overlaid at each unit's centre.
+ */
+export function FloorPlan({ units = [], selectedRoom, onSelectUnit }) {
+  const W = 640;
+  const H = 400;
+  const pad = 14;
+  const corridorY = 178;
+  const corridorH = 44;
+  const topCount = Math.ceil(units.length / 2);
+  const top = splitRow(units.slice(0, topCount), pad, W - pad * 2).map((c) => ({
+    ...c,
+    y: pad,
+    h: corridorY - pad,
+    side: "top",
+  }));
+  const bottom = splitRow(units.slice(topCount), pad, W - pad * 2).map((c) => ({
+    ...c,
+    y: corridorY + corridorH,
+    h: H - pad - (corridorY + corridorH),
+    side: "bottom",
+  }));
+  const cells = [...top, ...bottom];
+
+  if (units.length === 0) {
+    return (
+      <div className="floorplan is-empty">
+        <p>Tầng này chưa khai báo căn hộ nào.</p>
+      </div>
+    );
+  }
 
   return (
-    <svg
-      className="apt-floorplan-svg"
-      viewBox="0 0 220 76"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      {/* Outer apartment slab */}
-      <rect
-        x="6"
-        y="6"
-        width="208"
-        height="64"
-        rx="5"
-        fill={fillBg}
-        stroke={stroke}
-        strokeWidth="2"
-      />
-      {/* Top glazed balcony / window bay */}
-      <line x1="26" y1="6" x2="194" y2="6" stroke="#38bdf8" strokeWidth="3.5" />
-      {/* Living space tint */}
-      <rect x="10" y="10" width="96" height="56" rx="2" fill={roomFill} />
-      {/* Main partition wall */}
-      <line
-        x1="108"
-        y1="6"
-        x2="108"
-        y2="50"
-        stroke={stroke}
-        strokeWidth="1.6"
-      />
-      {/* Bedroom / extra partitions scaled by apartment m² */}
-      {tier.rooms >= 2 && (
-        <line
-          x1="108"
-          y1="38"
-          x2="214"
-          y2="38"
-          stroke={stroke}
-          strokeWidth="1.4"
-          strokeDasharray="3 2"
-        />
-      )}
-      {tier.rooms >= 3 && (
-        <line
-          x1="162"
-          y1="6"
-          x2="162"
-          y2="38"
-          stroke={stroke}
-          strokeWidth="1.4"
-        />
-      )}
-      {/* Entrance doorway swing arc on bottom wall */}
-      <path
-        d="M 42 70 L 42 54 A 16 16 0 0 1 58 70"
-        stroke={stroke}
-        strokeWidth="1.5"
-        fill="none"
-      />
-      {/* Subtle room labels */}
-      <text
-        x="20"
-        y="34"
-        fill={stroke}
-        fontSize="9.5"
-        fontFamily="var(--font-mono)"
-        fontWeight="600"
+    <div className="floorplan">
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <defs>
+          <pattern id="fpGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M16 0H0V16" fill="none" stroke="#e2e8f0" strokeWidth="0.6" />
+          </pattern>
+          <filter id="fpGlow" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="9" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="fpGlowStrong" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="14" result="blur" />
+            <feColorMatrix
+              in="blur"
+              type="matrix"
+              values="1 0 0 0 0.98  0 0.72 0 0 0.55  0 0 0.2 0 0  0 0 0 0.85 0"
+              result="amber"
+            />
+            <feMerge>
+              <feMergeNode in="amber" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <rect x="0" y="0" width={W} height={H} fill="url(#fpGrid)" />
+        <rect x={pad} y={corridorY} width={W - pad * 2} height={corridorH} fill="#f1f5f9" />
+        {cells.map((c) => {
+          const isSel = selectedRoom && c.apt.roomNumber === selectedRoom;
+          const fill = isSel
+            ? "rgba(251, 191, 36, 0.22)"
+            : c.tone === "occupied"
+              ? "rgba(16, 185, 129, 0.06)"
+              : c.tone === "temp"
+                ? "rgba(245, 158, 11, 0.07)"
+                : "#ffffff";
+          const inner = c.side === "top";
+          const doorY = inner ? c.y + c.h : c.y;
+          const splitX = c.x + c.w * 0.56;
+          const midY = c.y + c.h / 2;
+          return (
+            <g key={c.apt.id ?? c.apt.roomNumber} className={isSel ? "fp-unit is-selected" : "fp-unit"}>
+              <rect
+                x={c.x}
+                y={c.y}
+                width={c.w}
+                height={c.h}
+                fill={fill}
+                stroke={isSel ? "#f59e0b" : "#94a3b8"}
+                strokeWidth={isSel ? 3.5 : 2.4}
+                filter={isSel ? "url(#fpGlowStrong)" : undefined}
+              />
+              <line x1={splitX} y1={c.y} x2={splitX} y2={c.y + c.h} stroke="#cbd5e1" strokeWidth="1.4" />
+              <line x1={splitX} y1={midY} x2={c.x + c.w} y2={midY} stroke="#cbd5e1" strokeWidth="1.4" />
+              <line
+                x1={c.x + 8}
+                y1={inner ? c.y + 6 : c.y + c.h - 6}
+                x2={c.x + c.w - 8}
+                y2={inner ? c.y + 6 : c.y + c.h - 6}
+                stroke="#bae6fd"
+                strokeWidth={isSel ? 3 : 2}
+                strokeDasharray={isSel ? "10 5" : "6 8"}
+                opacity={isSel ? 1 : 0.35}
+              />
+              <path
+                d={inner
+                  ? `M${c.x + 14} ${doorY} a16 16 0 0 1 16 -16`
+                  : `M${c.x + 14} ${doorY} a16 16 0 0 0 16 16`}
+                fill="none"
+                stroke="#94a3b8"
+                strokeWidth="1.2"
+              />
+            </g>
+          );
+        })}
+        <g>
+          <rect x={W / 2 - 46} y={corridorY - 46} width="92" height="46" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="2" />
+          <rect x={W / 2 - 40} y={corridorY - 40} width="36" height="34" fill="#f8fafc" stroke="#94a3b8" />
+          <rect x={W / 2 + 4} y={corridorY - 40} width="36" height="34" fill="#f8fafc" stroke="#94a3b8" />
+          <path d={`M${W / 2 - 40} ${corridorY - 40}l36 34M${W / 2 - 4} ${corridorY - 40}l-36 34M${W / 2 + 4} ${corridorY - 40}l36 34M${W / 2 + 40} ${corridorY - 40}l-36 34`} stroke="#cbd5e1" />
+          <text x={W / 2} y={corridorY + corridorH / 2 + 4} textAnchor="middle" fontSize="12" fill="#64748b" fontFamily="Be Vietnam Pro, sans-serif">
+            Sảnh thang máy
+          </text>
+        </g>
+        <rect x={pad} y={pad} width={W - pad * 2} height={H - pad * 2} fill="none" stroke="#64748b" strokeWidth="5" />
+      </svg>
+      {cells.map((c) => {
+        const isSel = selectedRoom && c.apt.roomNumber === selectedRoom;
+        return (
+          <button
+            type="button"
+            key={c.apt.id ?? c.apt.roomNumber}
+            className={`fp-callout tone-${c.tone}${isSel ? " is-selected" : ""}`}
+            style={{
+              left: `${((c.x + c.w / 2) / W) * 100}%`,
+              top: `${((c.y + c.h / 2) / H) * 100}%`,
+            }}
+            onClick={() => onSelectUnit?.(c.apt)}
+          >
+            {isSel && (
+              <span className="fp-callout-flag">
+                Đang xem
+                {c.people > 0 ? ` · ${c.people} cư dân` : ""}
+              </span>
+            )}
+            <strong>
+              {c.apt.roomNumber} · {formatAreaNum(c.apt.area)} m²
+            </strong>
+            <small>
+              {c.note ??
+                (c.people > 0
+                  ? `${c.people} người · ${getUnitTier(c.apt.area).label}`
+                  : "Trống")}
+            </small>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Isometric glass tower for the landing page (mockup 01). Floors light up on
+ * hover; `activeFloor` slides out toward the viewer with a cyan glow.
+ */
+export function IsoTower({ floors = 12, activeFloor, onHoverFloor, callout }) {
+  const W = 140;
+  const D = 140;
+  const fh = Math.min(20, 240 / floors);
+  const cos = Math.cos(Math.PI / 6);
+  const sin = Math.sin(Math.PI / 6);
+  const ox = 210;
+  const oy = 270;
+  const pt = (x, y, z) => [ox + (x - z) * cos, oy + (x + z) * sin - y];
+  const poly = (...points) =>
+    points.map((p) => pt(...p).map((n) => n.toFixed(1)).join(",")).join(" ");
+  const H = floors * fh;
+  const order = Array.from({ length: floors }, (_, i) => i).filter((i) => i + 1 !== activeFloor);
+  if (activeFloor >= 1 && activeFloor <= floors) order.push(activeFloor - 1);
+
+  function renderFloor(i) {
+    const active = i + 1 === activeFloor;
+    const o = active ? 12 : 0;
+    const y0 = i * fh;
+    const y1 = y0 + fh - 2;
+    const X = (v) => v + o;
+    const Z = (v) => v + o;
+    const left = poly([X(0), y0, Z(D)], [X(W), y0, Z(D)], [X(W), y1, Z(D)], [X(0), y1, Z(D)]);
+    const right = poly([X(W), y0, Z(D)], [X(W), y0, Z(0)], [X(W), y1, Z(0)], [X(W), y1, Z(D)]);
+    const top = poly([X(0), y1, Z(0)], [X(W), y1, Z(0)], [X(W), y1, Z(D)], [X(0), y1, Z(D)]);
+    const stroke = active ? "#22d3ee" : "#a5b4fc";
+    const windows = [];
+    for (let k = 0; k < 4; k += 1) {
+      const u0 = 10 + k * (W / 4);
+      const u1 = u0 + W / 4 - 16;
+      windows.push(
+        <polygon
+          key={`l${k}`}
+          points={poly([X(u0), y0 + 4, Z(D)], [X(u1), y0 + 4, Z(D)], [X(u1), y1 - 4, Z(D)], [X(u0), y1 - 4, Z(D)])}
+          fill={active ? "#fde68a" : (i + k) % 4 === 1 ? "#fef3c7" : "#eef2ff"}
+          stroke={active ? "#f59e0b" : "#c7d2fe"}
+          strokeWidth="0.8"
+        />,
+        <polygon
+          key={`r${k}`}
+          points={poly([X(W), y0 + 4, Z(D - u0)], [X(W), y0 + 4, Z(D - u1)], [X(W), y1 - 4, Z(D - u1)], [X(W), y1 - 4, Z(D - u0)])}
+          fill={active ? "#a5f3fc" : (i + k) % 5 === 2 ? "#fef3c7" : "#dbeafe"}
+          stroke={active ? "#22d3ee" : "#c7d2fe"}
+          strokeWidth="0.8"
+        />,
+      );
+    }
+    return (
+      <g
+        key={i}
+        className={`iso-floor${active ? " is-active" : ""}`}
+        onMouseEnter={() => onHoverFloor?.(i + 1)}
       >
-        {formatAreaNum(area)} m²
-      </text>
-      <text
-        x="20"
-        y="47"
-        fill="#64748b"
-        fontSize="8"
-        fontFamily="var(--font-sans)"
-      >
-        {tier.label}
-      </text>
-      <text
-        x="118"
-        y="25"
-        fill="#64748b"
-        fontSize="8"
-        fontFamily="var(--font-sans)"
-      >
-        {tier.rooms >= 3 ? "PN1 · PN2" : "Phòng ngủ"}
-      </text>
-      {tier.rooms >= 2 && (
-        <text
-          x="118"
-          y="56"
-          fill="#64748b"
-          fontSize="8"
-          fontFamily="var(--font-sans)"
-        >
-          Bếp &amp; WC
-        </text>
+        {active && (
+          <polygon points={`${left} ${right}`} fill="#22d3ee" opacity="0.55" filter="url(#isoBlur)" />
+        )}
+        <polygon points={left} fill={active ? "#ecfeff" : "url(#isoLeft)"} stroke={stroke} strokeWidth={active ? 1.6 : 0.8} />
+        <polygon points={right} fill={active ? "#cffafe" : "url(#isoRight)"} stroke={stroke} strokeWidth={active ? 1.6 : 0.8} />
+        {active && <polygon points={top} fill="#f0fdfa" stroke={stroke} strokeWidth="1.6" />}
+        {windows}
+      </g>
+    );
+  }
+
+  const [calloutX, calloutY] = pt(0, (activeFloor - 0.5) * fh, D);
+
+  return (
+    <svg className="iso-tower" viewBox="-110 -10 540 440" role="img" aria-label="Mô hình toà nhà BlueMoon">
+      <defs>
+        <linearGradient id="isoLeft" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#eef2ff" />
+          <stop offset="100%" stopColor="#c7d2fe" />
+        </linearGradient>
+        <linearGradient id="isoRight" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#c7d2fe" />
+          <stop offset="100%" stopColor="#a5b4fc" />
+        </linearGradient>
+        <filter id="isoBlur" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+      </defs>
+      <polygon points={poly([-34, -6, -34], [W + 34, -6, -34], [W + 34, -6, D + 34], [-34, -6, D + 34])} fill="#e0e7ff" stroke="#c7d2fe" />
+      <polygon points={poly([-34, -6, D + 34], [W + 34, -6, D + 34], [W + 34, -14, D + 34], [-34, -14, D + 34])} fill="#c7d2fe" />
+      <polygon points={poly([W + 34, -6, D + 34], [W + 34, -6, -34], [W + 34, -14, -34], [W + 34, -14, D + 34])} fill="#a5b4fc" />
+      {order.map(renderFloor)}
+      <polygon points={poly([0, H, 0], [W, H, 0], [W, H, D], [0, H, D])} fill="#eef2ff" stroke="#a5b4fc" />
+      <polygon points={poly([30, H, 30], [80, H, 30], [80, H, 80], [30, H, 80])} fill="#c7d2fe" />
+      <polygon points={poly([30, H, 80], [80, H, 80], [80, H + 22, 80], [30, H + 22, 80])} fill="#e0e7ff" stroke="#a5b4fc" strokeWidth="0.8" />
+      <polygon points={poly([80, H, 80], [80, H, 30], [80, H + 22, 30], [80, H + 22, 80])} fill="#c7d2fe" stroke="#a5b4fc" strokeWidth="0.8" />
+      <polygon points={poly([30, H + 22, 30], [80, H + 22, 30], [80, H + 22, 80], [30, H + 22, 80])} fill="#f8fafc" stroke="#a5b4fc" strokeWidth="0.8" />
+      {callout && activeFloor >= 1 && (
+        <g className="iso-callout">
+          <line x1={calloutX - 6} y1={calloutY} x2={calloutX - 34} y2={calloutY} stroke="#22d3ee" strokeWidth="1.5" strokeDasharray="3 3" />
+          <rect x={calloutX - 176} y={calloutY - 34} width="142" height="68" rx="12" fill="#ffffff" stroke="#a5f3fc" />
+          <text x={calloutX - 162} y={calloutY - 12} fontSize="13" fontWeight="700" fill="#0f172a">{callout.title}</text>
+          {callout.lines.map((line, n) => (
+            <text key={line} x={calloutX - 162} y={calloutY + 8 + n * 16} fontSize="10.5" fill="#475569">{line}</text>
+          ))}
+        </g>
       )}
     </svg>
   );
 }
 
 /**
- * Interactive Whole-Building Elevation Visualizer.
- * Clicking a floor triggers onSelectFloor(floor) to open the highlighted popup or focus card.
+ * Front facade for the resident portal (mockup 06): window grid per floor
+ * with the resident's own unit lit up and a callout pinned above it.
  */
-export function BuildingTowerVisual({
-  apartments = [],
-  selectedFloorKey = null,
-  onSelectFloor,
-  highlightRoomNumber = null,
-  residentCountsByRoom = null,
-  title = "Mô hình tòa nhà BlueMoon",
-  subtitle = "Chạm vào từng tầng để mở mặt bằng căn hộ & phân tích chuyên sâu",
-}) {
-  const floors = groupApartmentsByFloor(apartments);
-  const normHighlight = highlightRoomNumber
-    ? String(highlightRoomNumber).trim().toLowerCase()
-    : null;
-
-  const totalArea = apartments.reduce((s, a) => s + (Number(a.area) || 0), 0);
-
+export function TowerFacade({ floors, highlightRoom, callout }) {
+  const highlight = String(highlightRoom || "").toUpperCase();
+  const cols = Math.max(4, ...floors.map((f) => f.apartments.length));
   return (
-    <div className="building-visualizer-card">
-      <div className="building-vis-head">
-        <div>
-          <div className="row-actions" style={{ gap: "8px", marginBottom: "4px" }}>
-            <span
-              className="domain-pill"
-              style={{
-                background: "rgba(45, 212, 191, 0.16)",
-                color: "#99f6e4",
-                borderColor: "rgba(45, 212, 191, 0.35)",
-              }}
-            >
-              <Icon name="building" size={13} />
-              {floors.length} tầng · {apartments.length} căn hộ
-            </span>
-            {highlightRoomNumber && (
-              <span
-                className="domain-pill"
-                style={{
-                  background: "rgba(251, 191, 36, 0.2)",
-                  color: "#fde68a",
-                  borderColor: "rgba(251, 191, 36, 0.45)",
-                }}
-              >
-                <Icon name="mapPin" size={13} />
-                Căn của bạn: P.{highlightRoomNumber}
-              </span>
-            )}
-          </div>
-          <h2>{title}</h2>
-          <p className="building-vis-sub">{subtitle}</p>
+    <div className="facade" style={{ "--cols": cols }}>
+      <div className="facade-crown" aria-hidden="true" />
+      <div className="facade-tower">
+        {floors.map((floor) => {
+          const isMineFloor = floor.apartments.some(
+            (a) => String(a.roomNumber).toUpperCase() === highlight,
+          );
+          return (
+            <div key={floor.key} className={`facade-floor${isMineFloor ? " is-mine" : ""}`}>
+              <span className="facade-floor-label">{floor.short}</span>
+              <div className="facade-windows">
+                {Array.from({ length: cols }, (_, i) => {
+                  const apt = floor.apartments[i];
+                  const mine = apt && String(apt.roomNumber).toUpperCase() === highlight;
+                  return (
+                    <span
+                      key={i}
+                      className={`facade-window${apt ? " has-unit" : ""}${mine ? " is-mine" : ""}`}
+                      title={apt ? apt.roomNumber : undefined}
+                    >
+                      {mine && callout && <span className="facade-callout">{callout}</span>}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+        <div className="facade-lobby" aria-hidden="true">
+          <span />
         </div>
       </div>
-
-      {floors.length === 0 ? (
-        <div
-          style={{
-            padding: "28px 16px",
-            textAlign: "center",
-            color: "rgba(219,234,248,0.75)",
-            border: "1px dashed rgba(148,184,214,0.3)",
-            borderRadius: "14px",
-          }}
-        >
-          Chưa có dữ liệu tầng căn hộ.
-        </div>
-      ) : (
-        <div className="tower-frame">
-          <div className="tower-spire" aria-hidden="true" />
-          <div className="tower-crown" aria-hidden="true">
-            BLUEMOON SE09
-          </div>
-
-          <div className="tower-stack" role="list" aria-label="Danh sách các tầng tòa nhà">
-            {floors.map((floor) => {
-              const hasMyUnit =
-                normHighlight &&
-                floor.apartments.some(
-                  (a) =>
-                    String(a.roomNumber).trim().toLowerCase() === normHighlight,
-                );
-              const isSelected = selectedFloorKey === floor.key;
-              const floorResidents = residentCountsByRoom
-                ? floor.apartments.reduce(
-                    (sum, a) =>
-                      sum + (residentCountsByRoom.get(String(a.roomNumber)) || 0),
-                    0,
-                  )
-                : null;
-
-              return (
-                <button
-                  key={floor.key}
-                  type="button"
-                  role="listitem"
-                  onClick={() => onSelectFloor?.(floor)}
-                  className={`floor-slab${isSelected ? " is-selected" : ""}${hasMyUnit ? " is-my-floor" : ""}`}
-                  aria-label={`${floor.label}, ${floor.apartments.length} căn hộ, tổng diện tích ${formatAreaNum(floor.totalArea)} mét vuông`}
-                >
-                  <span className="floor-tag">
-                    <strong>{floor.label}</strong>
-                    <span>
-                      {floor.apartments.length} căn
-                      {floorResidents !== null ? ` · ${floorResidents} người` : ""}
-                    </span>
-                  </span>
-
-                  <span className="floor-windows">
-                    {floor.apartments.map((apt) => {
-                      const isMine =
-                        normHighlight &&
-                        String(apt.roomNumber).trim().toLowerCase() ===
-                          normHighlight;
-                      return (
-                        <span
-                          key={apt.id || apt.roomNumber}
-                          className={`floor-window${isMine ? " is-my-unit" : ""}`}
-                        >
-                          {isMine && <Icon name="mapPin" size={12} />}
-                          <span>P.{apt.roomNumber}</span>
-                        </span>
-                      );
-                    })}
-                  </span>
-
-                  <span className="floor-area-chip">
-                    {formatAreaNum(floor.totalArea)} m²
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="tower-plinth">
-            <span className="row-actions" style={{ gap: "6px" }}>
-              <Icon name="door" size={14} />
-              <span>Sảnh chính BlueMoon</span>
-            </span>
-            <span className="mono">{formatAreaNum(totalArea)} m² GFA</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-/**
- * Highlighted Floor Pop-up Modal with glowing border & concise floor analytics
- * when a user clicks on any floor in the Building Visualizer.
- */
-export function FloorSpotlightModal({
-  floor,
-  totalBuildingArea = 0,
-  residentCountsByRoom = null,
-  canEdit = false,
-  onClose,
-  onNavigateResidents,
-  onNavigateBilling,
-  onEditApartment,
-}) {
-  useEffect(() => {
-    if (!floor) return undefined;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose?.();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [floor, onClose]);
-
-  if (!floor) return null;
-
-  const sharePct =
-    totalBuildingArea > 0
-      ? Math.round((floor.totalArea / totalBuildingArea) * 100)
-      : 0;
-  const avgFloorArea =
-    floor.apartments.length > 0 ? floor.totalArea / floor.apartments.length : 0;
-  const floorResidents = residentCountsByRoom
-    ? floor.apartments.reduce(
-        (s, a) => s + (residentCountsByRoom.get(String(a.roomNumber)) || 0),
-        0,
-      )
-    : null;
-  const occupiedUnits = residentCountsByRoom
-    ? floor.apartments.filter(
-        (a) => (residentCountsByRoom.get(String(a.roomNumber)) || 0) > 0,
-      ).length
-    : null;
-
+/** Compact mini floor plan thumbnail used on the resident card (mockup 06). */
+export function UnitThumbnail({ area }) {
+  const tier = getUnitTier(area);
   return (
-    <div
-      className="floor-spotlight-overlay no-print"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Mặt bằng chi tiết ${floor.label}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
-      }}
-    >
-      <div className="floor-spotlight-dialog">
-        <div
-          className="row-actions"
-          style={{
-            justifyContent: "space-between",
-            paddingBottom: "var(--space-3)",
-            marginBottom: "var(--space-4)",
-            borderBottom: "1px solid var(--border-hairline)",
-          }}
-        >
-          <div className="row-actions" style={{ gap: "12px" }}>
-            <span className="domain-icon-box dom-apt" style={{ width: 42, height: 42 }}>
-              <Icon name="layers" size={20} />
-            </span>
-            <div>
-              <div className="row-actions" style={{ gap: "8px" }}>
-                <h2 style={{ margin: 0, fontSize: "1.25rem" }}>
-                  Mặt cắt mặt bằng {floor.label}
-                </h2>
-                <span className="domain-pill dom-apt">
-                  Đang chiếu sáng {floor.apartments.length} căn hộ
-                </span>
-              </div>
-              <small>
-                Phân tích tỷ trọng diện tích sàn, cấu trúc phòng và mật độ nhân khẩu trên tầng
-              </small>
-            </div>
-          </div>
-
-          <button type="button" className="secondary" onClick={onClose}>
-            <Icon name="close" size={16} />
-            <span>Đóng</span>
-          </button>
-        </div>
-
-        {/* Concise Floor Visual Analytics Strip */}
-        <div className="kpi-grid" style={{ marginTop: 0, marginBottom: "var(--space-4)" }}>
-          <div className="kpi-card featured">
-            <span className="kpi-label">Tổng diện tích {floor.label}</span>
-            <strong className="kpi-value">{formatAreaNum(floor.totalArea)} m²</strong>
-            <small>{sharePct}% tổng diện tích toàn tòa</small>
-          </div>
-          <div className="kpi-card dom-apt">
-            <span className="kpi-label">Bình quân / căn trên tầng</span>
-            <strong className="kpi-value">{formatAreaNum(avgFloorArea)} m²</strong>
-            <small>{floor.apartments.length} căn hộ trên mặt sàn</small>
-          </div>
-          <div className="kpi-card dom-res">
-            <span className="kpi-label">Mật độ cư trú hiện tại</span>
-            <strong className="kpi-value">
-              {floorResidents !== null ? `${floorResidents} nhân khẩu` : `${floor.apartments.length} hộ`}
-            </strong>
-            <small>
-              {occupiedUnits !== null
-                ? `${occupiedUnits}/${floor.apartments.length} căn đang có người ở`
-                : "Theo hồ sơ hộ khẩu"}
-            </small>
-          </div>
-        </div>
-
-        {/* Visual Floor Area Share Bar */}
-        <div
-          className="surface-card"
-          style={{
-            padding: "12px 16px",
-            marginBottom: "var(--space-4)",
-            background: "var(--bg-subtle)",
-          }}
-        >
-          <div
-            className="row-actions"
-            style={{ justifyContent: "space-between", marginBottom: "6px", fontSize: "0.82rem" }}
-          >
-            <span className="muted">Phân bổ diện tích các căn hộ trong {floor.label}</span>
-            <span className="mono">{formatAreaNum(floor.totalArea)} m² (100%)</span>
-          </div>
-          <div className="analytics-meter-track" style={{ height: 12, gap: 3 }}>
-            {floor.apartments.map((apt, idx) => {
-              const pct =
-                floor.totalArea > 0
-                  ? Math.max(8, Math.round(((Number(apt.area) || 0) / floor.totalArea) * 100))
-                  : 100;
-              const palette = ["#0d9488", "#0284c7", "#059669", "#d97706"];
-              return (
-                <div
-                  key={apt.id || apt.roomNumber}
-                  className="analytics-meter-fill"
-                  title={`P.${apt.roomNumber}: ${apt.area} m²`}
-                  style={{
-                    width: `${pct}%`,
-                    background: palette[idx % palette.length],
-                  }}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Apartment-Shaped Blueprint Cards */}
-        <div className="blueprint-grid">
-          {floor.apartments.map((apt) => {
-            const memberCount = residentCountsByRoom
-              ? residentCountsByRoom.get(String(apt.roomNumber)) || 0
-              : null;
-            const unitShare =
-              floor.totalArea > 0
-                ? Math.round(((Number(apt.area) || 0) / floor.totalArea) * 100)
-                : 100;
-
-            return (
-              <article key={apt.id || apt.roomNumber} className="apt-blueprint-card dom-apt">
-                <div className="row-actions" style={{ justifyContent: "space-between" }}>
-                  <RoomBadge roomNumber={apt.roomNumber} />
-                  <span className="mono muted" style={{ fontSize: "0.78rem" }}>
-                    {unitShare}% sàn tầng
-                  </span>
-                </div>
-
-                <ApartmentBlueprintSvg area={apt.area} />
-
-                <div
-                  className="row-actions"
-                  style={{ justifyContent: "space-between", fontSize: "0.84rem" }}
-                >
-                  <span>
-                    Diện tích: <strong className="mono">{formatAreaNum(apt.area)} m²</strong>
-                  </span>
-                  {memberCount !== null && (
-                    <span
-                      className={`status-badge tone-${memberCount > 0 ? "positive" : "neutral"}`}
-                    >
-                      <span className="status-dot" />
-                      {memberCount > 0 ? `${memberCount} người` : "Trống"}
-                    </span>
-                  )}
-                </div>
-
-                <div className="row-actions" style={{ marginTop: "auto" }}>
-                  {onNavigateResidents && (
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => {
-                        onClose?.();
-                        onNavigateResidents(apt);
-                      }}
-                    >
-                      <Icon name="users" size={14} />
-                      <span>Nhân khẩu</span>
-                    </button>
-                  )}
-                  {onNavigateBilling && (
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => {
-                        onClose?.();
-                        onNavigateBilling(apt);
-                      }}
-                    >
-                      <Icon name="invoice" size={14} />
-                      <span>Bảng thu</span>
-                    </button>
-                  )}
-                  {canEdit && onEditApartment && (
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => {
-                        onClose?.();
-                        onEditApartment(apt);
-                      }}
-                    >
-                      <Icon name="edit" size={14} />
-                      <span>Sửa</span>
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    <svg className="unit-thumb" viewBox="0 0 120 80" aria-hidden="true">
+      <rect x="4" y="4" width="112" height="72" rx="4" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2.5" />
+      <line x1="62" y1="4" x2="62" y2="76" stroke="#cbd5e1" strokeWidth="1.5" />
+      {tier.rooms >= 2 && <line x1="62" y1="40" x2="116" y2="40" stroke="#cbd5e1" strokeWidth="1.5" />}
+      {tier.rooms >= 3 && <line x1="89" y1="4" x2="89" y2="40" stroke="#cbd5e1" strokeWidth="1.5" />}
+      <rect x="12" y="50" width="30" height="16" rx="3" fill="#e0e7ff" />
+      <rect x="70" y="12" width="14" height="20" rx="2" fill="#fde68a" />
+      {tier.rooms >= 2 && <rect x="70" y="48" width="30" height="20" rx="2" fill="#fde68a" opacity="0.7" />}
+      <circle cx="26" cy="22" r="8" fill="#bbf7d0" />
+      <line x1="10" y1="7" x2="56" y2="7" stroke="#7dd3fc" strokeWidth="3" strokeDasharray="6 3" />
+    </svg>
   );
 }

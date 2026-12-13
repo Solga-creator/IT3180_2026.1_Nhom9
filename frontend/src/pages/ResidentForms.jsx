@@ -46,11 +46,7 @@ export function AddResidentForm({
 }) {
   const isSubmitting = Boolean(submitting);
   return (
-    <form
-      className="surface-card"
-      onSubmit={onSubmit}
-      style={{ marginBottom: "var(--space-5)" }}
-    >
+    <form className="resident-form" onSubmit={onSubmit}>
       <h2>Thêm chủ hộ hoặc nhân khẩu</h2>
       <p className="hint">
         {hasHeadForSelectedApartment

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import StaffRoleEditor from "../components/billing/StaffRoleEditor.jsx";
 import { api } from "../services/api.js";
 import { useAuth } from "../contexts/useAuth.js";
@@ -6,6 +6,7 @@ import { Icon } from "../components/ui/Icons.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
 import { PasswordInput } from "../components/ui/PasswordInput.jsx";
 import { formatRole } from "../utils/format.js";
+import { StaffKeycard } from "../components/ui/Visuals.jsx";
 
 function AccountActions({
   account,
@@ -27,13 +28,13 @@ function AccountActions({
       <span className="row-actions">
         <button
           type="button"
-          className="danger"
+          className="danger sm"
           disabled={deletingId === account.id}
           onClick={() => onDelete(account)}
         >
           {deletingId === account.id ? "Đang xóa…" : "Xác nhận"}
         </button>
-        <button type="button" className="secondary" onClick={onCancel}>
+        <button type="button" className="secondary sm" onClick={onCancel}>
           Hủy
         </button>
       </span>
@@ -51,11 +52,7 @@ function AccountActions({
         <Icon name="key" size={15} />
         {resettingId === account.id ? "Đang đặt lại…" : "Đặt lại MK"}
       </button>
-      <button
-        type="button"
-        className="danger"
-        onClick={() => onConfirm(account.id)}
-      >
+      <button type="button" className="link danger-text" onClick={() => onConfirm(account.id)}>
         <Icon name="trash" size={15} />
         Xóa
       </button>
@@ -84,6 +81,9 @@ export default function IssueAccountPage() {
   const [deletingId, setDeletingId] = useState(null);
   const [resettingId, setResettingId] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState(null);
+  const [showIssueForm, setShowIssueForm] = useState(false);
 
   async function load() {
     const data = await api("/api/accounts");
@@ -107,6 +107,19 @@ export default function IssueAccountPage() {
     };
   }, []);
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(
+      (u) =>
+        u.username.toLowerCase().includes(q) ||
+        u.fullName.toLowerCase().includes(q) ||
+        formatRole(u.role).toLowerCase().includes(q),
+    );
+  }, [users, search]);
+
+  const selected = filtered.find((u) => u.id === selectedId) || filtered[0] || null;
+
   async function onSubmit(event) {
     event.preventDefault();
     setError("");
@@ -126,6 +139,7 @@ export default function IssueAccountPage() {
       setUsername("");
       setFullName("");
       setPassword("");
+      setShowIssueForm(false);
       await load();
     } catch (err) {
       setError(err.message);
@@ -161,7 +175,7 @@ export default function IssueAccountPage() {
       });
       const tempPw = data.temporaryPassword || data.defaultPassword;
       setMessage(
-        `Đã cấp mật khẩu tạm thời "${tempPw}" cho tài khoản ${data.username} (đã thu hồi các phiên đăng nhập cũ và yêu cầu đổi mật khẩu khi đăng nhập).`,
+        `Đã cấp mật khẩu tạm thời "${tempPw}" cho tài khoản ${data.username}.`,
       );
     } catch (err) {
       setError(err.message);
@@ -169,13 +183,6 @@ export default function IssueAccountPage() {
       setResettingId(null);
     }
   }
-
-  const roleCounts = {
-    ADMIN: users.filter((u) => u.role === "ADMIN").length,
-    BQT: users.filter((u) => u.role === "BQT").length,
-    ACCOUNTANT: users.filter((u) => u.role === "ACCOUNTANT").length,
-    TREASURER: users.filter((u) => u.role === "TREASURER").length,
-  };
 
   return (
     <section>
@@ -186,39 +193,19 @@ export default function IssueAccountPage() {
               <Icon name="shield" size={20} />
             </span>
             <div>
-              <h1 className="page-title">Tài khoản &amp; Phân quyền Ban quản trị</h1>
+              <h1 className="page-title">Phân quyền BQT &amp; thẻ truy cập</h1>
               <p className="page-subtitle">
-                Cấp thẻ nhân sự, điều chỉnh vai trò nghiệp vụ (RBAC) và đặt lại mật
-                khẩu tạm thời an toàn.
+                Cấp thẻ định danh nhân sự, gán vai trò nghiệp vụ và thu hồi quyền
+                an toàn.
               </p>
             </div>
           </div>
         </div>
         <div className="page-actions">
-          <span className="domain-pill dom-sec">
-            <Icon name="users" size={13} />
-            Tổng nhân sự: {users.length}
-          </span>
-        </div>
-      </div>
-
-      {/* Role Composition KPI Strip */}
-      <div className="kpi-grid">
-        <div className="kpi-card featured">
-          <span className="kpi-label">Quản trị hệ thống (ADMIN)</span>
-          <strong className="kpi-value">{roleCounts.ADMIN}</strong>
-        </div>
-        <div className="kpi-card dom-apt">
-          <span className="kpi-label">Thành viên BQT</span>
-          <strong className="kpi-value">{roleCounts.BQT}</strong>
-        </div>
-        <div className="kpi-card dom-bill">
-          <span className="kpi-label">Kế toán BQT</span>
-          <strong className="kpi-value">{roleCounts.ACCOUNTANT}</strong>
-        </div>
-        <div className="kpi-card dom-pay">
-          <span className="kpi-label">Thủ quỹ BQT</span>
-          <strong className="kpi-value">{roleCounts.TREASURER}</strong>
+          <button type="button" onClick={() => setShowIssueForm(true)}>
+            <Icon name="plus" size={16} />
+            Cấp thẻ tài khoản
+          </button>
         </div>
       </div>
 
@@ -233,108 +220,77 @@ export default function IssueAccountPage() {
         </p>
       )}
 
-      <div className="side-by-side-reverse">
-        <div className="surface-card dom-sec">
-          <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-3)" }}>
-            <span className="domain-icon-box dom-sec" style={{ width: 34, height: 34 }}>
-              <Icon name="idCard" size={17} />
-            </span>
-            <div>
-              <h2 style={{ margin: 0 }}>Danh sách nhân sự BQT ({users.length})</h2>
-              <small>Đổi vai trò trực tiếp trên từng dòng hoặc đặt lại mật khẩu tạm</small>
-            </div>
-          </div>
+      <div className="accounts-toolbar">
+        <label className="search-field">
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            placeholder="Tìm theo tên, tài khoản hoặc vai trò…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        <span className="domain-pill dom-sec">
+          <Icon name="idCard" size={13} />
+          {users.length} thẻ đang hoạt động
+        </span>
+      </div>
 
-          {loading ? (
-            <div className="empty-state">
-              <p className="muted">Đang tải danh sách tài khoản…</p>
-            </div>
-          ) : users.length === 0 ? (
-            <div className="empty-state">
-              <Icon name="shield" size={24} />
-              <p style={{ margin: 0 }}>Chưa có tài khoản Ban quản trị nào được cấp.</p>
-            </div>
-          ) : (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Tên đăng nhập</th>
-                    <th>Họ tên</th>
-                    <th>Vai trò</th>
-                    <th>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((account) => (
-                    <tr key={account.id}>
-                      <td>
-                        <strong className="mono">{account.username}</strong>
-                      </td>
-                      <td>{account.fullName}</td>
-                      <td>
-                        <StaffRoleEditor
-                          account={account}
-                          currentUserId={user.id}
-                          onSaved={load}
-                        />
-                      </td>
-                      <td>
-                        <AccountActions
-                          account={account}
-                          currentUserId={user.id}
-                          confirmId={confirmId}
-                          deletingId={deletingId}
-                          resettingId={resettingId}
-                          onDelete={onDelete}
-                          onResetPassword={onResetPassword}
-                          onConfirm={setConfirmId}
-                          onCancel={() => setConfirmId(null)}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+      {loading ? (
+        <p className="muted">Đang tải danh sách tài khoản…</p>
+      ) : filtered.length === 0 ? (
+        <div className="empty-state">
+          <Icon name="shield" size={24} />
+          <p style={{ margin: 0 }}>Không có tài khoản nào khớp bộ lọc.</p>
         </div>
+      ) : (
+        <StaffKeycardGrid
+          filtered={filtered}
+          selectedId={selected?.id}
+          setSelectedId={setSelectedId}
+        />
+      )}
 
-        <aside style={{ display: "grid", gap: "var(--space-4)" }}>
-          <div className="access-keycard">
-            <div
-              className="row-actions"
-              style={{ justifyContent: "space-between", marginBottom: "14px" }}
-            >
-              <div className="keycard-chip" aria-hidden="true" />
-              <span className="mono" style={{ fontSize: "0.74rem", color: "#93c5fd" }}>
-                BLUEMOON STAFF CREDENTIAL
-              </span>
-            </div>
-            <small style={{ color: "rgba(226,238,248,0.75)" }}>
-              {formatRole(role)}
-            </small>
-            <h3 style={{ margin: "2px 0 4px", fontSize: "1.12rem" }}>
-              {fullName || "Họ tên nhân sự mới"}
-            </h3>
-            <p className="mono" style={{ margin: "0 0 10px", fontSize: "0.82rem", color: "#99f6e4" }}>
-              @{username || "ma_nhan_su"}
-            </p>
-            <small style={{ color: "rgba(226,238,248,0.82)", lineHeight: 1.4 }}>
-              Phạm vi: {ROLE_SCOPE[role]}
-            </small>
-          </div>
+      {selected && (
+        <SelectedAccountPanel
+          selected={selected}
+          user={user}
+          confirmId={confirmId}
+          deletingId={deletingId}
+          resettingId={resettingId}
+          onDelete={onDelete}
+          onResetPassword={onResetPassword}
+          onConfirm={setConfirmId}
+          onCancel={() => setConfirmId(null)}
+          load={load}
+        />
+      )}
 
-          <form className="surface-card dom-sec" onSubmit={onSubmit}>
-            <div className="row-actions" style={{ gap: "8px", marginBottom: "6px" }}>
-              <span className="domain-icon-box dom-sec" style={{ width: 32, height: 32 }}>
-                <Icon name="userPlus" size={16} />
-              </span>
-              <h2 style={{ margin: 0 }}>Cấp tài khoản mới</h2>
+      {showIssueForm && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="issue-account-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setShowIssueForm(false);
+          }}
+        >
+          <form className="modal-card" onSubmit={onSubmit}>
+            <div className="modal-heading">
+              <h2 id="issue-account-title" style={{ margin: 0 }}>
+                Cấp thẻ tài khoản mới
+              </h2>
+              <button
+                type="button"
+                className="ghost icon-only"
+                aria-label="Đóng"
+                onClick={() => !busy && setShowIssueForm(false)}
+              >
+                <Icon name="close" size={18} />
+              </button>
             </div>
-            <p className="hint">
-              Tạo tài khoản cho thành viên Ban quản trị, kế toán hoặc thủ quỹ.
-            </p>
+            <p className="hint">Phạm vi: {ROLE_SCOPE[role]}</p>
             <label>
               Tên đăng nhập
               <input
@@ -350,7 +306,6 @@ export default function IssueAccountPage() {
               <input
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
-                placeholder="Nhập họ và tên đầy đủ"
                 required
               />
             </label>
@@ -359,10 +314,8 @@ export default function IssueAccountPage() {
               <PasswordInput
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Tối thiểu 6 ký tự"
-                autoComplete="new-password"
-                required
                 minLength={6}
+                required
               />
             </label>
             <label>
@@ -374,15 +327,69 @@ export default function IssueAccountPage() {
                 <option value="ADMIN">Quản trị</option>
               </select>
             </label>
-            <div style={{ marginTop: "var(--space-4)" }}>
-              <button type="submit" disabled={busy} style={{ width: "100%" }}>
-                <Icon name="userPlus" size={16} />
-                {busy ? "Đang cấp…" : "Cấp tài khoản"}
-              </button>
-            </div>
+            <button type="submit" disabled={busy} style={{ width: "100%" }}>
+              {busy ? "Đang cấp…" : "Cấp tài khoản"}
+            </button>
           </form>
-        </aside>
-      </div>
+        </div>
+      )}
     </section>
+  );
+}
+
+function StaffKeycardGrid({ filtered, selectedId, setSelectedId }) {
+  return (
+    <div className="staff-keycard-grid">
+      {filtered.map((account, index) => (
+        <StaffKeycard
+          key={account.id}
+          account={account}
+          selected={account.id === selectedId}
+          onSelect={() => setSelectedId(account.id)}
+          idLabel={`BQT-${String(index + 1).padStart(3, "0")}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SelectedAccountPanel({
+  selected,
+  user,
+  confirmId,
+  deletingId,
+  resettingId,
+  onDelete,
+  onResetPassword,
+  onConfirm,
+  onCancel,
+  load,
+}) {
+  return (
+    <div className="surface-card dom-sec" style={{ marginTop: "var(--space-5)" }}>
+      <div className="row-actions" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+        <div>
+          <h2 style={{ margin: 0 }}>Thẻ đang chọn: {selected.fullName}</h2>
+          <small>{formatRole(selected.role)} · @{selected.username}</small>
+        </div>
+        <StaffRoleEditor account={selected} currentUserId={user.id} onSaved={load} />
+      </div>
+      <p className="hint" style={{ marginTop: 8 }}>
+        {ROLE_SCOPE[selected.role]}
+      </p>
+      <div className="staff-keycard-actions" style={{ border: 0, paddingTop: 4 }}>
+        <AccountActions
+          account={selected}
+          currentUserId={user.id}
+          confirmId={confirmId}
+          deletingId={deletingId}
+          resettingId={resettingId}
+          onDelete={onDelete}
+          onResetPassword={onResetPassword}
+          onConfirm={onConfirm}
+          onCancel={onCancel}
+        />
+      </div>
+    </div>
   );
 }

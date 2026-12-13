@@ -2,6 +2,8 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./contexts/useAuth.js";
 import LoginPage from "./pages/LoginPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import OverviewPage from "./pages/OverviewPage.jsx";
+import ResidentBillsPage from "./pages/ResidentBillsPage.jsx";
 import IssueAccountPage from "./pages/IssueAccountPage.jsx";
 import AppLayout from "./layouts/AppLayout.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
@@ -79,7 +81,13 @@ function RequireStaff({ children }) {
 function HomeSwitch() {
   const { user } = useAuth();
   if (user.role === "RESIDENT") return <ResidentHomePage />;
-  return <HomePage />;
+  return <OverviewPage />;
+}
+
+function RequireResident({ children }) {
+  const { user } = useAuth();
+  if (user.role !== "RESIDENT") return <Navigate to="/billing" replace />;
+  return children;
 }
 
 function RequireAdmin({ children }) {
@@ -109,6 +117,22 @@ export default function App() {
         }
       >
         <Route path="/" element={<HomeSwitch />} />
+        <Route
+          path="/apartments"
+          element={
+            <RequireStaff>
+              <HomePage />
+            </RequireStaff>
+          }
+        />
+        <Route
+          path="/my-bills"
+          element={
+            <RequireResident>
+              <ResidentBillsPage />
+            </RequireResident>
+          }
+        />
         <Route
           path="/residents"
           element={

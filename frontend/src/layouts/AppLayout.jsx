@@ -1,210 +1,127 @@
-import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth.js";
 import { Icon } from "../components/ui/Icons.jsx";
-import { formatRole, todayIsoDate } from "../utils/format.js";
+import { Avatar } from "../components/ui/Visuals.jsx";
+import { formatRole } from "../utils/format.js";
+import { findActiveNav, getNavGroups, isItemActive } from "./navigation.js";
 
-function getInitials(name = "") {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "BM";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-function formatTodayVN() {
-  const iso = todayIsoDate();
-  const [y, m, d] = iso.split("-");
-  return d && m && y ? `${d}/${m}/${y}` : iso;
-}
-
-export function BrandMark() {
+export function BrandMark({ size = 34 }) {
   return (
     <svg
       className="brand-mark"
       xmlns="http://www.w3.org/2000/svg"
-      width="32"
-      height="32"
-      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+      viewBox="0 0 34 34"
       fill="none"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="bmGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0D9488" />
-          <stop offset="100%" stopColor="#0369A1" />
+        <linearGradient id="bmSky" x1="4" y1="2" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#4F46E5" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill="url(#bmGrad)" />
-      <path
-        d="M22.8 7.2a3.5 3.5 0 1 0 3.2 4.9 2.7 2.7 0 0 1-3.2-4.9Z"
-        fill="#FEF3C7"
-        opacity="0.95"
-      />
-      <rect x="6" y="13" width="6" height="13" rx="1.2" fill="#F8FAFC" />
-      <rect x="13" y="8.5" width="7" height="17.5" rx="1.2" fill="#FFFFFF" />
-      <rect x="21" y="15.5" width="5" height="10.5" rx="1.2" fill="#E2E8F0" opacity="0.9" />
-      <rect x="8" y="16" width="2" height="2" rx="0.4" fill="#0D9488" />
-      <rect x="8" y="20" width="2" height="2" rx="0.4" fill="#0D9488" />
-      <rect x="15" y="11.5" width="3" height="2" rx="0.4" fill="#0369A1" />
-      <rect x="15" y="15.5" width="3" height="2" rx="0.4" fill="#0369A1" />
-      <rect x="15" y="19.5" width="3" height="2" rx="0.4" fill="#F59E0B" />
+      <circle cx="17" cy="17" r="16" fill="url(#bmSky)" />
+      <path d="M21.5 6.5a9.5 9.5 0 1 0 6 15.2A10.5 10.5 0 0 1 21.5 6.5Z" fill="#ffffff" opacity="0.95" />
+      <rect x="11" y="15" width="4" height="11" rx="1" fill="#1E3A8A" opacity="0.85" />
+      <rect x="16" y="11" width="4.5" height="15" rx="1" fill="#1E40AF" />
+      <rect x="21.5" y="17" width="3.5" height="9" rx="1" fill="#1E3A8A" opacity="0.75" />
+      <path d="M17.5 14h1.5M17.5 17h1.5M17.5 20h1.5M12.3 18h1.4M12.3 21h1.4" stroke="#FDE68A" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   );
 }
 
-const RESIDENT_GROUPS = [
-  {
-    id: "my-home",
-    label: "Căn hộ của tôi",
-    icon: "building",
-    domainClass: "dom-apt",
-    items: [
-      {
-        to: "/",
-        label: "Tòa nhà, Thành viên & Hóa đơn",
-        shortLabel: "Căn hộ của tôi",
-        desc: "Vị trí căn hộ, nhân khẩu hộ & nghĩa vụ phí",
-        icon: "building",
-        domainClass: "dom-apt",
-        end: true,
-      },
-    ],
-  },
-  {
-    id: "resident-security",
-    label: "Tài khoản & Bảo mật",
-    icon: "key",
-    domainClass: "dom-sec",
-    items: [
-      {
-        to: "/profile",
-        label: "Đổi mật khẩu",
-        shortLabel: "Đổi mật khẩu",
-        desc: "Cập nhật mật khẩu bảo vệ tài khoản cư dân",
-        icon: "lock",
-        domainClass: "dom-sec",
-      },
-    ],
-  },
-];
+function QuickSearch({ groups, onClose }) {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [cursor, setCursor] = useState(0);
+  const inputRef = useRef(null);
+  const items = groups.flatMap((group) =>
+    group.items.map((item) => ({ ...item, group: group.label })),
+  );
+  const needle = query.trim().toLowerCase();
+  const results = needle
+    ? items.filter((item) =>
+        `${item.label} ${item.desc} ${item.group}`.toLowerCase().includes(needle),
+      )
+    : items;
+  const active = Math.min(cursor, Math.max(0, results.length - 1));
 
-function getStaffGroups(role) {
-  const systemItems = [
-    {
-      to: "/profile",
-      label: "Hồ sơ cá nhân",
-      shortLabel: "Hồ sơ cá nhân",
-      desc: "Thông tin liên hệ & đổi mật khẩu",
-      icon: "user",
-      domainClass: "dom-sec",
-    },
-  ];
-  if (role === "ADMIN") {
-    systemItems.push(
-      {
-        to: "/accounts",
-        label: "Tài khoản BQT",
-        shortLabel: "Tài khoản BQT",
-        desc: "Cấp tài khoản & phân quyền nhân sự",
-        icon: "userPlus",
-        domainClass: "dom-sec",
-      },
-      {
-        to: "/audit-logs",
-        label: "Nhật ký kiểm toán",
-        shortLabel: "Nhật ký kiểm toán",
-        desc: "Lưu vết biến động trước/sau toàn hệ thống",
-        icon: "shield",
-        domainClass: "dom-sec",
-      },
-    );
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  function go(item) {
+    if (!item) return;
+    navigate(item.to);
+    onClose();
   }
-  return [
-    {
-      id: "space-residents",
-      label: "Không gian & Cư dân",
-      icon: "building",
-      domainClass: "dom-apt",
-      items: [
-        {
-          to: "/",
-          label: "Căn hộ",
-          shortLabel: "Căn hộ",
-          desc: "Mô hình tòa nhà, mặt bằng tầng & diện tích",
-          icon: "building",
-          domainClass: "dom-apt",
-          end: true,
-        },
-        {
-          to: "/residents",
-          label: "Hộ và nhân khẩu",
-          shortLabel: "Hộ & Nhân khẩu",
-          desc: "Thành viên hộ gia đình & lịch sử cư trú",
-          icon: "users",
-          domainClass: "dom-res",
-        },
-        {
-          to: "/resident-accounts",
-          label: "Tài khoản cư dân",
-          shortLabel: "TK Cư dân",
-          desc: "Duyệt đăng ký & cấp thẻ truy cập hộ",
-          icon: "idCard",
-          domainClass: "dom-res",
-        },
-      ],
-    },
-    {
-      id: "finance-billing",
-      label: "Tài chính & Quỹ",
-      icon: "receipt",
-      domainClass: "dom-bill",
-      items: [
-        {
-          to: "/billing",
-          label: "Bảng thu & Công nợ",
-          shortLabel: "Bảng thu & Công nợ",
-          desc: "Phát hành hóa đơn kỳ & đối soát nợ",
-          icon: "invoice",
-          domainClass: "dom-bill",
-        },
-        {
-          to: "/payments",
-          label: "Thu phí & Ủng hộ",
-          shortLabel: "Thu phí & Ủng hộ",
-          desc: "Bàn thu ngân phí bắt buộc & quỹ tự nguyện",
-          icon: "wallet",
-          domainClass: "dom-pay",
-        },
-        {
-          to: "/fees-campaigns",
-          label: "Đơn giá & Quỹ",
-          shortLabel: "Đơn giá & Quỹ",
-          desc: "Biểu giá dịch vụ/m² & đợt vận động",
-          icon: "coins",
-          domainClass: "dom-pay",
-        },
-        {
-          to: "/reports",
-          label: "Báo cáo & Lịch sử",
-          shortLabel: "Báo cáo & Lịch sử",
-          desc: "Phân tích cơ cấu thu & tra cứu chứng từ",
-          icon: "pieChart",
-          domainClass: "dom-rep",
-        },
-      ],
-    },
-    {
-      id: "system-admin",
-      label: "Hệ thống",
-      icon: "shield",
-      domainClass: "dom-sec",
-      items: systemItems,
-    },
-  ];
-}
 
-function isItemActive(item, pathname) {
-  return item.end ? pathname === item.to : pathname.startsWith(item.to);
+  return (
+    <div className="modal-backdrop quick-search-backdrop" onMouseDown={onClose}>
+      <div
+        className="quick-search"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tìm nhanh chức năng"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="quick-search-input">
+          <Icon name="search" size={18} />
+          <input
+            ref={inputRef}
+            value={query}
+            placeholder="Tìm chức năng: căn hộ, hoá đơn, nhật ký…"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setCursor(0);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") onClose();
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setCursor((c) => Math.min(c + 1, results.length - 1));
+              }
+              if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setCursor((c) => Math.max(c - 1, 0));
+              }
+              if (event.key === "Enter") go(results[active]);
+            }}
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <ul className="quick-search-list">
+          {results.map((item, index) => (
+            <li key={item.to}>
+              <button
+                type="button"
+                className={index === active ? "active" : undefined}
+                onMouseEnter={() => setCursor(index)}
+                onClick={() => go(item)}
+              >
+                <span className={`domain-icon-box ${item.domainClass}`}>
+                  <Icon name={item.icon} size={17} />
+                </span>
+                <span className="quick-search-text">
+                  <strong>{item.label}</strong>
+                  <small>{item.desc}</small>
+                </span>
+                <span className="quick-search-group">{item.group}</span>
+              </button>
+            </li>
+          ))}
+          {results.length === 0 && (
+            <li className="muted" style={{ padding: "16px" }}>
+              Không tìm thấy chức năng phù hợp.
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+  );
 }
 
 export default function AppLayout() {
@@ -213,16 +130,13 @@ export default function AppLayout() {
   const routeKey = `${location.pathname}${location.search}`;
   const [openedAtRoute, setOpenedAtRoute] = useState(null);
   const drawerOpen = openedAtRoute === routeKey;
+  const [menuAtRoute, setMenuAtRoute] = useState(null);
+  const openMenu = menuAtRoute?.route === routeKey ? menuAtRoute.id : null;
+  const [searchOpen, setSearchOpen] = useState(false);
+  const navRef = useRef(null);
 
-  const navGroups =
-    user.role === "RESIDENT" ? RESIDENT_GROUPS : getStaffGroups(user.role);
-  const activeGroup =
-    navGroups.find((g) =>
-      g.items.some((item) => isItemActive(item, location.pathname)),
-    ) || navGroups[0];
-  const currentNav =
-    activeGroup.items.find((item) => isItemActive(item, location.pathname)) ||
-    activeGroup.items[0];
+  const navGroups = getNavGroups(user.role);
+  const { group: activeGroup } = findActiveNav(navGroups, location.pathname);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -233,15 +147,37 @@ export default function AppLayout() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [drawerOpen]);
 
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen((open) => !open);
+      }
+      if (event.key === "Escape") setMenuAtRoute(null);
+    };
+    const onPointerDown = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setMenuAtRoute(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
+
+  const displayName = user.fullName || user.username;
+
   return (
     <div className="app-shell">
-      {/* Floating Categorized Glass Navigation Dock */}
-      <div className="floating-nav-wrap no-print">
-        <header className="floating-navbar" aria-label="Thanh điều hướng nổi">
-          <div className="row-actions" style={{ gap: "10px" }}>
+      <div className="topnav-wrap no-print">
+        <header className="topnav" aria-label="Thanh điều hướng">
+          <div className="topnav-brand">
             <button
               type="button"
-              className="secondary mobile-menu-trigger"
+              className="secondary icon-only mobile-menu-trigger"
               aria-label="Mở menu điều hướng"
               aria-expanded={drawerOpen}
               onClick={() => setOpenedAtRoute(routeKey)}
@@ -252,131 +188,107 @@ export default function AppLayout() {
               <BrandMark />
               <span className="brand-text">
                 <span className="brand-name">BlueMoon</span>
-                <span className="brand-code">SE09</span>
+                <span className="brand-sub">
+                  {user.role === "RESIDENT" ? "Residence" : "Tower · SE09"}
+                </span>
               </span>
             </NavLink>
           </div>
 
-          <nav
-            className="floating-categories"
-            aria-label="Danh mục chức năng chính"
-          >
+          <nav className="topnav-track" aria-label="Danh mục chính" ref={navRef}>
             {navGroups.map((group) => {
-              const groupActive = group.id === activeGroup.id;
-              const primaryItem = group.items[0];
-              if (group.items.length === 1) {
+              const groupActive = group.id === activeGroup?.id;
+              const single = group.items.length === 1;
+              const className = `topnav-cat${groupActive ? " active" : ""}`;
+              if (single) {
+                const item = group.items[0];
                 return (
-                  <NavLink
-                    key={group.id}
-                    to={primaryItem.to}
-                    end={primaryItem.end}
-                    className={`nav-cat-trigger ${group.domainClass}${groupActive ? " active" : ""}`}
-                  >
-                    {groupActive && <span className="nav-cat-dot" aria-hidden="true" />}
+                  <NavLink key={group.id} to={item.to} end={item.end} className={className}>
                     <Icon name={group.icon} size={16} />
                     <span>{group.label}</span>
                   </NavLink>
                 );
               }
+              const isOpen = openMenu === group.id;
               return (
                 <div
                   key={group.id}
-                  className={`nav-cat-group ${group.domainClass}`}
+                  className={`topnav-group${isOpen ? " open" : ""}`}
+                  onMouseEnter={() => setMenuAtRoute({ id: group.id, route: routeKey })}
+                  onMouseLeave={() => setMenuAtRoute(null)}
                 >
-                  <NavLink
-                    to={primaryItem.to}
-                    end={primaryItem.end}
-                    className={`nav-cat-trigger ${group.domainClass}${groupActive ? " active" : ""}`}
+                  <button
+                    type="button"
+                    className={className}
+                    aria-haspopup="menu"
+                    aria-expanded={isOpen}
+                    onClick={() =>
+                      setMenuAtRoute(isOpen ? null : { id: group.id, route: routeKey })
+                    }
                   >
-                    {groupActive && <span className="nav-cat-dot" aria-hidden="true" />}
                     <Icon name={group.icon} size={16} />
                     <span>{group.label}</span>
-                    <Icon name="chevronDown" size={14} />
-                  </NavLink>
-                  <div className="nav-cat-popover" role="menu">
-                    {group.items.map((item) => {
-                      const active = isItemActive(item, location.pathname);
-                      return (
-                        <NavLink
-                          key={item.to}
-                          to={item.to}
-                          end={item.end}
-                          className={`nav-popover-link ${item.domainClass}${active ? " active" : ""}`}
-                        >
-                          <span className={`domain-icon-box ${item.domainClass}`} style={{ width: 32, height: 32, borderRadius: 9 }}>
-                            <Icon name={item.icon} size={16} />
-                          </span>
-                          <span>
-                            <span>{item.label}</span>
-                            <span className="nav-popover-desc">{item.desc}</span>
-                          </span>
-                        </NavLink>
-                      );
-                    })}
+                    <Icon name="chevronDown" size={13} className="topnav-caret" />
+                  </button>
+                  <div className="topnav-menu" role="menu">
+                    {group.items.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        end={item.end}
+                        role="menuitem"
+                        className={`topnav-menu-link${isItemActive(item, location.pathname) ? " active" : ""}`}
+                        onClick={() => setMenuAtRoute(null)}
+                      >
+                        <span className={`domain-icon-box ${item.domainClass}`}>
+                          <Icon name={item.icon} size={17} />
+                        </span>
+                        <span className="topnav-menu-text">
+                          <strong>{item.label}</strong>
+                          <small>{item.desc}</small>
+                        </span>
+                      </NavLink>
+                    ))}
                   </div>
                 </div>
               );
             })}
           </nav>
 
-          <div className="floating-user-cluster">
-            <span className="topbar-date" title="Ngày nghiệp vụ Việt Nam">
-              <Icon name="calendar" size={14} />
-              <span>{formatTodayVN()}</span>
-            </span>
-            <NavLink
-              to="/profile"
-              className="floating-user-pill"
-              title="Hồ sơ & bảo mật tài khoản"
+          <div className="topnav-tools">
+            <button
+              type="button"
+              className="topnav-search"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Tìm nhanh chức năng (⌘K)"
+              title="Tìm nhanh (⌘K)"
             >
-              <span className="user-avatar" aria-hidden="true">
-                {getInitials(user.fullName || user.username)}
-              </span>
-              <span className="floating-user-meta">
-                <span className="floating-user-name">{user.fullName}</span>
-                <span className="floating-user-role">
-                  {formatRole(user.role)}
-                </span>
+              <Icon name="search" size={17} />
+            </button>
+            <NavLink to="/profile" className="topnav-user" title="Tài khoản & bảo mật">
+              <Avatar name={displayName} size={36} />
+              <span className="topnav-user-meta">
+                <strong>{displayName}</strong>
+                <small>{formatRole(user.role)}</small>
               </span>
             </NavLink>
             <button
               type="button"
-              className="secondary floating-logout-btn"
+              className="ghost icon-only"
               onClick={logout}
               title="Đăng xuất"
+              aria-label="Đăng xuất"
             >
-              <Icon name="logout" size={15} />
-              <span>Thoát</span>
+              <Icon name="logout" size={17} />
             </button>
           </div>
         </header>
-
-        {/* Contextual Sub-Bar for Active Category */}
-        {activeGroup.items.length > 1 && (
-          <div className={`floating-subbar ${activeGroup.domainClass}`}>
-            <div className="subbar-links" role="navigation" aria-label={`Phân mục ${activeGroup.label}`}>
-              {activeGroup.items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `subbar-pill ${item.domainClass}${isActive ? " active" : ""}`
-                  }
-                >
-                  <Icon name={item.icon} size={15} />
-                  <span>{item.shortLabel || item.label}</span>
-                </NavLink>
-              ))}
-            </div>
-            <span className="hint mono" style={{ fontSize: "0.76rem" }}>
-              {activeGroup.label} / <strong style={{ color: "var(--text-primary)" }}>{currentNav?.label}</strong>
-            </span>
-          </div>
-        )}
       </div>
 
-      {/* Mobile Slide-Out Drawer */}
+      {searchOpen && (
+        <QuickSearch groups={navGroups} onClose={() => setSearchOpen(false)} />
+      )}
+
       {drawerOpen && (
         <div
           className="sidebar-backdrop no-print"
@@ -399,12 +311,12 @@ export default function AppLayout() {
             <BrandMark />
             <span className="brand-text">
               <span className="brand-name">BlueMoon</span>
-              <span className="brand-code">SE09</span>
+              <span className="brand-sub">Tower · SE09</span>
             </span>
           </NavLink>
           <button
             type="button"
-            className="ghost sidebar-close"
+            className="ghost icon-only"
             aria-label="Đóng menu điều hướng"
             onClick={() => setOpenedAtRoute(null)}
           >
@@ -414,7 +326,7 @@ export default function AppLayout() {
 
         <nav className="sidebar-nav">
           {navGroups.map((group) => (
-            <div key={group.label} className="nav-group">
+            <div key={group.id} className="nav-group">
               <div className="nav-group-label">{group.label}</div>
               {group.items.map((item) => (
                 <NavLink
@@ -435,46 +347,32 @@ export default function AppLayout() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="sidebar-user-row">
-            <span className="user-avatar" aria-hidden="true">
-              {getInitials(user.fullName || user.username)}
-            </span>
-            <div className="sidebar-user">
-              <span className="sidebar-user-name" title={user.fullName}>
-                {user.fullName}
-              </span>
-              <span className="sidebar-user-role">
-                {formatRole(user.role)}
-              </span>
-            </div>
+          <Avatar name={displayName} size={36} />
+          <div className="sidebar-user">
+            <strong>{displayName}</strong>
+            <small>{formatRole(user.role)}</small>
           </div>
-          <button
-            type="button"
-            className="secondary sidebar-logout"
-            onClick={logout}
-          >
-            <Icon name="logout" size={16} />
-            <span>Đăng xuất</span>
+          <button type="button" className="secondary sm" onClick={logout}>
+            <Icon name="logout" size={15} />
+            <span>Thoát</span>
           </button>
         </div>
       </aside>
 
-      <div className="workspace-wrap">
-        <div className="workspace">
-          <main className="main">
-            {user.mustChangePassword && (
-              <p className="error no-print" role="alert">
-                Bạn đang đăng nhập bằng mật khẩu tạm thời sau khi khôi phục. Vui
-                lòng vào mục{" "}
-                <NavLink to="/profile">
-                  <strong>Đổi mật khẩu</strong>
-                </NavLink>{" "}
-                để đặt mật khẩu mới.
-              </p>
-            )}
-            <Outlet />
-          </main>
-        </div>
+      <div className="workspace">
+        <main className="main">
+          {user.mustChangePassword && (
+            <p className="error no-print" role="alert">
+              Bạn đang đăng nhập bằng mật khẩu tạm thời sau khi khôi phục. Vui
+              lòng vào mục{" "}
+              <NavLink to="/profile">
+                <strong>Đổi mật khẩu</strong>
+              </NavLink>{" "}
+              để đặt mật khẩu mới.
+            </p>
+          )}
+          <Outlet />
+        </main>
       </div>
     </div>
   );

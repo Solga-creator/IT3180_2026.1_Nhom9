@@ -54,6 +54,10 @@ const createPage = new Function(
   "ResidencyStatusForm",
   "React",
   "capture",
+  "Icon",
+  "Avatar",
+  "AvatarStack",
+  "parseFloorInfo",
   `${transformed.code}\nreturn ResidentsPage;`,
 );
 
@@ -142,6 +146,10 @@ function mountPage(api) {
     (state) => {
       pageState = state;
     },
+    () => null,
+    () => null,
+    () => null,
+    () => ({ label: "" }),
   );
   return {
     render(status, nextParams) {

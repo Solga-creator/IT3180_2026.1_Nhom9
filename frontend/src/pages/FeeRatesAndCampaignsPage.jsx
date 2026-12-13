@@ -12,6 +12,30 @@ import {
 import { Feedback, Pager, Modal } from "../components/billing/FinancialUI.jsx";
 import { Icon } from "../components/ui/Icons.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
+import { ArcGauge, FundTube } from "../components/ui/Visuals.jsx";
+
+const SAMPLE_AREA = 75;
+
+function serviceDialPct(value) {
+  return Math.min(100, Math.round((Number(value) / 16500) * 100));
+}
+
+function mgmtDialPct(value) {
+  return Math.min(100, Math.round((Number(value) / 14000) * 100));
+}
+
+function campaignGoal(c) {
+  const contributed = Number(c.totalContributed) || 0;
+  if (c.status === "CLOSED" && contributed > 0) return contributed;
+  return Math.max(contributed * 1.3, 10_000_000);
+}
+
+function campaignPct(c) {
+  const goal = campaignGoal(c);
+  const contributed = Number(c.totalContributed) || 0;
+  if (goal <= 0) return 0;
+  return Math.min(100, Math.round((contributed / goal) * 100));
+}
 
 export default function FeeRatesAndCampaignsPage() {
   const { user } = useAuth();
@@ -66,10 +90,10 @@ export default function FeeRatesAndCampaignsPage() {
               <Icon name="coins" size={20} />
             </span>
             <div>
-              <h1 className="page-title">Đơn giá m² &amp; Quỹ tự nguyện</h1>
+              <h1 className="page-title">Tài chính &amp; Quỹ</h1>
               <p className="page-subtitle">
-                Thiết lập biểu giá dịch vụ, quản lý tính trên diện tích căn hộ và
-                điều phối các đợt vận động quỹ cộng đồng.
+                Đơn giá phí bắt buộc trên m² và các đợt đóng góp tự nguyện của cư
+                dân.
               </p>
             </div>
           </div>
@@ -87,31 +111,78 @@ export default function FeeRatesAndCampaignsPage() {
         message={message}
       />
 
-      {/* Visual Apartment Fee Simulator Strip */}
-      <div className="kpi-grid">
-        {[
-          { label: "Căn 1PN mẫu · 60 m²", area: 60, domain: "dom-apt" },
-          { label: "Căn 2PN mẫu · 75,5 m²", area: 75.5, domain: "dom-bill" },
-          { label: "Căn góc 3PN · 95 m²", area: 95, domain: "featured" },
-        ].map((sample) => {
-          const total = Math.round(sample.area * simService) + Math.round(sample.area * simMgmt);
-          return (
-            <div
-              key={sample.label}
-              className={`kpi-card ${sample.domain === "featured" ? "featured" : sample.domain}`}
-            >
-              <div className="kpi-card-top">
-                <span className="kpi-label">{sample.label}</span>
-                <Icon name="building" size={16} />
+      <div className="side-by-side-balanced" style={{ marginBottom: "var(--space-5)" }}>
+        <div className="surface-card dom-bill">
+          <div className="row-actions" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+            <h2 style={{ margin: 0 }}>Đơn giá phí bắt buộc (đ/m²)</h2>
+            <span className="domain-pill dom-bill">
+              <Icon name="invoice" size={13} />
+              Đang áp dụng
+            </span>
+          </div>
+          <div className="fee-dial-row">
+            <div className="fee-dial-block">
+              <ArcGauge
+                id="fee-service-arc"
+                pct={serviceDialPct(activeService)}
+                from="#38bdf8"
+                to="#0ea5e9"
+                size={168}
+                stroke={14}
+              >
+                <>
+                  {Number(activeService).toLocaleString("vi-VN")}
+                  <small>đ/m²</small>
+                </>
+              </ArcGauge>
+              <strong>Phí dịch vụ</strong>
+              <small>Khung 2.500 – 16.500 đ/m²</small>
+              <div className="fee-dial-estimate">
+                Ước {formatVnd(Math.round(activeService * SAMPLE_AREA))} / tháng · căn {SAMPLE_AREA} m²
               </div>
-              <span className="kpi-value">{formatVnd(total)} / tháng</span>
-              <small className="mono">
-                DV {formatVnd(Math.round(sample.area * simService))} + QL{" "}
-                {formatVnd(Math.round(sample.area * simMgmt))}
-              </small>
             </div>
-          );
-        })}
+            <div className="fee-dial-block">
+              <ArcGauge
+                id="fee-mgmt-arc"
+                pct={mgmtDialPct(activeMgmt)}
+                from="#a78bfa"
+                to="#6366f1"
+                size={168}
+                stroke={14}
+              >
+                <>
+                  {Number(activeMgmt).toLocaleString("vi-VN")}
+                  <small>đ/m²</small>
+                </>
+              </ArcGauge>
+              <strong>Phí quản lý</strong>
+              <small>Tối thiểu 7.000 đ/m²</small>
+              <div className="fee-dial-estimate">
+                Ước {formatVnd(Math.round(activeMgmt * SAMPLE_AREA))} / tháng · căn {SAMPLE_AREA} m²
+              </div>
+            </div>
+          </div>
+          <div className="fee-rates-total-bar mono">
+            <span>
+              {formatVnd(activeService + activeMgmt)} / m² tổng đơn giá
+            </span>
+            <span>
+              Ước {formatVnd(Math.round(activeService * SAMPLE_AREA) + Math.round(activeMgmt * SAMPLE_AREA))}
+              /tháng · căn {SAMPLE_AREA} m²
+            </span>
+          </div>
+        </div>
+
+        <div className="surface-card dom-fund">
+          <div className="row-actions" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+            <h2 style={{ margin: 0 }}>Đợt đóng góp tự nguyện</h2>
+            <span className="domain-pill dom-fund">
+              <Icon name="heart" size={13} />
+              {(campaigns.data?.items || []).filter((c) => c.status === "OPEN").length} đang mở
+            </span>
+          </div>
+          <FundCampaignHighlights query={campaigns} />
+        </div>
       </div>
 
       {(canPrice || canCampaign) && (
@@ -452,5 +523,57 @@ export default function FeeRatesAndCampaignsPage() {
         </Modal>
       )}
     </section>
+  );
+}
+
+function FundCampaignHighlights({ query }) {
+  if (query.loading) {
+    return <p className="muted">Đang tải đợt quỹ…</p>;
+  }
+  const items = (query.data?.items || []).slice(0, 3);
+  if (!items.length) {
+    return <p className="muted">Chưa có đợt quỹ. Tạo đợt ở biểu mẫu bên dưới.</p>;
+  }
+  return (
+    <div className="fund-campaign-list">
+      {items.map((item, index) => {
+        const badge = getCampaignBadgeMeta(item);
+        const pct = campaignPct(item);
+        const goal = campaignGoal(item);
+        const done = item.status === "CLOSED" && pct >= 100;
+        return (
+          <article
+            key={item.id}
+            className={`fund-campaign-card lift${index === 0 ? " is-hot" : ""}`}
+          >
+            <div>
+              <h3>{item.name}</h3>
+              <div className="fund-campaign-meta">
+                <CampaignMeta item={item} badge={badge} goal={goal} pct={pct} />
+              </div>
+              <div className="fund-campaign-actions">
+                <StatusBadge status={badge.status} label={badge.label} tone={badge.tone} />
+              </div>
+            </div>
+            <FundTube pct={pct} done={done} tone={index === 0 ? "rose" : "sky"} />
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function CampaignMeta({ item, badge, goal, pct }) {
+  return (
+    <>
+      <span>
+        <strong className="mono">{formatVnd(item.totalContributed)}</strong> / {formatVnd(goal)}
+      </span>
+      <span>{formatFundName(item.fundCode)}</span>
+      <span>
+        {formatDateVN(item.startDate)} — {formatDateVN(item.endDate)}
+      </span>
+      <span>{pct}% · {badge.label}</span>
+    </>
   );
 }

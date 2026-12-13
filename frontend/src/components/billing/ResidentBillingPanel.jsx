@@ -1,5 +1,6 @@
 import { useFinancialQuery } from "../../hooks/useFinancialQuery.js";
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../../services/api.js";
 import { buildQuery } from "../../services/billingRequests.mjs";
 import {
@@ -12,10 +13,23 @@ import {
 } from "../../utils/format.js";
 import { Feedback, Pager, Modal, PrintDialog } from "./FinancialUI.jsx";
 import { Icon } from "../ui/Icons.jsx";
-import { RoomBadge } from "../ui/RoomBadge.jsx";
 import { StatusBadge } from "../ui/StatusBadge.jsx";
 
-export default function ResidentBillingPanel() {
+function billVisual(b) {
+  if (b.lifecycleStatus === "CANCELLED") {
+    return { tone: "slate", icon: "close", title: `Kỳ ${b.period} · Đã huỷ`, badge: "CANCELLED" };
+  }
+  if (b.status === "PAID") {
+    return { tone: "green", icon: "checkCircle", title: `Đã nộp ${formatVnd(b.totalPaid)}`, badge: "PAID" };
+  }
+  if (b.status === "PARTIAL") {
+    return { tone: "amber", icon: "clock", title: `Kỳ ${b.period} · Nộp một phần`, badge: "PARTIAL" };
+  }
+  return { tone: "rose", icon: "alert", title: `Kỳ ${b.period} · Chưa nộp`, badge: "UNPAID" };
+}
+
+export default function ResidentBillingPanel({ compact = false }) {
+  const [tab, setTab] = useState("bills");
   const [billPage, setBillPage] = useState(1);
   const [campaignPage, setCampaignPage] = useState(1);
   const [campaignStatus, setCampaignStatus] = useState("");
@@ -59,30 +73,56 @@ export default function ResidentBillingPanel() {
     }
   }
 
+  async function openNotice(b) {
+    try {
+      setError("");
+      const data = await api(`/api/me/bills/${b.id}/notice`);
+      setDocuments([data.notice]);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const totalDue = Number(bills.data?.totals?.totalDue || 0);
   const totalPaid = Number(bills.data?.totals?.totalPaid || 0);
   const paidPct =
     totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : 100;
+  const limit = compact ? 3 : Infinity;
+  const billItems = (bills.data?.items || []).slice(0, limit);
+  const campaignItems = (campaigns.data?.items || []).slice(0, limit);
+  const contributionItems = (contributions.data?.items || []).slice(0, limit);
 
   return (
-    <section className="resident-financial">
-      <div className="row-actions" style={{ justifyContent: "space-between", marginBottom: "var(--space-3)" }}>
-        <div className="row-actions" style={{ gap: "10px" }}>
-          <span className="domain-icon-box dom-bill">
-            <Icon name="invoice" size={20} />
-          </span>
-          <div>
-            <h2 style={{ margin: 0 }}>Hóa đơn &amp; Biên nhận của hộ</h2>
-            <small>
-              Đối soát hóa đơn phí dịch vụ, quản lý hàng tháng và các quỹ đóng góp tự nguyện
-            </small>
-          </div>
+    <section className={`card resident-financial${compact ? " is-compact" : ""}`}>
+      <div className="card-head">
+        <div>
+          <h2 className="card-title">Hoá đơn &amp; Biên nhận</h2>
+          {bills.data && (
+            <p className="card-sub">
+              Đã hoàn thành {paidPct}% nghĩa vụ phí · Còn nợ{" "}
+              <strong className="mono">{formatVnd(bills.data.totals.debtAmount)}</strong>
+            </p>
+          )}
         </div>
-        {bills.data && (
-          <span className="domain-pill dom-bill">
-            <Icon name="checkCircle" size={13} />
-            Đã hoàn thành {paidPct}% nghĩa vụ phí
-          </span>
+        {!compact && (
+          <div className="segmented" role="tablist" aria-label="Loại chứng từ">
+            {[
+              { id: "bills", label: "Hoá đơn" },
+              { id: "funds", label: "Quỹ" },
+              { id: "receipts", label: "Biên nhận" },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.id}
+                className={tab === t.id ? "active" : ""}
+                onClick={() => setTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
@@ -90,185 +130,95 @@ export default function ResidentBillingPanel() {
         error={error || bills.error || campaigns.error || contributions.error}
       />
 
-      {bills.data && (
-        <>
-          <div className="kpi-grid">
-            <div className="kpi-card dom-bill">
-              <div className="kpi-card-top">
-                <span className="kpi-label">Tổng phải thu hợp lệ</span>
-                <span className="domain-icon-box dom-bill" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                  <Icon name="invoice" size={15} />
-                </span>
-              </div>
-              <span className="kpi-value">
-                {formatVnd(bills.data.totals.totalDue)}
-              </span>
-            </div>
-            <div className="kpi-card dom-pay">
-              <div className="kpi-card-top">
-                <span className="kpi-label">Đã nộp</span>
-                <span className="domain-icon-box dom-pay" style={{ width: 30, height: 30, borderRadius: 8 }}>
-                  <Icon name="wallet" size={15} />
-                </span>
-              </div>
-              <span className="kpi-value">
-                {formatVnd(bills.data.totals.totalPaid)}
-              </span>
-            </div>
-            <div className="kpi-card featured">
-              <div className="kpi-card-top">
-                <span className="kpi-label">Còn nợ hiện tại</span>
-                <Icon name="receipt" size={17} />
-              </div>
-              <span className="kpi-value">
-                {formatVnd(bills.data.totals.debtAmount)}
-              </span>
-            </div>
+      {!compact && bills.data && (
+        <div className="paid-progress">
+          <div className="row-between">
+            <span className="muted">Tiến độ thanh toán phí bắt buộc lũy kế</span>
+            <strong className="mono">
+              {formatVnd(totalPaid)} / {formatVnd(totalDue)}
+            </strong>
           </div>
-
-          <div
-            className="surface-card"
-            style={{ padding: "12px 16px", marginBottom: "var(--space-5)" }}
-          >
-            <div
-              className="row-actions"
-              style={{
-                justifyContent: "space-between",
-                fontSize: "0.82rem",
-                marginBottom: "6px",
-              }}
-            >
-              <span className="muted">Tiến độ thanh toán phí bắt buộc lũy kế</span>
-              <strong className="mono">{paidPct}% đã thanh toán</strong>
-            </div>
-            <div className="analytics-meter-track">
-              <div
-                className="analytics-meter-fill"
-                style={{
-                  width: `${paidPct}%`,
-                  background: "linear-gradient(90deg, #059669, #0d9488)",
-                }}
-              />
-            </div>
+          <div className="meter">
+            <span style={{ width: `${paidPct}%`, background: "var(--gradient-collect)" }} />
           </div>
-        </>
+        </div>
       )}
 
-      {/* Side-by-Side Layout: Left = Mandatory Invoices (Hoá đơn) | Right = Voluntary Campaigns & Receipts */}
-      <div className="side-by-side-balanced">
-        <div className="surface-card dom-bill">
-          <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-3)" }}>
-            <span className="domain-icon-box dom-bill" style={{ width: 34, height: 34 }}>
-              <Icon name="receipt" size={17} />
-            </span>
-            <div>
-              <h3 style={{ margin: 0 }}>Hóa đơn phí bắt buộc theo kỳ</h3>
-              <small>Xem giấy báo chi tiết từng khoản và tải biên lai thu tiền</small>
-            </div>
-          </div>
-
+      {tab === "bills" && (
+        <div className="doc-cards">
           {bills.loading ? (
             <p className="muted">Đang tải danh sách hóa đơn…</p>
-          ) : !bills.data?.items.length ? (
+          ) : !billItems.length ? (
             <div className="empty-state">
               <Icon name="invoice" size={22} />
               <span>Chưa có hóa đơn nào cho căn hộ.</span>
             </div>
           ) : (
-            <>
-              <div style={{ display: "grid", gap: "10px" }}>
-                {bills.data.items.map((b) => (
-                  <article key={b.id} className="invoice-ticket-card dom-bill">
-                    <div
-                      className="row-actions"
-                      style={{ justifyContent: "space-between", marginBottom: "8px" }}
-                    >
-                      <div className="row-actions">
-                        <Icon name="invoice" size={16} />
-                        <RoomBadge roomNumber={b.roomNumberSnapshot} />
-                        <strong className="mono">Kỳ {b.period}</strong>
-                        <small className="mono">v{b.revision}</small>
-                      </div>
-                      <StatusBadge
-                        status={
-                          b.lifecycleStatus === "CANCELLED"
-                            ? "CANCELLED"
-                            : b.status
-                        }
-                      />
+            billItems.map((b) => {
+              const v = billVisual(b);
+              const pct =
+                Number(b.totalDue) > 0
+                  ? Math.min(100, Math.round((Number(b.totalPaid) / Number(b.totalDue)) * 100))
+                  : 0;
+              return (
+                <article key={b.id} className={`doc-card tone-${v.tone} lift`}>
+                  <span className="doc-card-icon">
+                    <Icon name={v.icon} size={18} />
+                  </span>
+                  <div className="doc-card-body">
+                    <small>
+                      Phí quản lý &amp; dịch vụ · Kỳ {b.period}
+                      {b.revision > 1 ? ` · bản v${b.revision}` : ""}
+                    </small>
+                    <strong>{v.title}</strong>
+                    {b.status === "PARTIAL" && b.lifecycleStatus !== "CANCELLED" && (
+                      <>
+                        <div className="meter thin">
+                          <span style={{ width: `${pct}%`, background: "var(--amber)" }} />
+                        </div>
+                        <div className="row-between doc-card-figures">
+                          <span>
+                            Đã nộp <b className="mono">{formatVnd(b.totalPaid)}</b> /{" "}
+                            {formatVnd(b.totalDue)}
+                          </span>
+                          <span>
+                            Còn lại: <b className="mono">{formatVnd(b.debtAmount)}</b>
+                          </span>
+                        </div>
+                      </>
+                    )}
+                    {b.status === "UNPAID" && b.lifecycleStatus !== "CANCELLED" && (
+                      <span className="doc-card-figures">
+                        Phải nộp <b className="mono">{formatVnd(b.debtAmount)}</b>
+                      </span>
+                    )}
+                    <div className="row-actions doc-card-actions">
+                      <button type="button" className="link" onClick={() => openNotice(b)}>
+                        <Icon name="fileText" size={14} />
+                        <span>Giấy báo</span>
+                      </button>
+                      <button type="button" className="link" onClick={() => loadReceipts(b)}>
+                        <Icon name="receipt" size={14} />
+                        <span>Biên lai</span>
+                      </button>
                     </div>
-
-                    <div
-                      className="row-actions"
-                      style={{
-                        justifyContent: "space-between",
-                        fontSize: "0.86rem",
-                        paddingTop: "8px",
-                        borderTop: "1px dashed var(--border-hairline)",
-                      }}
-                    >
-                      <div>
-                        <span className="muted">Phải thu: </span>
-                        <span className="mono">{formatVnd(b.totalDue)}</span>
-                        {" · "}
-                        <span className="muted">Còn nợ: </span>
-                        <strong className="mono">{formatVnd(b.debtAmount)}</strong>
-                      </div>
-                      <div className="row-actions">
-                        <button
-                          type="button"
-                          className="link"
-                          onClick={async () => {
-                            try {
-                              setError("");
-                              const data = await api(
-                                `/api/me/bills/${b.id}/notice`,
-                              );
-                              setDocuments([data.notice]);
-                            } catch (err) {
-                              setError(err.message);
-                            }
-                          }}
-                        >
-                          <Icon name="fileText" size={14} />
-                          <span>Giấy báo</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="link"
-                          onClick={() => loadReceipts(b)}
-                        >
-                          <Icon name="receipt" size={14} />
-                          <span>Biên lai</span>
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <Pager pagination={bills.data?.pagination} onPage={setBillPage} />
-            </>
+                  </div>
+                  <StatusBadge status={v.badge} />
+                </article>
+              );
+            })
           )}
+          {!compact && <Pager pagination={bills.data?.pagination} onPage={setBillPage} />}
         </div>
+      )}
 
-        <div style={{ display: "grid", gap: "var(--space-4)", minWidth: 0 }}>
-          <div className="surface-card dom-pay">
-            <div
-              className="row-actions"
-              style={{
-                justifyContent: "space-between",
-                marginBottom: "var(--space-2)",
-              }}
-            >
-              <div className="row-actions" style={{ gap: "10px" }}>
-                <span className="domain-icon-box dom-pay" style={{ width: 34, height: 34 }}>
-                  <Icon name="heart" size={17} />
-                </span>
-                <div>
-                  <h3 style={{ margin: 0 }}>Các đợt vận động tự nguyện</h3>
-                  <small>Tách riêng hoàn toàn khỏi công nợ phí bắt buộc</small>
-                </div>
-              </div>
+      {tab === "funds" && (
+        <div className="doc-cards">
+          {!compact && (
+            <div className="row-between">
+              <span className="hint" style={{ margin: 0 }}>
+                Quỹ tự nguyện tách riêng hoàn toàn khỏi công nợ phí bắt buộc.
+              </span>
               <select
                 aria-label="Lọc trạng thái đợt vận động"
                 value={campaignStatus}
@@ -276,163 +226,144 @@ export default function ResidentBillingPanel() {
                   setCampaignStatus(e.target.value);
                   setCampaignPage(1);
                 }}
-                style={{ width: "auto", minWidth: 144 }}
+                style={{ width: "auto", minWidth: 150 }}
               >
                 <option value="">Tất cả đợt</option>
                 <option value="OPEN">Đang mở</option>
                 <option value="CLOSED">Đã đóng</option>
               </select>
             </div>
-
-            {campaigns.loading ? (
-              <p className="muted">Đang tải danh sách đợt vận động…</p>
-            ) : !campaigns.data?.items?.length ? (
-              <div className="empty-state">
-                <Icon name="coins" size={22} />
-                <span>Hiện chưa có đợt vận động đóng góp tự nguyện nào phù hợp bộ lọc.</span>
-              </div>
-            ) : (
-              <>
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Đợt vận động / Quỹ</th>
-                        <th>Trạng thái</th>
-                        <th className="num-col">Hộ đã ủng hộ</th>
-                        <th className="num-col">Tổng quỹ</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {campaigns.data.items.map((c) => {
-                        const fundLabel = formatFundName(c.fundCode);
-                        const badge = getCampaignBadgeMeta(c);
-                        return (
-                          <tr key={c.id}>
-                            <td>
-                              <strong>{c.name}</strong>
-                              <small>
-                                {fundLabel} ·{" "}
-                                <span className="mono">
-                                  {formatDateVN(c.startDate)} — {formatDateVN(c.endDate)}
-                                </span>
-                              </small>
-                            </td>
-                            <td>
-                              <StatusBadge
-                                status={badge.status}
-                                label={badge.label}
-                                tone={badge.tone}
-                              />
-                            </td>
-                            <td className="num-col">
-                              {c.myContributed > 0 ? (
-                                <strong>{formatVnd(c.myContributed)}</strong>
-                              ) : (
-                                <span className="muted">Chưa đóng góp</span>
-                              )}
-                            </td>
-                            <td className="num-col">{formatVnd(c.totalContributed)}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <Pager
-                  pagination={campaigns.data?.pagination}
-                  onPage={setCampaignPage}
-                />
-              </>
-            )}
-          </div>
-
-          <div className="surface-card dom-pay">
-            <div className="row-actions" style={{ gap: "10px", marginBottom: "var(--space-3)" }}>
-              <span className="domain-icon-box dom-pay" style={{ width: 34, height: 34 }}>
-                <Icon name="coins" size={17} />
-              </span>
-              <div>
-                <h3 style={{ margin: 0 }}>Biên nhận đóng góp của hộ</h3>
-                <small>Chứng từ ghi nhận các khoản ủng hộ của gia đình</small>
-              </div>
+          )}
+          {campaigns.loading ? (
+            <p className="muted">Đang tải danh sách đợt vận động…</p>
+          ) : !campaignItems.length ? (
+            <div className="empty-state">
+              <Icon name="handHeart" size={22} />
+              <span>Hiện chưa có đợt vận động đóng góp tự nguyện nào phù hợp bộ lọc.</span>
             </div>
-
-            {contributions.loading ? (
-              <p className="muted">Đang tải danh sách đóng góp…</p>
-            ) : !contributions.data?.items.length ? (
-              <div className="empty-state">
-                Hộ gia đình chưa có khoản đóng góp tự nguyện nào được ghi nhận.
-              </div>
-            ) : (
-              <>
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Đợt vận động</th>
-                        <th>Người nộp / Thời gian</th>
-                        <th className="num-col">Số tiền</th>
-                        <th>Trạng thái</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {contributions.data.items.map((c) => (
-                        <tr key={c.id}>
-                          <td>
-                            <strong>{c.campaignNameSnapshot}</strong>
-                            {c.fundCodeSnapshot && (
-                              <small>{formatFundName(c.fundCodeSnapshot)}</small>
-                            )}
-                          </td>
-                          <td>
-                            <div>{c.payerNameSnapshot || "—"}</div>
-                            <small className="mono">
-                              {formatPaymentMethod(c.paymentMethod)} ·{" "}
-                              {formatDateTime(c.contributedAt)}
-                            </small>
-                          </td>
-                          <td className="num-col">{formatVnd(c.amount)}</td>
-                          <td>
-                            <StatusBadge status={c.status} />
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="link"
-                              onClick={async () => {
-                                try {
-                                  setDocuments([
-                                    (
-                                      await api(
-                                        `/api/me/contributions/${c.id}/receipt`,
-                                      )
-                                    ).receipt,
-                                  ]);
-                                } catch (err) {
-                                  setError(err.message);
-                                }
-                              }}
-                            >
-                              <Icon name="receipt" size={14} />
-                              <span>Biên nhận</span>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <Pager
-                  pagination={contributions.data?.pagination}
-                  onPage={setContributionPage}
-                />
-              </>
-            )}
-          </div>
+          ) : (
+            campaignItems.map((c) => {
+              const badge = getCampaignBadgeMeta(c);
+              const gave = c.myContributed > 0;
+              return (
+                <article key={c.id} className={`doc-card tone-${gave ? "coral" : "slate"} lift`}>
+                  <span className="doc-card-icon">
+                    <Icon name="handHeart" size={18} />
+                  </span>
+                  <div className="doc-card-body">
+                    <strong>{c.name}</strong>
+                    <span className="doc-card-figures">
+                      {gave ? (
+                        <>
+                          Đã ủng hộ <b className="mono">{formatVnd(c.myContributed)}</b>
+                        </>
+                      ) : (
+                        "Hộ chưa đóng góp"
+                      )}{" "}
+                      · {formatFundName(c.fundCode)}
+                    </span>
+                    <small>
+                      {formatDateVN(c.startDate)} — {formatDateVN(c.endDate)} · Tổng quỹ{" "}
+                      <span className="mono">{formatVnd(c.totalContributed)}</span>
+                    </small>
+                  </div>
+                  <StatusBadge status={badge.status} label={badge.label} tone={badge.tone} />
+                </article>
+              );
+            })
+          )}
+          {!compact && (
+            <Pager pagination={campaigns.data?.pagination} onPage={setCampaignPage} />
+          )}
         </div>
-      </div>
+      )}
+
+      {tab === "receipts" && (
+        <div className="doc-cards">
+          {contributions.loading ? (
+            <p className="muted">Đang tải danh sách đóng góp…</p>
+          ) : !contributionItems.length ? (
+            <div className="empty-state">
+              Hộ gia đình chưa có khoản đóng góp tự nguyện nào được ghi nhận.
+            </div>
+          ) : (
+            contributionItems.map((c) => (
+              <article key={c.id} className="doc-card tone-coral lift">
+                <span className="doc-card-icon">
+                  <Icon name="receipt" size={18} />
+                </span>
+                <div className="doc-card-body">
+                  <small>{c.fundCodeSnapshot ? formatFundName(c.fundCodeSnapshot) : "Quỹ tự nguyện"}</small>
+                  <strong>
+                    {c.campaignNameSnapshot} · <span className="mono">{formatVnd(c.amount)}</span>
+                  </strong>
+                  <small className="mono">
+                    {c.payerNameSnapshot || "—"} · {formatPaymentMethod(c.paymentMethod)} ·{" "}
+                    {formatDateTime(c.contributedAt)}
+                  </small>
+                  <div className="row-actions doc-card-actions">
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={async () => {
+                        try {
+                          setDocuments([
+                            (await api(`/api/me/contributions/${c.id}/receipt`)).receipt,
+                          ]);
+                        } catch (err) {
+                          setError(err.message);
+                        }
+                      }}
+                    >
+                      <Icon name="download" size={14} />
+                      <span>Biên nhận</span>
+                    </button>
+                  </div>
+                </div>
+                <StatusBadge status={c.status} />
+              </article>
+            ))
+          )}
+          {!compact && (
+            <Pager
+              pagination={contributions.data?.pagination}
+              onPage={setContributionPage}
+            />
+          )}
+        </div>
+      )}
+
+      {compact && tab === "bills" && contributionItems.length > 0 && (
+        <div className="doc-cards" style={{ marginTop: 10 }}>
+          {contributionItems.slice(0, 1).map((c) => (
+            <article key={c.id} className="doc-card tone-coral lift">
+              <span className="doc-card-icon">
+                <Icon name="handHeart" size={18} />
+              </span>
+              <div className="doc-card-body">
+                <small>Quỹ tự nguyện</small>
+                <strong>
+                  {c.campaignNameSnapshot} · <span className="mono">{formatVnd(c.amount)}</span>
+                </strong>
+              </div>
+              <StatusBadge status={c.status} label="Đã đóng góp" tone="positive" />
+            </article>
+          ))}
+        </div>
+      )}
+
+      {compact && (
+        <div className="doc-footer" style={{ gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <Link to="/my-bills" className="secondary" style={{ justifyContent: "center" }}>
+            <Icon name="wallet" size={15} />
+            <span>Thanh toán trực tuyến</span>
+          </Link>
+          <Link to="/my-bills" className="secondary" style={{ justifyContent: "center" }}>
+            <Icon name="download" size={15} />
+            <span>Tải biên nhận PDF</span>
+          </Link>
+        </div>
+      )}
 
       {receipts && (
         <Modal
