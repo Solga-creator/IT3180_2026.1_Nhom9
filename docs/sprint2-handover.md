@@ -1,6 +1,15 @@
 # Bàn giao bản tích hợp SP2 trên nền SP1 của Tuấn Vĩ
 
-Cập nhật **08/12/2026**. Bản tích hợp ở nhánh bàn giao `integration/s2-all-on-s1`, commit tích hợp `5400f5d`; chưa merge main/deploy. **Còn 4 lỗi OPEN đã tái hiện, chưa nghiệm thu:** xem [danh sách lỗi cần sửa](sprint2-open-bugs.md). Các kiểm tra triển khai trước chưa bao phủ các probe mới; dùng báo cáo lỗi làm đầu vào nhận việc.
+> **Cập nhật trạng thái mới nhất (13/12/2026 · nhánh `main` · commit `fa4ddbf`):**
+> - **Cả 4/4 lỗi `S2-BUG-001`..`004` đã được sửa triệt để** từ mốc `10/12/2026` (`597d3ff`, xem [sprint2-open-bugs.md](sprint2-open-bugs.md)), toàn bộ mã nguồn Sprint 1 + Sprint 2 + giao diện Lovable mới + Cổng Cư dân + `BuildingVisualizer` đã được hợp nhất lên nhánh `main` (`fa4ddbf`).
+> - **Tài liệu chính thức dùng cho báo cáo & nghiệm thu ngày `25/12/2026`:** xem [Báo cáo Sprint Review & Bàn giao Cuối kỳ (`SPRINT-REVIEW.md`)](SPRINT-REVIEW.md) và [Checklist nghiệm thu chính thức (`VALIDATION.md`)](VALIDATION.md).
+> - *Nội dung bên dưới được giữ nguyên làm **nhật ký lịch sử bàn giao tích hợp đầu tiên (08/12/2026)** để theo dõi tiến trình xử lý conflict 16 file và chuẩn hóa 10→6 bảng.*
+
+---
+
+## Nhật ký bàn giao tích hợp ban đầu (08/12/2026 — Lưu trữ lịch sử)
+
+Cập nhật gốc **08/12/2026**. Bản tích hợp ở nhánh bàn giao `integration/s2-all-on-s1`, commit tích hợp `5400f5d` *(tại thời điểm 08/12 chưa merge main và còn 4 lỗi OPEN — hiện đã đóng toàn bộ 4/4 lỗi, xem banner phía trên)*.
 
 ## Nguồn và phạm vi
 

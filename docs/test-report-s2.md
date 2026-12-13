@@ -1,6 +1,10 @@
-# Kết quả kiểm tra bản tích hợp SP2 — Cập nhật 10/12/2026
+# Kết quả kiểm tra bản tích hợp SP2 — Cập nhật 13/12/2026 (`main · fa4ddbf`)
 
-> **Cập nhật 10/12/2026 (`fix/s2-audit-and-portal-sync`):** Đã sửa xong toàn bộ 4 lỗi `S2-BUG-001`..`004` cùng đợt review & hardening toàn dự án (bảo mật, báo cáo `billCount`, Excel formula injection, concurrency/deadlock, UX modal, `401` toàn cục và CI). Kết quả kiểm chứng mới nhất: Backend **83/83** unit (`npm test`) + **13/13** HTTP e2e (`npm run test:e2e`) + **27/27** MySQL 8.0.46 cô lập (`npm run test:db` trên `127.0.0.1:3368`), Frontend **`oxlint` 0 lỗi/0 cảnh báo** + **28/28** tests (`npm test`) + Vite build PASS (qua `--outDir` ngoài do `frontend/dist` trên máy local thuộc owner `DESKTOP-KMNS09Q\CodexSandboxOffline`), và xuất PDF thực tế bằng Google Chrome CDP (**lô 10 giấy báo A4 = 10 trang**, **lô 10 giấy báo A5 = 10 trang**, **biên lai hủy A5 = 1 trang**, **giấy báo hủy A5 = 1 trang** — đã kiểm tra trực quan từng trang, rõ dấu `Đã hủy chứng từ`, lý do hủy, ghi chú, phiên bản `Bản v2` và thời điểm in/xuất). Còn bước review/demo nhóm để chốt merge `main`.
+> **Bản checklist nghiệm thu chính thức tổng hợp để chấm điểm xem tại [VALIDATION.md](VALIDATION.md).**
+>
+> **Cập nhật 13/12/2026 (`main · fa4ddbf`):** Nhánh `fix/s2-audit-and-portal-sync` (`597d3ff`) đã được merge vào `main` (`bd5a956`) và nâng cấp giao diện Lovable UI (`dae30f8` → `fa4ddbf`). Chạy lại bộ kiểm thử tự động trên `fa4ddbf`: Backend **83/83 PASS**, Frontend **28/28 PASS**, `oxlint` **0 errors** (9 warnings nhẹ ở helper UI mới), Vite transform **65 modules**. Chi tiết các mục cần smoke-test trên giao diện mới trước buổi bảo vệ ngày **25/12/2026** được ghi rõ trong [VALIDATION.md](VALIDATION.md).
+>
+> **Cập nhật 10/12/2026 (`fix/s2-audit-and-portal-sync` · `597d3ff`):** Đã sửa xong toàn bộ 4 lỗi `S2-BUG-001`..`004` cùng đợt review & hardening toàn dự án (bảo mật, báo cáo `billCount`, Excel formula injection, concurrency/deadlock, UX modal, `401` toàn cục và CI). Kết quả kiểm chứng: Backend **83/83** unit (`npm test`) + **13/13** HTTP e2e (`npm run test:e2e`) + **27/27** MySQL 8.0.46 cô lập (`npm run test:db` trên `127.0.0.1:3368`), Frontend **`oxlint` 0 lỗi/0 cảnh báo** + **28/28** tests (`npm test`) + Vite build PASS, và xuất PDF thực tế bằng Google Chrome CDP (**lô 10 giấy báo A4 = 10 trang**, **lô 10 giấy báo A5 = 10 trang**, **biên lai hủy A5 = 1 trang**, **giấy báo hủy A5 = 1 trang** — đã kiểm tra trực quan từng trang, rõ dấu `Đã hủy chứng từ`, lý do hủy, ghi chú, phiên bản `Bản v2` và thời điểm in/xuất).
 
 > *Lịch sử rà soát 08/12/2026:* Nhánh bàn giao `integration/s2-all-on-s1` từng có 4 lỗi OPEN ([sprint2-open-bugs.md](sprint2-open-bugs.md), [JSON 5 probe](evidence/s2-completion-recheck.json)). Bảng chi tiết 45 FTC bên dưới giữ nguyên ghi nhận của lần chạy tích hợp `08/12/2026` làm mốc đối chiếu.
 
@@ -79,10 +83,7 @@ Chi tiết [backup-restore.json](evidence/s2-backup-restore.json): dump nhất q
 
 Đã thấy hộp in native khi bấm In/Lưu PDF, nhưng nó chặn công cụ điều khiển nên chưa xác minh PDF/print preview. Chưa mô phỏng mạng mất sau commit trong trình duyệt; có unit retry và DB replay. Các mục này giữ ở trạng thái nghiệm thu một phần.
 
-## Việc còn lại để đóng sprint
+## Việc còn lại (Lịch sử mốc `08/12` & trạng thái chốt `13/12`)
 
-1. Kiểm print preview/PDF A4/A5 và lô 10 giấy báo, nhãn chứng từ hủy.
-2. Demo mất mạng sau commit trên trình duyệt; kiểm lại toàn bộ route S1 với checklist nhóm.
-3. Nhóm review diff/demo và nghiệm thu. Nếu triển khai từ DB schema 10 bảng của Nhật cần công cụ chuyển đổi có backup/đối soát riêng; bản này chủ động dừng khi phát hiện schema đó.
-
-Nhánh bàn giao nhóm là `integration/s2-all-on-s1`; chưa merge main/deploy hoặc thay đổi DB dùng chung. Sửa [4 lỗi OPEN](sprint2-open-bugs.md), chạy hồi quy đúng tình huống, rồi hoàn tất các ca nghiệm thu trên. **Chưa đánh dấu toàn bộ Sprint 2 Done.**
+- **Đã hoàn thành trên `597d3ff` → `main (fa4ddbf)`:** sửa xong 4/4 lỗi `S2-BUG-001`..`004`, kiểm xong PDF A4/A5 lô 10 trang & dấu chứng từ hủy, merge `main` và bổ sung CI GitHub Actions.
+- **Mục cần kiểm trước buổi báo cáo ngày `25/12/2026`:** xem danh sách cụ thể tại **[VALIDATION.md](VALIDATION.md#4-giới-hạn-điểm-còn-mở--checklist-trước-demo-25122026)** (smoke-test CSS in mới `fa4ddbf`, diễn tập demo luồng UI mới, dọn 9 warnings `oxlint`).

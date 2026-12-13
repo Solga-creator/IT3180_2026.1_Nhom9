@@ -12,7 +12,7 @@ Web có ba loại tài khoản, thanh menu phía trên sẽ tự ẩn/hiện tù
 - Tài khoản Thành viên BQT (`BQT`) quản lý căn hộ, hộ và nhân khẩu, xuất Excel, duyệt/cấp tài khoản cho cư dân và tự sửa hồ sơ cá nhân.
 - Tài khoản Cư dân (`RESIDENT`) xem được toàn bộ thông tin căn hộ (số phòng, diện tích, chủ hộ, tổng nhân khẩu), bảng thành viên cùng hộ gia đình, lịch sử biến động cư trú của hộ ở màn hình chính, kèm trang đổi mật khẩu.
 
-> **Bảo mật đăng nhập:** Nếu nhập sai mật khẩu 5 lần liên tiếp, tài khoản sẽ tự động tạm khóa 5 phút để chống dò mật khẩu. Quản trị viên hoặc BQT có thể bấm **Đặt lại MK** để mở khóa và cấp lại mật khẩu mặc định (`123456`) ngay lập tức.
+> **Bảo mật đăng nhập:** Nếu nhập sai mật khẩu 5 lần liên tiếp, tài khoản sẽ tự động tạm khóa 5 phút để chống dò mật khẩu. Khi bấm **Đặt lại MK** cho tài khoản thuộc quyền quản lý, hệ thống mở khóa và hiển thị mật khẩu tạm vừa sinh. Người dùng đăng nhập bằng mật khẩu này rồi đổi sang mật khẩu mới.
 
 ## 1. Lưu, xem và sửa nhanh danh mục căn hộ
 
@@ -71,9 +71,9 @@ Vài điểm cần biết khi xuất file:
 
 Để giảm thao tác nhập liệu thủ công cho Ban quản trị, hệ thống hỗ trợ quy trình rút gọn:
 
-1. **Cư dân tự đăng ký tại trang Đăng nhập:** Bấm nút **Cư dân tự đăng ký tài khoản**, nhập **Số phòng**, **Họ và tên nhân khẩu** (khớp với hồ sơ đã khai báo), tự chọn **Tên đăng nhập** và **Mật khẩu** rồi bấm **Gửi yêu cầu duyệt**.
-2. **BQT duyệt 1-click:** Vào mục **Cấp tài khoản cư dân**, các yêu cầu mới sẽ nằm ở bảng **Yêu cầu cư dân tự đăng ký chờ duyệt** ngay đầu trang. BQT chỉ cần bấm **Duyệt** (hoặc **Từ chối**) bằng 1 cú nhấp chuột.
-3. **Chủ động cấp nhanh hoặc Đặt lại mật khẩu:** BQT vẫn có thể mở mục *BQT chủ động cấp nhanh tài khoản cư dân* để tạo trực tiếp, hoặc bấm **Đặt lại MK** ở bảng tài khoản đang hoạt động để reset mật khẩu cư dân về `123456` khi cư dân quên mật khẩu.
+1. **Cư dân tự đăng ký tại trang Đăng nhập:** Bấm nút **Cư dân đăng ký**, nhập **Số phòng**, **Họ và tên** và **Ngày sinh** đúng với hồ sơ nhân khẩu đã khai báo, tự chọn **Tên đăng nhập** và **Mật khẩu** rồi bấm **Gửi yêu cầu duyệt**.
+2. **BQT duyệt 1-click:** Vào mục **Cấp tài khoản cư dân**, các yêu cầu mới sẽ nằm ở bảng **Yêu cầu cư dân tự đăng ký chờ duyệt** ngay đầu trang. BQT chỉ cần bấm **Duyệt** (hoặc **Từ chối**) bằng 1 cú nhấp chuột. Sau khi được duyệt, cư dân đăng nhập bằng mật khẩu đã tự chọn.
+3. **Chủ động cấp nhanh hoặc Đặt lại mật khẩu:** BQT vẫn có thể mở mục *BQT chủ động cấp nhanh tài khoản cư dân* để tạo trực tiếp, hoặc bấm **Đặt lại MK** ở bảng tài khoản đang hoạt động khi cư dân quên mật khẩu. Chuyển mật khẩu tạm hiển thị trong thông báo cho đúng cư dân. Các phiên cũ bị thu hồi và cư dân phải đổi mật khẩu ở lần đăng nhập kế tiếp.
 
 ## 4. Cấp tài khoản cho thành viên BQT (chỉ Quản trị viên)
 
@@ -82,7 +82,7 @@ Vài điểm cần biết khi xuất file:
 1. Nhập **Tên đăng nhập**, **Họ tên** và **Mật khẩu khởi tạo** (tối thiểu 6 ký tự).
 2. Bấm **Cấp**. Tài khoản mới tạo sẽ có vai trò là Thành viên BQT.
 
-Bảng **Tài khoản đã cấp** bên dưới cho phép bấm **Đặt lại MK** (reset mật khẩu về `123456` và mở khóa đăng nhập) hoặc xóa các tài khoản khác (bấm **Xóa** rồi **Xác nhận**). Bạn không thể tự xóa tài khoản mình đang dùng để đăng nhập.
+Bảng **Tài khoản đã cấp** bên dưới cho phép bấm **Đặt lại MK** (mở khóa đăng nhập và hiển thị mật khẩu tạm mới) hoặc xóa các tài khoản khác (bấm **Xóa** rồi **Xác nhận**). Bạn không thể tự xóa tài khoản mình đang dùng để đăng nhập.
 
 ## 5. Cập nhật hồ sơ và đổi mật khẩu
 
