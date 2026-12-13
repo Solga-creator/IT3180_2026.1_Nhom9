@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth.js";
 import { Icon } from "../components/ui/Icons.jsx";
+import { ThemeToggle } from "../components/ui/ThemeToggle.jsx";
 import { Avatar } from "../components/ui/Visuals.jsx";
 import { formatRole } from "../utils/format.js";
 import { findActiveNav, getNavGroups, isItemActive } from "./navigation.js";
@@ -256,6 +257,7 @@ export default function AppLayout() {
           </nav>
 
           <div className="topnav-tools">
+            <ThemeToggle className="topnav-search" />
             <button
               type="button"
               className="topnav-search"

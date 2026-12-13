@@ -11,6 +11,13 @@
       rel="stylesheet"
     />
     <title>BlueMoon SE09 — Quản lý chung cư</title>
+    <script>
+      try {
+        if (localStorage.getItem("bluemoon-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

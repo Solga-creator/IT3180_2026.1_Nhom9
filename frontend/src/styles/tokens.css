@@ -144,4 +144,147 @@
   --control-max: 520px;
   --control-compact-max: 260px;
   --filter-control-max: 360px;
+
+  /* Chrome that follows the theme */
+  --nav-bg: rgba(255, 255, 255, 0.78);
+  --nav-edge: rgba(255, 255, 255, 0.6);
+  --nav-track: rgba(241, 245, 249, 0.9);
+  --nav-track-border: rgba(226, 232, 240, 0.8);
+  --nav-hover: rgba(255, 255, 255, 0.85);
+  --nav-active-bg: #ffffff;
+  --menu-bg: rgba(255, 255, 255, 0.96);
+  --tool-bg: rgba(255, 255, 255, 0.9);
+  --drawer-bg: rgba(255, 255, 255, 0.97);
+  --glass-edge: rgba(255, 255, 255, 0.65);
+
+  --elev-shell: linear-gradient(180deg, #f8fafc 0%, #ffffff 42%, #f1f5f9 100%);
+  --elev-roof: linear-gradient(180deg, #f1f5f9, #e2e8f0);
+  --elev-roof-border: #cbd5e1;
+  --elev-band-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(226, 232, 240, 0.85));
+  --elev-band-border: #c5d0dc;
+  --elev-band-top: #e2e8f0;
+  --elev-band-inset: #cbd5e1;
+  --elev-band-hover: linear-gradient(180deg, #ffffff, #f0f9ff);
+  --elev-mullion: linear-gradient(180deg, #e2e8f0, #94a3b8 45%, #cbd5e1);
+  --elev-empty: repeating-linear-gradient(135deg, #f8fafc 0 6px, #f1f5f9 6px 12px);
+  --elev-lobby: linear-gradient(180deg, #f8fafc, #e2e8f0);
+  --elev-ground: linear-gradient(180deg, #cbd5e1, #e2e8f0);
+  --elev-tag-bg: #ffffff;
+
+  --plan-canvas: #ffffff;
+  --plan-grid: #e2e8f0;
+  --plan-corridor: #f1f5f9;
+  --plan-unit: #ffffff;
+  --plan-occupied: rgba(16, 185, 129, 0.06);
+  --plan-temp: rgba(245, 158, 11, 0.07);
+  --plan-selected: rgba(251, 191, 36, 0.22);
+  --plan-stroke: #94a3b8;
+  --plan-line: #cbd5e1;
+  --plan-window: #bae6fd;
+  --plan-wall: #64748b;
+  --plan-lobby: #e2e8f0;
+  --plan-lobby-car: #f8fafc;
+  --plan-empty-line: #eef2f7;
+  --callout-bg: rgba(255, 255, 255, 0.95);
+  --callout-selected: linear-gradient(180deg, #fffbeb 0%, #ffffff 58%);
+  --facade-fill: linear-gradient(90deg, #dbe4ee 0%, #f1f5f9 40%, #e2e8f0 100%);
+  --facade-edge: #cbd5e1;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --pearl: #0b1220;
+  --ink: #e2e8f0;
+  --bg-canvas: #0b1220;
+  --bg-surface: #111827;
+  --bg-glass: rgba(15, 23, 42, 0.78);
+  --bg-glass-strong: rgba(17, 24, 39, 0.94);
+  --bg-subtle: #1e293b;
+  --bg-raised: #172033;
+  --bg-track: #243044;
+  --border-hairline: #243044;
+  --border-strong: #334155;
+  --text-primary: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --accent-hover: #38bdf8;
+  --accent-subtle: rgba(14, 165, 233, 0.16);
+  --ink-strong: #f8fafc;
+
+  --dom-apt-ink: #7dd3fc;
+  --dom-apt-bg: rgba(14, 165, 233, 0.16);
+  --dom-res-ink: #5eead4;
+  --dom-res-bg: rgba(13, 148, 136, 0.18);
+  --dom-bill-ink: #a5b4fc;
+  --dom-bill-bg: rgba(99, 102, 241, 0.18);
+  --dom-pay-ink: #6ee7b7;
+  --dom-pay-bg: rgba(16, 185, 129, 0.16);
+  --dom-fund-ink: #fda4af;
+  --dom-fund-bg: rgba(244, 63, 94, 0.16);
+  --dom-rep-ink: #fcd34d;
+  --dom-rep-bg: rgba(245, 158, 11, 0.16);
+  --dom-sec-ink: #c4b5fd;
+  --dom-sec-bg: rgba(139, 92, 246, 0.18);
+
+  --tone-positive-text: #6ee7b7;
+  --tone-positive-bg: rgba(16, 185, 129, 0.16);
+  --tone-warning-text: #fcd34d;
+  --tone-warning-bg: rgba(245, 158, 11, 0.16);
+  --tone-danger-text: #fda4af;
+  --tone-danger-bg: rgba(244, 63, 94, 0.16);
+  --tone-info-text: #7dd3fc;
+  --tone-info-bg: rgba(14, 165, 233, 0.16);
+  --tone-neutral-text: #cbd5e1;
+  --tone-neutral-bg: #1e293b;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 36px -16px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 18px 44px -16px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.45);
+
+  --nav-bg: rgba(15, 23, 42, 0.82);
+  --nav-edge: rgba(148, 163, 184, 0.22);
+  --nav-track: rgba(15, 23, 42, 0.72);
+  --nav-track-border: rgba(51, 65, 85, 0.9);
+  --nav-hover: rgba(30, 41, 59, 0.9);
+  --nav-active-bg: rgba(14, 165, 233, 0.16);
+  --menu-bg: rgba(17, 24, 39, 0.96);
+  --tool-bg: rgba(30, 41, 59, 0.9);
+  --drawer-bg: rgba(11, 18, 32, 0.98);
+  --glass-edge: rgba(148, 163, 184, 0.22);
+
+  --elev-shell: linear-gradient(180deg, #111827 0%, #0f172a 48%, #0b1220 100%);
+  --elev-roof: linear-gradient(180deg, #1e293b, #0f172a);
+  --elev-roof-border: #334155;
+  --elev-band-fill: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.92));
+  --elev-band-border: #334155;
+  --elev-band-top: #1e293b;
+  --elev-band-inset: #0f172a;
+  --elev-band-hover: linear-gradient(180deg, #1e293b, rgba(14, 165, 233, 0.16));
+  --elev-mullion: linear-gradient(180deg, #334155, #64748b 45%, #1e293b);
+  --elev-empty: repeating-linear-gradient(135deg, #0f172a 0 6px, #1e293b 6px 12px);
+  --elev-lobby: linear-gradient(180deg, #1e293b, #0f172a);
+  --elev-ground: linear-gradient(180deg, #334155, #1e293b);
+  --elev-tag-bg: #0f172a;
+
+  --plan-canvas: #0f172a;
+  --plan-grid: #1e293b;
+  --plan-corridor: #1e293b;
+  --plan-unit: #111827;
+  --plan-occupied: rgba(16, 185, 129, 0.16);
+  --plan-temp: rgba(245, 158, 11, 0.16);
+  --plan-selected: rgba(245, 158, 11, 0.22);
+  --plan-stroke: #64748b;
+  --plan-line: #334155;
+  --plan-window: #0369a1;
+  --plan-wall: #94a3b8;
+  --plan-lobby: #334155;
+  --plan-lobby-car: #1e293b;
+  --plan-empty-line: #1e293b;
+  --callout-bg: rgba(15, 23, 42, 0.94);
+  --callout-selected: linear-gradient(180deg, rgba(245, 158, 11, 0.2) 0%, #111827 58%);
+  --facade-fill: linear-gradient(90deg, #1e293b 0%, #0f172a 40%, #172033 100%);
+  --facade-edge: #334155;
 }
