@@ -30,18 +30,20 @@ export default function BillingAndDebtPage() {
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
   const search = params.get("search") || "";
   const status = params.get("status") || "";
+  const unpaidOnly = params.get("unpaidOnly") === "true" && !status;
 
+  const [focusId, setFocusId] = useState(null);
   const [searchDraft, setSearchDraft] = useState(search);
   const [prevSearch, setPrevSearch] = useState(search);
   if (prevSearch !== search) {
     setPrevSearch(search);
     setSearchDraft(search);
+    if (focusId !== null) setFocusId(null);
   }
   const debouncedSearch = useDebouncedValue(searchDraft, 250);
 
   const [refresh, setRefresh] = useState(0);
   const [selected, setSelected] = useState([]);
-  const [focusId, setFocusId] = useState(null);
   const [prevPeriod, setPrevPeriod] = useState(p);
   if (prevPeriod !== p) {
     setPrevPeriod(p);
@@ -69,6 +71,7 @@ export default function BillingAndDebtPage() {
       page,
       search,
       status,
+      unpaidOnly: unpaidOnly ? "true" : "",
     })}`,
     refresh,
   );
@@ -80,7 +83,12 @@ export default function BillingAndDebtPage() {
       else next.delete(key);
     }
     if (!("page" in values)) next.delete("page");
-    if ("search" in values || "status" in values || "period" in values) {
+    if (
+      "search" in values ||
+      "status" in values ||
+      "unpaidOnly" in values ||
+      "period" in values
+    ) {
       setFocusId(null);
     }
     setSelected([]);
@@ -133,7 +141,7 @@ export default function BillingAndDebtPage() {
     apartments: [],
     error: "",
   });
-  const hasFilter = Boolean(search || status);
+  const hasFilter = Boolean(search || status || unpaidOnly);
   const [listOpen, setListOpen] = useState(hasFilter);
   const [prevHasFilter, setPrevHasFilter] = useState(hasFilter);
   if (prevHasFilter !== hasFilter) {
@@ -252,10 +260,12 @@ export default function BillingAndDebtPage() {
     statusCounts[cell.status] = (statusCounts[cell.status] || 0) + 1;
   const searchNeedle = search.trim().toLowerCase();
   const matchesFilter = (cell) =>
-    (!status ||
-      (status === "UNPAID"
-        ? cell.status === "UNPAID" || cell.status === "UNISSUED"
-        : cell.status === status)) &&
+    (unpaidOnly
+      ? cell.status === "UNPAID" || cell.status === "PARTIAL"
+      : !status ||
+        (status === "UNPAID"
+          ? cell.status === "UNPAID" || cell.status === "UNISSUED"
+          : cell.status === status)) &&
     (!searchNeedle ||
       String(cell.roomNumber).toLowerCase().includes(searchNeedle) ||
       String(cell.payerName || "")
@@ -291,7 +301,7 @@ export default function BillingAndDebtPage() {
   const heatPct =
     heatDue > 0 ? Math.min(100, Math.round((heatPaid / heatDue) * 100)) : 0;
   const showPriorDebt =
-    !search && !status && Number(totals?.priorPeriodsDebt) > 0;
+    !search && !status && !unpaidOnly && Number(totals?.priorPeriodsDebt) > 0;
   const [periodYear, periodMonth] = p.split("-");
 
   return (
@@ -686,6 +696,13 @@ export default function BillingAndDebtPage() {
                 />
               </label>
               <div className="filter-chips">
+                <button
+                  type="button"
+                  className={`filter-chip tone-danger${unpaidOnly ? " active" : ""}`}
+                  onClick={() => filters({ status: "", unpaidOnly: "true" })}
+                >
+                  Còn nợ
+                </button>
                 {[
                   { code: "", label: "Tất cả" },
                   { code: "UNPAID", label: "Chưa nộp", tone: "danger" },
@@ -695,8 +712,8 @@ export default function BillingAndDebtPage() {
                   <button
                     key={pill.code || "all"}
                     type="button"
-                    className={`filter-chip${pill.tone ? ` tone-${pill.tone}` : ""}${status === pill.code ? " active" : ""}`}
-                    onClick={() => filters({ status: pill.code })}
+                    className={`filter-chip${pill.tone ? ` tone-${pill.tone}` : ""}${!unpaidOnly && status === pill.code ? " active" : ""}`}
+                    onClick={() => filters({ status: pill.code, unpaidOnly: "" })}
                   >
                     {pill.label}
                   </button>

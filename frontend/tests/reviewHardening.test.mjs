@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   createIntent,
+  extractFeeRateDiffs,
   readIntent,
   resolveFeeRateDraft,
 } from "../src/services/billingRequests.mjs";
@@ -194,4 +195,65 @@ test("P2 FeeRates single source of truth: dials, inputs, and PUT payload share c
   assert.match(feeSrc, /value=\{mgmtInput\}/);
   assert.match(feeSrc, /serviceUnitPrice:\s*Number\(serviceInput\)/);
   assert.match(feeSrc, /managementUnitPrice:\s*Number\(mgmtInput\)/);
+});
+
+test("P2 AuditLogsPage feeRateDiff: displays changed managementUnitPrice and/or serviceUnitPrice with labels and omits unchanged +0 rows", () => {
+  // 1. Management-only change (6000 -> 6000, 7500 -> 9000) must NOT show service +0
+  const mgmtOnly = extractFeeRateDiffs({
+    entityType: "FEE_RATE",
+    beforeData: { serviceUnitPrice: 6000, managementUnitPrice: 7500 },
+    afterData: { serviceUnitPrice: 6000, managementUnitPrice: 9000 },
+  });
+  assert.deepEqual(mgmtOnly, [
+    {
+      key: "managementUnitPrice",
+      label: "Phí quản lý",
+      before: 7500,
+      after: 9000,
+      delta: 1500,
+    },
+  ]);
+
+  // 2. Both fees changed -> returns both entries
+  const bothChanged = extractFeeRateDiffs({
+    entityType: "FEE_RATE",
+    beforeData: { serviceUnitPrice: 6000, managementUnitPrice: 7500 },
+    afterData: { serviceUnitPrice: 6500, managementUnitPrice: 7000 },
+  });
+  assert.equal(bothChanged.length, 2);
+  assert.equal(bothChanged[0].label, "Phí dịch vụ");
+  assert.equal(bothChanged[0].delta, 500);
+  assert.equal(bothChanged[1].label, "Phí quản lý");
+  assert.equal(bothChanged[1].delta, -500);
+
+  // 3. Unchanged, missing beforeData, or non-FEE_RATE -> returns []
+  assert.deepEqual(
+    extractFeeRateDiffs({
+      entityType: "FEE_RATE",
+      beforeData: { serviceUnitPrice: 6000, managementUnitPrice: 7500 },
+      afterData: { serviceUnitPrice: 6000, managementUnitPrice: 7500 },
+    }),
+    [],
+  );
+  assert.deepEqual(
+    extractFeeRateDiffs({
+      entityType: "FEE_RATE",
+      beforeData: null,
+      afterData: { serviceUnitPrice: 6000, managementUnitPrice: 7500 },
+    }),
+    [],
+  );
+  assert.deepEqual(
+    extractFeeRateDiffs({
+      entityType: "APARTMENT_BILL",
+      beforeData: { serviceUnitPrice: 6000 },
+      afterData: { serviceUnitPrice: 7000 },
+    }),
+    [],
+  );
+
+  // 4. AuditLogsPage wires extractFeeRateDiffs and renders item.label
+  const auditSrc = readSrc("pages/AuditLogsPage.jsx");
+  assert.match(auditSrc, /extractFeeRateDiffs/);
+  assert.match(auditSrc, /item\.label/);
 });

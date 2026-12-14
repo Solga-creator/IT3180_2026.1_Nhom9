@@ -144,7 +144,7 @@ export default function OverviewPage() {
             <small>{billCount ? `Đã thu kỳ ${m}/${y}` : `Chưa phát hành kỳ ${m}/${y}`}</small>
           </div>
         </Link>
-        <Link to="/billing?status=UNPAID" className="stat-card lift dom-fund">
+        <Link to="/billing?unpaidOnly=true" className="stat-card lift dom-fund">
           <span className="domain-icon-box"><Icon name="alert" size={18} /></span>
           <div>
             <strong className="mono">{formatVnd(totals?.currentPeriodDebt || 0)}</strong>

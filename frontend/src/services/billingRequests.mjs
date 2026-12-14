@@ -178,8 +178,8 @@ export function resolveBillingFocus({
       ? activeCells.find((c) => c.id === focusId) || null
       : null;
 
-  if (explicitCell && !explicitCell.bill) {
-    return { focusBill: null, focusCell: explicitCell };
+  if (explicitCell) {
+    return { focusBill: explicitCell.bill || null, focusCell: explicitCell };
   }
 
   let focusBill = null;
@@ -237,4 +237,27 @@ export function resolveFeeRateDraft({
     previewMgmt: Number(mgmtInput) || 0,
     isSimulating: draftService !== null || draftMgmt !== null,
   };
+}
+
+export function extractFeeRateDiffs(log) {
+  if (log?.entityType !== "FEE_RATE" || !log.beforeData || !log.afterData) {
+    return [];
+  }
+  const fields = [
+    { key: "serviceUnitPrice", label: "Phí dịch vụ" },
+    { key: "managementUnitPrice", label: "Phí quản lý" },
+  ];
+  const diffs = [];
+  for (const { key, label } of fields) {
+    const rawBefore = log.beforeData[key];
+    const rawAfter = log.afterData[key];
+    if (rawBefore == null || rawAfter == null) continue;
+    const before = Number(rawBefore);
+    const after = Number(rawAfter);
+    if (!Number.isFinite(before) || !Number.isFinite(after) || before === after) {
+      continue;
+    }
+    diffs.push({ key, label, before, after, delta: after - before });
+  }
+  return diffs;
 }

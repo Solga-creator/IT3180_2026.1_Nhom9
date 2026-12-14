@@ -3,6 +3,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue.js";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { formatDateTime } from "../utils/format.js";
+import { extractFeeRateDiffs } from "../services/billingRequests.mjs";
 import { Feedback, Pager } from "../components/billing/FinancialUI.jsx";
 import { Icon } from "../components/ui/Icons.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
@@ -32,15 +33,6 @@ function auditIconName(log) {
   if (entity === "CONTRIBUTION") return "heart";
   if (actionTone(log.action) === "danger") return "alert";
   return "history";
-}
-
-function feeRateDiff(log) {
-  if (log.entityType !== "FEE_RATE") return null;
-  const before = log.beforeData?.serviceUnitPrice;
-  const after = log.afterData?.serviceUnitPrice;
-  if (before == null || after == null) return null;
-  const delta = Number(after) - Number(before);
-  return { before, after, delta };
 }
 
 function actionTone(action = "") {
@@ -289,14 +281,14 @@ export default function AuditLogsPage() {
               <ol className="audit-stream" aria-label="Dòng nhật ký kiểm toán">
                 {query.data.items.map((log) => {
                   const tone = actionTone(log.action);
-                  const diff = feeRateDiff(log);
+                  const diffs = extractFeeRateDiffs(log);
                   return (
                     <li key={log.id} className="audit-stream-item">
                       <span className={`audit-stream-icon tone-${tone}`}>
                         <Icon name={auditIconName(log)} size={17} />
                       </span>
                       <div className="audit-stream-body">
-                        <AuditLogCard log={log} tone={tone} diff={diff} />
+                        <AuditLogCard log={log} tone={tone} diffs={diffs} />
                       </div>
                     </li>
                   );
@@ -320,7 +312,7 @@ export default function AuditLogsPage() {
   );
 }
 
-function AuditLogCard({ log, tone, diff }) {
+function AuditLogCard({ log, tone, diffs }) {
   return (
     <>
       <div className="row-actions" style={{ justifyContent: "space-between", gap: 8 }}>
@@ -340,16 +332,21 @@ function AuditLogCard({ log, tone, diff }) {
         />
         {log.entityId != null && <small className="mono">#{log.entityId}</small>}
       </div>
-      {diff && (
-        <span className="audit-diff">
-          <span className="mono">{Number(diff.before).toLocaleString("vi-VN")} đ/m²</span>
-          <span>→</span>
-          <span className="mono">{Number(diff.after).toLocaleString("vi-VN")} đ/m²</span>
-          <span className={diff.delta >= 0 ? "positive" : "danger"}>
-            {diff.delta >= 0 ? "+" : ""}
-            {diff.delta.toLocaleString("vi-VN")} đ/m²
-          </span>
-        </span>
+      {diffs.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
+          {diffs.map((item) => (
+            <span key={item.key} className="audit-diff">
+              <strong>{item.label}:</strong>
+              <span className="mono">{item.before.toLocaleString("vi-VN")} đ/m²</span>
+              <span>→</span>
+              <span className="mono">{item.after.toLocaleString("vi-VN")} đ/m²</span>
+              <span className={item.delta >= 0 ? "positive" : "danger"}>
+                {item.delta >= 0 ? "+" : ""}
+                {item.delta.toLocaleString("vi-VN")} đ/m²
+              </span>
+            </span>
+          ))}
+        </div>
       )}
       <details style={{ marginTop: 8 }}>
         <summary style={{ cursor: "pointer", fontSize: "0.82rem" }}>Dữ liệu trước / sau</summary>

@@ -192,7 +192,7 @@ test("Task 5 Financial pages: URL search is source of truth, blocked active coun
   );
   assert.match(
     billingSrc,
-    /buildQuery\(\{\s*page,\s*search,\s*status,?\s*\}\)/,
+    /buildQuery\(\{\s*page,\s*search,\s*status,\s*unpaidOnly:/,
     "BillingAndDebtPage must use URL search param in useFinancialQuery",
   );
   assert.match(
@@ -559,5 +559,102 @@ test("P2 Filtered billing focus: selecting 101 then filtering to 202 (or empty) 
     billingSrc,
     /resolveBillingFocus\(\{[\s\S]*?filteredCells/,
     "BillingAndDebtPage must pass filteredCells to resolveBillingFocus",
+  );
+});
+
+test("P1 Multi-page filtered heatmap focus: clicking a matching page-2+ room selects that room's bill while stale out-of-filter focus still drops", () => {
+  const bill101 = { id: 101, roomNumberSnapshot: "101", status: "UNPAID" };
+  const bill9121 = { id: 9121, roomNumberSnapshot: "9121", status: "UNPAID" };
+  const billPaid = { id: 205, roomNumberSnapshot: "205", status: "PAID" };
+  const cell101 = { id: 101, roomNumber: "101", status: "UNPAID", bill: bill101 };
+  const cell9121 = { id: 9121, roomNumber: "9121", status: "UNPAID", bill: bill9121 };
+  const cellPaid = { id: 205, roomNumber: "205", status: "PAID", bill: billPaid };
+  const heatCells = [cell101, cell9121, cellPaid];
+  const filteredCells = [cell101, cell9121];
+
+  // Clicking room 9121 on heatmap while table is on page 1 ([bill101]) must open bill 9121
+  const page2Click = resolveBillingFocus({
+    focusId: 9121,
+    heatBills: [bill101, bill9121, billPaid],
+    pageItems: [bill101],
+    heatCells,
+    filteredCells,
+    hasFilter: true,
+  });
+  assert.equal(page2Click.focusBill?.id, 9121);
+  assert.equal(page2Click.focusCell?.roomNumber, "9121");
+
+  // Stale focusId for a room excluded by filter (205 PAID) must still fall back to pageItems[0] (101)
+  const staleOutOfFilter = resolveBillingFocus({
+    focusId: 205,
+    heatBills: [bill101, bill9121, billPaid],
+    pageItems: [bill101],
+    heatCells,
+    filteredCells,
+    hasFilter: true,
+  });
+  assert.equal(staleOutOfFilter.focusBill?.id, 101);
+  assert.equal(staleOutOfFilter.focusCell?.roomNumber, "101");
+
+  // Changing URL search (including debounced search clear) in BillingAndDebtPage must also clear focusId
+  const billingSrc = fs.readFileSync(
+    path.join(srcRoot, "pages/BillingAndDebtPage.jsx"),
+    "utf8",
+  );
+  assert.match(
+    billingSrc,
+    /if\s*\(prevSearch\s*!==\s*search\)[\s\S]*?setFocusId\(null\)/,
+    "BillingAndDebtPage must reset focusId whenever URL search changes",
+  );
+});
+
+test("P2 Overview debt card & unpaidOnly filter: links to /billing?unpaidOnly=true and BillingAndDebtPage filters UNPAID+PARTIAL without conflicting with status", () => {
+  const overviewSrc = fs.readFileSync(
+    path.join(srcRoot, "pages/OverviewPage.jsx"),
+    "utf8",
+  );
+  assert.ok(
+    !overviewSrc.includes('to="/billing?status=UNPAID"'),
+    "OverviewPage debt card must not drop PARTIAL bills via status=UNPAID",
+  );
+  assert.match(
+    overviewSrc,
+    /to="\/billing\?unpaidOnly=true"/,
+    "OverviewPage debt card must navigate to /billing?unpaidOnly=true",
+  );
+
+  const billingSrc = fs.readFileSync(
+    path.join(srcRoot, "pages/BillingAndDebtPage.jsx"),
+    "utf8",
+  );
+  assert.match(
+    billingSrc,
+    /const\s+unpaidOnly\s*=\s*params\.get\(["']unpaidOnly["']\)\s*===\s*["']true["']\s*&&\s*!status/,
+    "BillingAndDebtPage must parse unpaidOnly and keep it mutually exclusive with status",
+  );
+  assert.match(
+    billingSrc,
+    /buildQuery\(\{[\s\S]*?unpaidOnly:\s*unpaidOnly\s*\?\s*["']true["']\s*:\s*["']["']/,
+    "BillingAndDebtPage must pass unpaidOnly=true to GET /api/billing-periods/:p/bills",
+  );
+  assert.match(
+    billingSrc,
+    /hasFilter\s*=\s*Boolean\(search\s*\|\|\s*status\s*\|\|\s*unpaidOnly\)/,
+    "BillingAndDebtPage must treat unpaidOnly as an active filter",
+  );
+  assert.match(
+    billingSrc,
+    /unpaidOnly[\s\S]*?cell\.status\s*===\s*["']UNPAID["']\s*\|\|\s*cell\.status\s*===\s*["']PARTIAL["']/,
+    "BillingAndDebtPage heatmap filter must highlight both UNPAID and PARTIAL when unpaidOnly is active",
+  );
+  assert.match(
+    billingSrc,
+    /filters\(\{\s*status:\s*["']["'],\s*unpaidOnly:\s*["']true["']\s*\}\)/,
+    "BillingAndDebtPage must provide a Còn nợ filter chip that clears status and sets unpaidOnly",
+  );
+  assert.match(
+    billingSrc,
+    /filters\(\{\s*status:\s*pill\.code,\s*unpaidOnly:\s*["']["']\s*\}\)/,
+    "Selecting any status chip must clear unpaidOnly so status=PAID never collides with unpaidOnly=true",
   );
 });
