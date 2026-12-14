@@ -1,0 +1,77 @@
+{
+  "runId": "S2-FINAL-VERIFICATION-20261214",
+  "verifiedAt": "2026-12-14T11:14:04+07:00",
+  "branch": "main",
+  "verifiedCommit": "1d839237388fe603acbb771031f5931c8324ef49",
+  "verifiedCommitShort": "1d83923",
+  "environment": {
+    "os": "Windows",
+    "node": "v24.21.0",
+    "mysql": "8.0.46 (isolated loopback 127.0.0.1:3371, DB bluemoon_verify_s2_test)",
+    "vite": "8.3.5"
+  },
+  "automatedSuites": {
+    "backendUnit": {
+      "command": "npm --prefix backend test",
+      "passed": 89,
+      "failed": 0,
+      "total": 89
+    },
+    "backendHttpE2e": {
+      "command": "npm --prefix backend run test:e2e",
+      "passed": 14,
+      "failed": 0,
+      "total": 14
+    },
+    "backendMysqlDb": {
+      "command": "npm --prefix backend run test:db",
+      "passed": 29,
+      "failed": 0,
+      "total": 29,
+      "durationMs": 8000.08
+    },
+    "frontendLint": {
+      "command": "npm --prefix frontend run lint",
+      "tool": "oxlint",
+      "files": 47,
+      "rules": 104,
+      "errors": 0,
+      "warnings": 0
+    },
+    "frontendUnit": {
+      "command": "npm --prefix frontend test",
+      "passed": 35,
+      "failed": 0,
+      "total": 35
+    },
+    "frontendBuild": {
+      "command": "npm --prefix frontend run build",
+      "status": "PASS",
+      "modulesTransformed": 67,
+      "durationMs": 149
+    },
+    "markdownLinkIntegrity": {
+      "filesScanned": 62,
+      "localLinksChecked": 440,
+      "brokenLinks": 0
+    }
+  },
+  "regressionCoverage": [
+    "P1: replaceBill & previewBills reject 409 for CLOSED prior household, preserving DEC-03 household debt isolation (verified on MySQL 8.0.46 including TOCTOU stale previewToken replay)",
+    "P1: saveIntent verifies storage persistence read-back; FinancialUI & ContributionForm abort before POST when both localStorage and sessionStorage fail",
+    "P2: FeeRatesAndCampaignsPage uses single controlled draft (resolveFeeRateDraft) across dials, inputs, and PUT /api/fees/rates payload",
+    "P2: resolveBillingFocus scopes focusBill and focusCell strictly to active filters (pageItems / filteredCells) and clears focusId on filter changes",
+    "P2: database.js migrate() heals missing fk_households_apartment (0-FK interrupted upgrade) and legacy non-RESTRICT FKs to ON DELETE RESTRICT (verified on MySQL 8.0.46)"
+  ],
+  "priorSmokeReference": {
+    "file": "docs/evidence/s2-smoke-fa4ddbf-20261213.json",
+    "commit": "fa4ddbf",
+    "date": "2026-12-13",
+    "includes": [
+      "Chrome CDP 6/6 E2E browser smoke scenarios",
+      "PDF A4/A5 & voided receipt print inspection",
+      "DEC-10 performance benchmark (p95 = 8.01 ms)",
+      "11-table backup/restore verification (430.85 ms)"
+    ]
+  }
+}

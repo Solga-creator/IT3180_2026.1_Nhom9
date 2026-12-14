@@ -25,4 +25,4 @@ Tất cả API tài chính Sprint 2 đi qua `backend/api/routes/sprint2Routes.js
 - `backend/tests/*.test.js`: **89/89 PASS** (unit S1 + S2 + hardening 14/12).
 - `backend/tests/*.integration.js`: **14/14 PASS** (HTTP API e2e + RBAC `resident-accounts`).
 - `frontend/tests/*.test.mjs`: **35/35 PASS** (guard lưu `idempotencyKey`, Heatmap & bộ lọc bảng thu, đồng nhất đơn giá `resolveFeeRateDraft`, routing `mustChangePassword`, CSS/Dark-Mode print, S1 refresh).
-- `backend/tests/db/performance.mjs` & `backupRestore.mjs`: bằng chứng tại [evidence/s2-performance.json](evidence/s2-performance.json), [evidence/s2-backup-restore.json](evidence/s2-backup-restore.json) và [evidence/s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json).
+- Bằng chứng kiểm chứng tự động & hiệu năng: [evidence/s2-final-verification-20261214.json](evidence/s2-final-verification-20261214.json) (commit `1d83923`), [evidence/s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json), [evidence/s2-performance.json](evidence/s2-performance.json) và [evidence/s2-backup-restore.json](evidence/s2-backup-restore.json).
