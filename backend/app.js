@@ -5,7 +5,11 @@ import { debug } from "./helpers/debug.js";
 
 const app = express();
 app.disable("x-powered-by");
-const rawTrustHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || "1", 10);
+const defaultTrustHops = process.env.RENDER === "true" ? "2" : "1";
+const rawTrustHops = Number.parseInt(
+  process.env.TRUST_PROXY_HOPS || defaultTrustHops,
+  10,
+);
 const trustProxyHops =
   Number.isInteger(rawTrustHops) && rawTrustHops >= 0 && rawTrustHops <= 5
     ? rawTrustHops
@@ -16,14 +20,14 @@ const extraOrigins = (process.env.CORS_ORIGIN || "")
   .split(",")
   .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+const prodOrigins = [
+  "https://bluemoon-pied.vercel.app",
+  "https://it-3180-2026-1-nhom9.vercel.app",
+];
 const defaultOrigins =
   process.env.NODE_ENV === "production"
-    ? ["https://bluemoon-pied.vercel.app"]
-    : [
-        "http://localhost:5174",
-        "http://127.0.0.1:5174",
-        "https://bluemoon-pied.vercel.app",
-      ];
+    ? prodOrigins
+    : ["http://localhost:5174", "http://127.0.0.1:5174", ...prodOrigins];
 const allowedOrigins = [...new Set([...defaultOrigins, ...extraOrigins])];
 
 app.use((_req, res, next) => {

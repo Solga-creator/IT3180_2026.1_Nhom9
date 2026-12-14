@@ -43,7 +43,7 @@ jobs:
 
       - name: Install Vercel CLI
         if: steps.check-token.outputs.has_token == 'true'
-        run: npm install --global vercel@41
+        run: npm install --global vercel@69
 
       - name: Pull Vercel Environment Information
         if: steps.check-token.outputs.has_token == 'true'
