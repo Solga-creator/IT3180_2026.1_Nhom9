@@ -1,45 +1,46 @@
-# BlueMoon SE09 — Bộ Hồ sơ Nộp Cuối kỳ: Sản phẩm, Kiến trúc 5 mức, 24 Sơ đồ & Quản lý Dự án (Final v3 · 13/12/2026)
+# BlueMoon SE09 — Bộ Hồ sơ Nộp Cuối kỳ: Sản phẩm, Kiến trúc 5 mức, 25 Sơ đồ & Quản lý Dự án (Final v3 · 14/12/2026)
 
-Bộ hồ sơ hoàn chỉnh **100%** cho **Sprint 1 + Sprint 2 + Lovable UI Redesign** của đồ án **BlueMoon SE09**, đồng bộ trực tiếp với mã nguồn mới nhất trên nhánh **`main`** (commit **`fa4ddbf`**). Dự kiến báo cáo & nghiệm thu trên lớp: **25/12/2026**.
+Bộ hồ sơ hoàn chỉnh **100%** cho **Sprint 1 + Sprint 2 + Cổng Cư dân + Đợt Hardening Bảo vệ** của đồ án **BlueMoon SE09**, đồng bộ trực tiếp với mã nguồn mới nhất trên nhánh **`main`** (commit mã nguồn **`b5cc405`**, kèm bằng chứng kiểm chứng `s2-final-verification-20261214.json`). Dự kiến báo cáo & nghiệm thu trên lớp: **25/12/2026**.
 
-## Đọc từ đây — 5 Đầu mục Chấm điểm Chính thức
+## Đọc từ đây — Các Đầu mục Chấm điểm Chính thức
 
 | TT | Hạng mục | Đường dẫn chính thức trong gói này |
 |---:|---|---|
-| **1** | **Mục lục hồ sơ sản phẩm (Đọc từ đây)** | [`01_Tai_lieu/README.md`](01_Tai_lieu/README.md) |
-| **2** | **Checklist nghiệm thu Sprint 2 chính thức** | [`01_Tai_lieu/VALIDATION.md`](01_Tai_lieu/VALIDATION.md) |
+| **1** | **Mục lục hồ sơ sản phẩm (Đọc từ đây)** | [`01_Tai_lieu/README.md`](01_Tai_lieu/README.md) · [`01_Tai_lieu/BlueMoon_SE09_Tai_lieu_tong_quan.pdf`](01_Tai_lieu/BlueMoon_SE09_Tai_lieu_tong_quan.pdf) |
+| **2** | **Checklist nghiệm thu Sprint 2 chính thức (48 FTC)** | [`01_Tai_lieu/VALIDATION.md`](01_Tai_lieu/VALIDATION.md) |
 | **3** | **Báo cáo Sprint Review, ROLE CHECK & Retrospective** | [`01_Tai_lieu/SPRINT-REVIEW.md`](01_Tai_lieu/SPRINT-REVIEW.md) |
-| **4** | **Product Vision, Product Backlog & Sprint Backlog thực tế** | [`01_Tai_lieu/product-vision-and-backlog.md`](01_Tai_lieu/product-vision-and-backlog.md) · [`Quan_ly_du_an/SE_9-W02-Product backlog.xlsx`](Quan_ly_du_an/SE_9-W02-Product%20backlog.xlsx) |
-| **5** | **Hồ sơ Quản lý Dự án (8 bảng Excel chốt 13/12 + CPM)** | [`Quan_ly_du_an/`](Quan_ly_du_an/) |
-| **6** | **Báo cáo Kiến trúc 5 mức & 24 Sơ đồ UML/ERD chính thức** | [`01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx) · [`index.html`](index.html) (`So_do/`) |
-| **7** | **Mã nguồn GitHub (nhánh `main · fa4ddbf`)** | [https://github.com/Solga-creator/IT3180_2026.1_Nhom9](https://github.com/Solga-creator/IT3180_2026.1_Nhom9) |
+| **4** | **Kịch bản Demo & Hỏi đáp Bảo vệ 25/12** | [`01_Tai_lieu/demo-script-25-12.md`](01_Tai_lieu/demo-script-25-12.md) |
+| **5** | **Product Vision, Product Backlog & Sprint Backlog thực tế** | [`01_Tai_lieu/product-vision-and-backlog.md`](01_Tai_lieu/product-vision-and-backlog.md) · [`Quan_ly_du_an/SE_9-W02-Product backlog.xlsx`](Quan_ly_du_an/SE_9-W02-Product%20backlog.xlsx) |
+| **6** | **Hồ sơ Yêu cầu W02 & Quản lý Dự án (18 bảng Excel)** | [`Quan_ly_du_an/`](Quan_ly_du_an/) *(10 workbook W02 + 8 bảng PM & CPM trên Drive)* |
+| **7** | **Báo cáo Kiến trúc 5 mức & 25 Sơ đồ UML/ERD chính thức** | [`01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx) · [`index.html`](index.html) (`So_do/`) |
+| **8** | **Mã nguồn GitHub (nhánh `main` · `b5cc405`)** | [https://github.com/Solga-creator/IT3180_2026.1_Nhom9](https://github.com/Solga-creator/IT3180_2026.1_Nhom9) |
 
-> **Lưu ý phân biệt bản chính thức:** Bộ **24 sơ đồ** trong `So_do/` là bản **chính thức** dùng để chấm; `01_Tai_lieu/bluemoon-class.puml` và `01_Tai_lieu/bluemoon-usecase.drawio` là bản nháp tham khảo trong repo; các tab `ARCHIVE_20261124__*` là bản lưu trữ lịch sử Sprint 1.
+> **Lưu ý phân biệt bản chính thức:** Bộ **25 sơ đồ** trong `So_do/` là bản **chính thức** dùng để chấm (đã bổ sung `STATE_01_Bill_And_Account_Lifecycle`); các bản nháp cũ trong repo (`docs/bluemoon-class.puml`, `docs/bluemoon-usecase.drawio`) đã được gỡ khỏi thư mục nộp `01_Tai_lieu/` để tránh nhầm lẫn; các tab `ARCHIVE_20261124__*` là bản lưu trữ lịch sử Sprint 1.
 
-## Phạm vi chuẩn hóa & Cập nhật 13/12/2026 (`main · fa4ddbf`)
+## Phạm vi chuẩn hóa & Cập nhật 14/12/2026 (`main · b5cc405`)
 
 - **Đầy đủ Báo cáo Phân tích Kiến trúc 5 mức + Bước 6 Kiểm chứng** trong `01_Kien_truc_5_Muc/` (`.docx` & `.md`), đã hiệu đính 100% tên file/route/schema và nhúng lại trọn bộ **18 hình PNG 2x** mới nhất.
 - **Chốt đúng 11 bảng MySQL 8** theo `DEC-01`..`DEC-11`: `users`, `apartments`, `households`, `residents`, `residency_events` (Sprint 1) và `fee_rate_configs`, `apartment_bills`, `fee_payments`, `voluntary_campaigns`, `voluntary_contributions`, `audit_logs` (Sprint 2).
-- **Đồng bộ trọn vẹn các commit mới trên `main` (`bd5a956`, `dae30f8`, `fa4ddbf`)**:
-  - Endpoint `GET /api/auth/building-map`, **14 Page components / 13 Routes** (bổ sung `OverviewPage` `/`, `HomePage` `/apartments`, `ResidentBillsPage` `/my-bills`), `BuildingVisualizer`, `Visuals`, `navigation.js`, `occupancy.js`, 5 CSS modules, 8 Lovable mockups, `bluemoon-class.puml` và `bluemoon-usecase.drawio`.
-  - Kết quả kiểm chứng trên `main (fa4ddbf)`: **83/83** Backend Unit PASS, **28/28** Frontend Tests PASS, `oxlint` **0 errors** (0 errors, 0 warnings ở helper UI mới).
-- **Toàn bộ 24 Sơ đồ chuẩn UML 2.5 & Crow's Foot (0 lỗi chồng chữ)**: đã sửa sạch `UC_00`, `UC_01`, `UC_02`, `ERD_01`, `CLASS_02`, `COMP_01`, `DEPLOY_01`, `SEQ_03..06`, `UML_00`.
+- **Đồng bộ trọn vẹn mã nguồn chốt cuối kỳ trên `main` (`b5cc405`)**:
+  - Đầy đủ 19/19 US v1.0, Cổng Cư dân (`/`, `/my-bills`, 6 API `/api/me/*`), `GET /api/auth/building-map`, **14 Page components / 13 Routes**, `BuildingVisualizer` tỷ lệ diện tích, Dark Mode & in PDF chuẩn sáng, cô lập `household_id` & `replaceBill` khi đổi hộ, chặn gửi form khi lỗi lưu idempotency, đồng nhất form/đồng hồ đơn giá, chọn căn đa trang & lọc `unpaidOnly` gồm `PARTIAL`, nhật ký chênh lệch cả Phí dịch vụ & Phí quản lý, FK migration tự phục hồi.
+  - Kết quả kiểm chứng trực tiếp trên `main (b5cc405)`: **89/89** Backend Unit PASS, **14/14** HTTP e2e PASS, **29/29** MySQL 8.0.46 DB PASS, **38/38** Frontend Tests PASS, `oxlint` **0 errors / 0 warnings**, Vite production build sạch.
+- **Toàn bộ 25 Sơ đồ chuẩn UML 2.5 & Crow's Foot (0 lỗi chồng chữ)**: gồm 24 sơ đồ cốt lõi + `STATE_01_Bill_And_Account_Lifecycle`.
 
 ## Cấu trúc thư mục
 
-- [`index.html`](index.html): Cổng tra cứu offline toàn bộ **24 sơ đồ** (lọc theo 8 nhóm, phóng to lightbox) cùng truy cập nhanh `01_Kien_truc_5_Muc`, `01_Tai_lieu`, `Quan_ly_du_an`.
-- [`catalog.json`](catalog.json): Danh mục JSON đầy đủ 24 sơ đồ.
+- [`index.html`](index.html): Cổng tra cứu offline toàn bộ **25 sơ đồ** (lọc theo 9 nhóm, phóng to lightbox) cùng truy cập nhanh `01_Kien_truc_5_Muc`, `01_Tai_lieu`, `Quan_ly_du_an`.
+- [`catalog.json`](catalog.json): Danh mục JSON đầy đủ **25 sơ đồ**.
 - [`REPOSITORY-README.md`](REPOSITORY-README.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md): Bản tham chiếu quản trị từ root repository.
 - `01_Kien_truc_5_Muc/`: Báo cáo Word hoàn chỉnh ([`Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx)) và bản Markdown ([`.md`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.md)).
-- `01_Tai_lieu/`: Toàn bộ **29 tài liệu** đặc tả/kiểm thử/nghiệm thu từ `docs/` (bao gồm bản chính thức [`README.md`](01_Tai_lieu/README.md), [`VALIDATION.md`](01_Tai_lieu/VALIDATION.md), [`SPRINT-REVIEW.md`](01_Tai_lieu/SPRINT-REVIEW.md), [`product-vision-and-backlog.md`](01_Tai_lieu/product-vision-and-backlog.md), `bluemoon-class.puml`, `bluemoon-usecase.drawio`), 4 file bằng chứng MySQL (`evidence/*.json`), plan/review và báo cáo đối soát [`main-sync-and-delta-2026-12-13.md`](01_Tai_lieu/main-sync-and-delta-2026-12-13.md).
-- *(Ghi chú: Các mockup/wireframe giao diện cũ đã được gỡ khỏi `design/` vì giao diện thật đã hoàn thiện trực tiếp trên `frontend/` nhánh `main` gồm bố cục Lovable mới, mặt bằng tầng tỷ lệ diện tích thật và Dark Theme.)*
+- `01_Tai_lieu/`: Toàn bộ tài liệu đặc tả/kiểm thử/nghiệm thu chuẩn hóa từ `docs/` (gồm [`README.md`](01_Tai_lieu/README.md), [`BlueMoon_SE09_Tai_lieu_tong_quan.pdf`](01_Tai_lieu/BlueMoon_SE09_Tai_lieu_tong_quan.pdf), [`VALIDATION.md`](01_Tai_lieu/VALIDATION.md), [`SPRINT-REVIEW.md`](01_Tai_lieu/SPRINT-REVIEW.md), [`demo-script-25-12.md`](01_Tai_lieu/demo-script-25-12.md), [`product-vision-and-backlog.md`](01_Tai_lieu/product-vision-and-backlog.md)) và **6 file bằng chứng JSON** trong `evidence/` (gồm [`s2-final-verification-20261214.json`](01_Tai_lieu/evidence/s2-final-verification-20261214.json)).
+- *(Ghi chú: Các mockup/wireframe giao diện cũ và file log nháp nội bộ đã được gỡ khỏi bộ nộp.)*
 - `So_do/`:
-  - `Nguon_Drawio/`: 9 file nguồn `.drawio` (bảo toàn toàn bộ tab gốc `ARCHIVE_20261124__*`).
-  - `SVG/`: 24 file vector `.svg` (0 lỗi chồng chữ).
-  - `PNG/`: 24 file ảnh `.png` 2x xuất qua Google Chrome headless.
-- `Quan_ly_du_an/`: Trọn bộ **8 file Excel quản lý dự án** (Project Charter, WBS, Agile Plan, Gantt Chart kèm sheet `CPM & Thực tế`, Timeline kèm cột CPM, Dashboard, Risk Matrix, Risk Tracker) + `SE_9-W02-Product backlog.xlsx` đã cập nhật số liệu thực tế **13/12/2026**, đưa sheet SE09 thật lên Sheet 1 và ẩn sheet ví dụ mẫu.
+  - `Nguon_Drawio/`: **10 file nguồn `.drawio`** (gồm `State_Diagrams.drawio` và bảo toàn tab gốc `ARCHIVE_20261124__*`).
+  - `SVG/`: **25 file vector `.svg`** (0 lỗi chồng chữ).
+  - `PNG/`: **25 file ảnh `.png`** (đồng bộ 1–1 với SVG).
+- `Quan_ly_du_an/`: Trọn bộ **18 file Excel** trên Drive gồm 10 workbook W02 (`Raw log`, `As is scenario`, `Client wish list`, `Visionary scenario`, `Epics`, `Features`, `NFR`, `User story`, `Traceability Matrix`, `Product backlog`) và 8 bảng quản lý dự án (Project Charter, WBS, Agile Plan, Gantt Chart + `CPM & Thực tế`, Timeline + CPM, Dashboard, Risk Matrix, Risk Tracker).
 
-## Danh mục 24 Sơ đồ (`So_do/`)
+## Danh mục 25 Sơ đồ (`So_do/`)
 
 | Mã trang | Nhóm | Tên sơ đồ | File nguồn Draw.io |
 |---|---|---|---|
@@ -67,3 +68,4 @@ Bộ hồ sơ hoàn chỉnh **100%** cho **Sprint 1 + Sprint 2 + Lovable UI Rede
 | `ACT_05_Account_Auth_RBAC` | Activity Diagram | Activity Diagram (Swimlane) — Cấp Tài khoản, Đăng nhập Bảo mật & Phân quyền RBAC (US-015..018) | `Activity_Diagrams.drawio` |
 | `COMP_01_System_Architecture` | Component | UML Component Diagram — Kiến trúc Thành phần Client–Server BlueMoon SE09 | `Component_Diagram.drawio` |
 | `DEPLOY_01_Production_Local` | Deployment | UML Deployment Diagram — Hạ tầng Production (Vercel + Render + MySQL 8), CI/CD & Local | `Deployment_Diagram.drawio` |
+| `STATE_01_Bill_And_Account_Lifecycle` | State Machine | UML State Diagram — Vòng đời Hóa đơn (`apartment_bills`) & Tài khoản Cư dân (`users`) | `State_Diagrams.drawio` |

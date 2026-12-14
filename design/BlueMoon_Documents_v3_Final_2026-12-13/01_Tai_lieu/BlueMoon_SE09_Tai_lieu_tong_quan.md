@@ -8,7 +8,7 @@
 | **Học phần** | IT3180 — Nhập môn Công nghệ Phần mềm, học kỳ 2026.1 — Nhóm 9 |
 | **Thành viên** | Phạm Minh Hiếu, Lê Tuấn Vĩ, Nguyễn Quang Nhật, Đặng Gia Bảo |
 | **Mã nguồn** | <https://github.com/Solga-creator/IT3180_2026.1_Nhom9> |
-| **Phiên bản** | v1.0 — 19/19 User Stories đã hoàn thành (Sprint 1 + Sprint 2) |
+| **Phiên bản** | v1.0 — 19/19 User Stories đã hoàn thành (Sprint 1 + Sprint 2 · nhánh `main` · commit `b5cc405` · 14/12/2026) |
 
 ---
 
@@ -362,7 +362,7 @@ Các khóa ngoại từ chứng từ tài chính dùng `ON DELETE RESTRICT` — 
 | Kiểm thử đơn vị backend | 89/89 đạt |
 | Kiểm thử tích hợp HTTP (end-to-end) | 14/14 đạt |
 | Kiểm thử trên MySQL 8 thật | 29/29 đạt |
-| Kiểm thử frontend + lint (oxlint) | 35/35 đạt, 0 lỗi / 0 cảnh báo |
+| Kiểm thử frontend + lint (oxlint) | 38/38 đạt, 0 lỗi / 0 cảnh báo |
 | Kịch bản nghiệm thu chức năng | 47/47 ca trong phạm vi đạt (1 ca ngoài phạm vi v1.0) |
 | Smoke-test trình duyệt (Chrome) | 6/6 kịch bản đạt, 0 lỗi console |
 | Hiệu năng tra cứu (100 căn, 400 nhân khẩu, 1.000 khoản thu) | p95 ≈ 8 ms (yêu cầu < 2 giây) |

@@ -1,6 +1,6 @@
 # BlueMoon SE09
 
-> **Bản hoàn thiện cuối kỳ (14/12/2026 — nhánh `main`):** Đầy đủ **19/19 User Stories v1.0** (8 US Sprint 1 + 11 US Sprint 2) + **Cổng Cư dân** + **Sơ đồ tòa nhà (`BuildingVisualizer`, scale theo diện tích)** + **Dark Mode & In PDF chuẩn sáng** trên **11 bảng MySQL 8** & **14 Page components / 13 Routes**. Kiểm chứng mới nhất: Backend **89/89** unit + **14/14** HTTP e2e + **29/29** MySQL 8 DB suite (`npm run test:db`), Frontend **`oxlint` 0 lỗi / 0 cảnh báo** + **35/35** tests + Vite build sạch, CI gate trước khi deploy Vercel (`.github/workflows/ci.yml` → `deploy-vercel.yml`). Xem [Mục lục hồ sơ](docs/README.md), [Tài liệu tổng quan](docs/BlueMoon_SE09_Tai_lieu_tong_quan.md) và [Checklist nghiệm thu](docs/VALIDATION.md).
+> **Bản hoàn thiện cuối kỳ (14/12/2026 — nhánh `main` · commit `b5cc405`):** Đầy đủ **19/19 User Stories v1.0** (8 US Sprint 1 + 11 US Sprint 2) + **Cổng Cư dân** + **Sơ đồ tòa nhà (`BuildingVisualizer`, scale theo diện tích)** + **Dark Mode & In PDF chuẩn sáng** trên **11 bảng MySQL 8** & **14 Page components / 13 Routes**. Kiểm chứng mới nhất: Backend **89/89** unit + **14/14** HTTP e2e + **29/29** MySQL 8 DB suite (`npm run test:db`), Frontend **`oxlint` 0 lỗi / 0 cảnh báo** + **38/38** tests + Vite build sạch, CI gate trước khi deploy Vercel (`.github/workflows/ci.yml` → `deploy-vercel.yml`). Xem [Mục lục hồ sơ](docs/README.md), [Tài liệu tổng quan](docs/BlueMoon_SE09_Tai_lieu_tong_quan.md) và [Checklist nghiệm thu](docs/VALIDATION.md).
 
 Ứng dụng web quản lý cư trú, tài khoản, phân quyền và thu phí chung cư BlueMoon (Nhóm SE09 — IT3180), xây dựng bằng JavaScript với React 19 / Vite 8, Express 5 và MySQL 8.
 
@@ -222,7 +222,7 @@ Bộ kiểm thử tự động (chốt ngày `14/12/2026` trên nhánh `main`) �
 - **Backend Unit (`npm test`):** **89/89 PASS**
 - **Backend HTTP Integration (`npm run test:e2e`):** **14/14 PASS**
 - **Backend MySQL 8 DB Suite (`npm run test:db`):** **29/29 PASS** (chạy trên MySQL 8.0.46 cô lập; cần `TEST_DB_*`)
-- **Frontend Lint & Tests (`npm run lint` & `npm test`):** **`oxlint` 0 errors / 0 warnings**, **35/35 PASS**, `vite build` sạch.
+- **Frontend Lint & Tests (`npm run lint` & `npm test`):** **`oxlint` 0 errors / 0 warnings**, **38/38 PASS**, `vite build` sạch.
 
 Xem chi tiết kết quả kiểm thử và kịch bản demo đầy đủ Sprint 1 + Sprint 2 tại [docs/VALIDATION.md](docs/VALIDATION.md) và [docs/demo-script-25-12.md](docs/demo-script-25-12.md).
 

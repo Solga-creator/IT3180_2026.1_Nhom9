@@ -1,20 +1,20 @@
 HUONG DAN THU MUC DRIVE — BLUEMOON SE09
-Cập nhật 13/12/2026 (đồng bộ 100% nhánh main · commit fa4ddbf).
+Cập nhật 14/12/2026 (đồng bộ 100% nhánh main · commit mã nguồn b5cc405).
 
-Mục đích: lưu trọn bộ hồ sơ hiện vật đồ án BlueMoon SE09 (Báo cáo Kiến trúc 5 mức, Tài liệu đặc tả/kiểm thử, Bộ 24 sơ đồ UML 2.5 / ERD chuẩn công nghiệp) đồng bộ với mã nguồn chính thức trên GitHub.
+Mục đích: lưu trọn bộ hồ sơ hiện vật đồ án BlueMoon SE09 (Báo cáo Kiến trúc 5 mức, Tài liệu đặc tả/kiểm thử/kịch bản demo, Bộ 25 sơ đồ UML 2.5 / ERD chuẩn công nghiệp và 18 biểu mẫu Excel W02 + Quản lý dự án) đồng bộ với mã nguồn chính thức trên GitHub.
 
-1. Tai_lieu_Excel_W02_va_Quan_ly: 18 biểu mẫu Excel W02 và quản lý dự án.
+1. Tai_lieu_Excel_W02_va_Quan_ly: 18 biểu mẫu Excel W02 và quản lý dự án (đồng thời đã tích hợp đầy đủ 18 file vào thư mục Quan_ly_du_an bên dưới để bản nộp v3 tự đủ).
 2. Tai_lieu_Tham_khao_Goc: DOCX và 2 ảnh nguồn, giữ tham khảo.
 3. Diagrams_Source: 8 nguồn sơ đồ riêng bên ngoài repo (mốc Sprint 1).
 4. BlueMoon_Documents_v2_2026-11-28: bản rà soát ngày 28/11/2026 trước khi triển khai Sprint 2 (giữ nguyên để đối chiếu lịch sử).
 5. BlueMoon_Documents_v3_Final_2026-12-13 (BẢN CHÍNH THỨC HIỆN HÀNH — DÙNG ĐỂ CHẤM CUỐI KỲ, DỰ KIẾN BÁO CÁO 25/12/2026):
-   - Đồng bộ 100% với mã nguồn Sprint 1 + Sprint 2 + Lovable UI trên nhánh main (commit fa4ddbf).
+   - Đồng bộ 100% với mã nguồn Sprint 1 + Sprint 2 + Cổng Cư dân + đợt hardening bảo vệ trên nhánh main (commit mã nguồn b5cc405; kiểm chứng 89/89 BE unit · 14/14 HTTP e2e · 29/29 MySQL 8.0.46 DB · 38/38 FE tests · oxlint 0 errors / 0 warnings).
    - 01_Kien_truc_5_Muc: Báo cáo Word Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx & .md đã hiệu đính 100% đường dẫn/schema và nhúng 18 hình PNG 2x mới nhất.
-   - 01_Tai_lieu: Toàn bộ 29 tài liệu sản phẩm/nghiệm thu/kiểm thử từ repo docs/ — bắt đầu từ README.md (mục lục), VALIDATION.md (checklist nghiệm thu chính thức), SPRINT-REVIEW.md (báo cáo Sprint Review + ROLE CHECK + Retrospective), product-vision-and-backlog.md (chốt kết quả 13/12), 5 file evidence JSON và báo cáo đối soát main-sync-and-delta-2026-12-13.md.
+   - 01_Tai_lieu: Toàn bộ tài liệu sản phẩm/nghiệm thu/kiểm thử chuẩn hóa từ repo docs/ — bắt đầu từ README.md (mục lục), BlueMoon_SE09_Tai_lieu_tong_quan.{md,pdf} (tổng quan xuất mới 14/12), VALIDATION.md (checklist nghiệm thu 48 FTC chính thức), SPRINT-REVIEW.md (báo cáo Sprint Review + ROLE CHECK + Retrospective), demo-script-25-12.md (kịch bản bảo vệ & Q&A 25/12), product-vision-and-backlog.md và 6 file evidence JSON (gồm s2-final-verification-20261214.json gắn commit b5cc405).
    - So_do (BẢN SƠ ĐỒ CHÍNH THỨC):
-     + Nguon_Drawio: 9 file nguồn .drawio (bảo toàn tab gốc ARCHIVE_20261124__*).
-     + SVG & PNG: 24 file SVG vector và 24 file PNG 2x (0 lỗi chồng chữ, đã sửa UC_00/01/02, ERD_01, CLASS_02, COMP_01, DEPLOY_01, SEQ_03..06).
-   - Quan_ly_du_an: Bộ 8 file Excel quản lý dự án (Project Charter, WBS, Agile Plan, Gantt Chart + sheet CPM & Thực tế, Timeline + CPM, Dashboard, Risk Matrix, Risk Tracker) + SE_9-W02-Product backlog.xlsx đã chốt số liệu thực tế ngày 13/12/2026, đưa sheet SE09 thật lên Sheet 1 và ẩn sheet ví dụ mẫu.
-   - Mở index.html trong thư mục này (sau khi tải về máy) để duyệt, lọc theo nhóm, phóng to toàn bộ 24 sơ đồ và truy cập nhanh các hồ sơ chính thức.
+     + Nguon_Drawio: 10 file nguồn .drawio (gồm State_Diagrams.drawio mới bổ sung và bảo toàn tab gốc ARCHIVE_20261124__*).
+     + SVG & PNG: 25 file SVG vector và 25 file PNG (0 lỗi chồng chữ, gồm STATE_01_Bill_And_Account_Lifecycle).
+   - Quan_ly_du_an: Đầy đủ 18 file Excel — trọn bộ 10 workbook yêu cầu W02 (Raw log, As is scenario, Client wish list, Visionary scenario, Epics, Features, NFR, User story, Traceability Matrix, Product backlog) và 8 bảng quản lý dự án (Project Charter, WBS, Agile Plan, Gantt Chart + sheet CPM & Thực tế, Timeline + CPM, Dashboard, Risk Matrix, Risk Tracker).
+   - Mở index.html trong thư mục này (sau khi tải về máy) để duyệt, lọc theo nhóm, phóng to toàn bộ 25 sơ đồ và truy cập nhanh các hồ sơ chính thức.
 
 Mã nguồn chính thức được quản lý tại repo GitHub IT3180_2026.1_Nhom9 (nhánh main).

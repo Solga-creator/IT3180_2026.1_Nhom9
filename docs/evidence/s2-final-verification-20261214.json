@@ -1,13 +1,14 @@
 {
   "runId": "S2-FINAL-VERIFICATION-20261214",
-  "verifiedAt": "2026-12-14T11:14:04+07:00",
+  "verifiedAt": "2026-12-14T11:41:42+07:00",
   "branch": "main",
-  "verifiedCommit": "1d839237388fe603acbb771031f5931c8324ef49",
-  "verifiedCommitShort": "1d83923",
+  "verifiedCommit": "b5cc405ae59c1a8a8f60f2d853dfc15b651c0ee3",
+  "verifiedCommitShort": "b5cc405",
+  "priorCodeCommitShort": "1d83923",
   "environment": {
     "os": "Windows",
     "node": "v24.21.0",
-    "mysql": "8.0.46 (isolated loopback 127.0.0.1:3371, DB bluemoon_verify_s2_test)",
+    "mysql": "8.0.46 (isolated loopback 127.0.0.1:3372, DB bluemoon_verify_s2_test)",
     "vite": "8.3.5"
   },
   "automatedSuites": {
@@ -28,7 +29,7 @@
       "passed": 29,
       "failed": 0,
       "total": 29,
-      "durationMs": 8000.08
+      "durationMs": 8686.66
     },
     "frontendLint": {
       "command": "npm --prefix frontend run lint",
@@ -40,27 +41,29 @@
     },
     "frontendUnit": {
       "command": "npm --prefix frontend test",
-      "passed": 35,
+      "passed": 38,
       "failed": 0,
-      "total": 35
+      "total": 38
     },
     "frontendBuild": {
       "command": "npm --prefix frontend run build",
       "status": "PASS",
       "modulesTransformed": 67,
-      "durationMs": 149
+      "durationMs": 140
     },
     "markdownLinkIntegrity": {
       "filesScanned": 62,
-      "localLinksChecked": 440,
+      "localLinksChecked": 450,
       "brokenLinks": 0
     }
   },
   "regressionCoverage": [
     "P1: replaceBill & previewBills reject 409 for CLOSED prior household, preserving DEC-03 household debt isolation (verified on MySQL 8.0.46 including TOCTOU stale previewToken replay)",
     "P1: saveIntent verifies storage persistence read-back; FinancialUI & ContributionForm abort before POST when both localStorage and sessionStorage fail",
+    "P1: resolveBillingFocus selects exact clicked filtered heatmap cell even when bill resides on table page 2+, while still dropping stale out-of-filter focus and clearing focusId on search changes",
+    "P2: OverviewPage 'Còn nợ kỳ này' card navigates to /billing?unpaidOnly=true; BillingAndDebtPage supports mutually exclusive unpaidOnly (UNPAID+PARTIAL) and status filters",
+    "P2: AuditLogsPage extractFeeRateDiffs renders labeled per-fee diffs for both Phí dịch vụ and Phí quản lý without emitting unchanged +0 rows",
     "P2: FeeRatesAndCampaignsPage uses single controlled draft (resolveFeeRateDraft) across dials, inputs, and PUT /api/fees/rates payload",
-    "P2: resolveBillingFocus scopes focusBill and focusCell strictly to active filters (pageItems / filteredCells) and clears focusId on filter changes",
     "P2: database.js migrate() heals missing fk_households_apartment (0-FK interrupted upgrade) and legacy non-RESTRICT FKs to ON DELETE RESTRICT (verified on MySQL 8.0.46)"
   ],
   "priorSmokeReference": {

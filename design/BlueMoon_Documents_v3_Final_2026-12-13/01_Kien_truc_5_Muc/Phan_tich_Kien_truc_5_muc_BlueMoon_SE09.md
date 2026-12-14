@@ -1,6 +1,6 @@
 # PHÂN TÍCH KIẾN TRÚC 5 MỨC & KIỂM CHỨNG HỆ THỐNG BLUEMOON SE09
 
-> **Môn học:** IT3180 — Nhập môn Công nghệ Phần mềm | **Nhóm:** SE09 | **Phiên bản:** Final v3 (`main` · commit `fa4ddbf` · `13/12/2026`)
+> **Môn học:** IT3180 — Nhập môn Công nghệ Phần mềm | **Nhóm:** SE09 | **Phiên bản:** Final v3 (`main` · commit `b5cc405` · `14/12/2026`)
 
 | Thông số Hồ sơ Kiến trúc | Giá trị Chính thức (Baseline Final v3) |
 |---|---|
@@ -8,8 +8,8 @@
 | Phạm vi chức năng | 19 User Stories (8 US Sprint 1 + 11 US Sprint 2) + Cổng tra cứu tài chính Cư dân |
 | Mô hình dữ liệu | MySQL 8 — 11 bảng chính thức (5 bảng S1 + 6 bảng S2), FK ON DELETE RESTRICT |
 | Phân quyền RBAC | 5 vai trò: ADMIN, BQT, ACCOUNTANT, TREASURER, RESIDENT |
-| Bộ hiện vật sơ đồ | 9 file nguồn .drawio (kèm tab ARCHIVE 24/11) · 24 sơ đồ SVG & PNG (2x) |
-| Kiểm chứng kỹ thuật | 83/83 Unit BE · 13/13 HTTP e2e · 27/27 MySQL 8.0.46 DB · 28/28 FE · oxlint 0 errors |
+| Bộ hiện vật sơ đồ | 10 file nguồn .drawio (gồm State_Diagrams.drawio và tab ARCHIVE 24/11) · 25 sơ đồ SVG & PNG |
+| Kiểm chứng kỹ thuật | 89/89 Unit BE · 14/14 HTTP e2e · 29/29 MySQL 8.0.46 DB · 38/38 FE · oxlint 0 errors / 0 warnings |
 
 
 ## 0. Tổng quan
@@ -17,7 +17,7 @@
 
 ### 0.1 Bộ hoạt động và phương pháp phân tích kiến trúc 5 mức
 
-Tài liệu này áp dụng quy trình Phân tích & Khôi phục Kiến trúc 5 mức gồm 6 bước theo chuẩn môn học IT3180 nhằm bảo đảm sự nhất quán tuyệt đối giữa bài toán nghiệp vụ Ban Quản trị (BQT) chung cư BlueMoon, thiết kế UML 2.5 / ERD và mã nguồn triển khai thực tế trên nhánh main (commit fa4ddbf).
+Tài liệu này áp dụng quy trình Phân tích & Khôi phục Kiến trúc 5 mức gồm 6 bước theo chuẩn môn học IT3180 nhằm bảo đảm sự nhất quán tuyệt đối giữa bài toán nghiệp vụ Ban Quản trị (BQT) chung cư BlueMoon, thiết kế UML 2.5 / ERD và mã nguồn triển khai thực tế trên nhánh main (commit b5cc405 · 14/12/2026).
 
 - **Bước 0 — Tổng quan:** Chốt bộ quyết định kiến trúc DEC-01..DEC-11, phạm vi v1.0, hình 'The Image of New Systems', 19 User Stories + Cổng Cư dân và NFR nghiệm thu.
 - **Bước 1 — Mức Hệ thống (System Architecture):** Xác định ranh giới hệ thống BlueMoon SE09, 4 nhóm tác nhân (ADMIN, BQT, Kế toán/Thủ quỹ, Cư dân) và các hệ thống ngoài (In PDF A4/A5, Excel, Cloud Vercel/Render/MySQL, CI/CD).
@@ -295,14 +295,14 @@ Theo bằng chứng thực đo trong docs/evidence/s2-performance.json và docs/
 
 ### 6.1 Kiểm chứng kiến trúc theo User Stories, NFR và bộ kiểm thử tự động
 
-Kiến trúc hệ thống trên nhánh main (fa4ddbf) đã được kiểm chứng đồng thời ở cấp Unit, HTTP End-to-End, MySQL 8.0.46 thực tế cô lập, Frontend unit/lint/build và in PDF Google Chrome CDP (theo ghi nhận ở docs/test-report-s2.md và lượt chạy xác thực trực tiếp):
+Kiến trúc hệ thống trên nhánh main (`b5cc405` · 14/12/2026) đã được kiểm chứng đồng thời ở cấp Unit, HTTP End-to-End, MySQL 8.0.46 thực tế cô lập, Frontend unit/lint/build và in PDF Google Chrome CDP (bằng chứng `docs/evidence/s2-final-verification-20261214.json` & `s2-smoke-fa4ddbf-20261213.json`):
 
 | Bộ kiểm thử / Lệnh kiểm chứng | Kết quả xác thực | Phạm vi kiểm chứng kiến trúc |
 |---|---|---|
-| Backend Unit (backend: npm test) | 83/83 PASS (đã chạy trực tiếp) | Business rules DV/QL, rounding, phân bổ nợ, previewToken, ngày VN UTC+7, auth lockout, role allow(). |
-| Backend HTTP e2e (backend: npm run test:e2e) | 13/13 PASS (đã chạy trực tiếp) | Routing Express 5, HTTP status 200/201/400/401/403/404/409/422/423, header no-store, end-to-end API contract. |
-| Backend MySQL 8.0.46 DB (npm run test:db) | 27/27 PASS (theo test-report-s2.md) | Deadlock/concurrency 2 thu ngân cùng thu, idempotency replay, rollback khi lỗi audit, VOID, cancel/replace, CRUD S1. |
-| Frontend Tests (node --test tests/*.test.mjs) | 28/28 PASS (đã chạy trực tiếp) | AuthProvider, pendingIntent retry qua 401/reload (S2-BUG-001), lọc kỳ/trạng thái, chống stale response. |
+| Backend Unit (backend: npm test) | 89/89 PASS (đã chạy trực tiếp) | Business rules DV/QL, rounding, phân bổ nợ, previewToken, ngày VN UTC+7, auth lockout, role allow(), cô lập hộ, audit diff. |
+| Backend HTTP e2e (backend: npm run test:e2e) | 14/14 PASS (đã chạy trực tiếp) | Routing Express 5, HTTP status 200/201/400/401/403/404/409/422/423, RBAC `/api/resident-accounts`, header no-store, end-to-end API contract. |
+| Backend MySQL 8.0.46 DB (npm run test:db) | 29/29 PASS (đã chạy trực tiếp) | Deadlock/concurrency 2 thu ngân cùng thu, idempotency replay, rollback khi lỗi audit, VOID, cancel/replace cô lập hộ CLOSED, tự phục hồi FK ON DELETE RESTRICT, CRUD S1. |
+| Frontend Tests (node --test tests/*.test.mjs) | 38/38 PASS (đã chạy trực tiếp) | AuthProvider, guard lưu idempotencyKey, pendingIntent retry qua 401/reload (S2-BUG-001), chọn căn đa trang & lọc `unpaidOnly`, đồng nhất đơn giá & nhật ký phí quản lý, chống stale response. |
 | Frontend Lint & Build (oxlint + Vite) | 0 lỗi / 0 cảnh báo · 67 modules PASS | Kiểm soát chất lượng mã tĩnh ESM/JSX và đóng gói production bundle frontend/dist sạch sẽ. |
 | Xuất PDF Thực tế (Chrome CDP Print) | 10/10 trang A4 & A5 PASS (theo test-report-s2.md) | Lô 10 giấy báo A4/A5, biên lai hủy & giấy báo hủy hiển thị rõ dấu 'Đã hủy chứng từ', lý do hủy và 'Bản v2'. |
 

@@ -3,7 +3,7 @@
 > **Bản chính thức dùng để chấm & nghiệm thu cuối kỳ (cập nhật 14/12/2026)**
 > - **Phiên bản mã nguồn:** Nhánh `main` ([https://github.com/Solga-creator/IT3180_2026.1_Nhom9](https://github.com/Solga-creator/IT3180_2026.1_Nhom9))
 > - **Phạm vi bàn giao:** **19/19 User Stories v1.0** (8 US Sprint 1 + 11 US Sprint 2 — 0 Should bị cắt) + **Cổng Cư dân** (`/`, `/my-bills`, 6 API `/api/me/*`) + **Yêu cầu tài khoản cư dân** + **Sơ đồ tòa nhà (`BuildingVisualizer`, scale diện tích tầng)** + **Dark Mode & In PDF chuẩn sáng** trên **11 bảng MySQL 8** & **14 Page components / 13 Routes**.
-> - **Trạng thái lỗi & kiểm chứng:** Đã sửa triệt để **4/4 lỗi** `S2-BUG-001`..`004` cùng toàn bộ đợt hardening bảo vệ ngày `14/12/2026`: **89/89** BE unit + **14/14** HTTP e2e + **29/29** MySQL 8.0.46 DB + **35/35** FE tests + `oxlint` **0 errors, 0 warnings** + Vite production build sạch + hiệu năng DEC-10 (`p95 = 8,01 ms`) + backup/restore (`430,85 ms`) + **6/6 kịch bản smoke-test trình duyệt Chrome CDP**.
+> - **Trạng thái lỗi & kiểm chứng:** Đã sửa triệt để **4/4 lỗi** `S2-BUG-001`..`004` cùng toàn bộ đợt hardening bảo vệ ngày `14/12/2026` (commit `b5cc405`): **89/89** BE unit + **14/14** HTTP e2e + **29/29** MySQL 8.0.46 DB + **38/38** FE tests + `oxlint` **0 errors, 0 warnings** + Vite production build sạch + hiệu năng DEC-10 (`p95 = 8,01 ms`) + backup/restore (`430,85 ms`) + **6/6 kịch bản smoke-test trình duyệt Chrome CDP**.
 > - **Dự kiến báo cáo & nghiệm thu trên lớp:** **25/12/2026** *(chưa ký xác nhận — chờ buổi demo thực tế)*.
 
 ---
@@ -37,7 +37,7 @@
 - [`test-plan-and-cases-s2.md`](test-plan-and-cases-s2.md) & [`sprint2-test-data.md`](sprint2-test-data.md): Kế hoạch kiểm thử và dữ liệu mẫu chuẩn (`810.000đ` / `990.000đ`).
 - [`sprint2-open-bugs.md`](sprint2-open-bugs.md): Hồ sơ 4 lỗi `S2-BUG-001`..`004` (đã **FIXED 4/4** ngày 10/12).
 - [`test-plan-and-cases-s1.md`](test-plan-and-cases-s1.md), [`test-report-s1.md`](test-report-s1.md), [`traceability-matrix-s1.md`](traceability-matrix-s1.md), [`regression-checklist-s1.md`](regression-checklist-s1.md): Hồ sơ kiểm thử & hồi quy Sprint 1.
-- `evidence/`: Bằng chứng JSON chạy thực tế MySQL 8.0.46 & Chrome CDP ([`s2-final-verification-20261214.json`](evidence/s2-final-verification-20261214.json) gắn commit `1d83923`, [`s2-smoke-fa4ddbf-20261213.json`](evidence/s2-smoke-fa4ddbf-20261213.json), `s2-performance.json`, `s2-backup-restore.json`, `s2-completion-recheck.json`, `s2-validation.json`).
+- `evidence/`: Bằng chứng JSON chạy thực tế MySQL 8.0.46 & Chrome CDP ([`s2-final-verification-20261214.json`](evidence/s2-final-verification-20261214.json) gắn commit `b5cc405`, [`s2-smoke-fa4ddbf-20261213.json`](evidence/s2-smoke-fa4ddbf-20261213.json), `s2-performance.json`, `s2-backup-restore.json`, `s2-completion-recheck.json`, `s2-validation.json`).
 
 ### C. Kế hoạch Triển khai, Giao diện, Demo & Vận hành
 - [`huong-dan-cai-dat.md`](huong-dan-cai-dat.md) & [`huong-dan-su-dung.md`](huong-dan-su-dung.md): Cài đặt môi trường local (Vite `5174` / Express `3001` / MySQL 8) và hướng dẫn vận hành đầy đủ Sprint 1 + Sprint 2 theo 5 vai trò.
