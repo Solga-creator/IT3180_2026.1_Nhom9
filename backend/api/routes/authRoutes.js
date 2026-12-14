@@ -29,6 +29,8 @@ const registerRateLimit = createRateLimiter({
 const passwordRateLimit = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  keyGenerator: (req) =>
+    req.user?.id ? `user:${req.user.id}` : req.ip || req.socket?.remoteAddress || "unknown",
   message: "Đổi mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.",
 });
 
@@ -52,6 +54,6 @@ router.get("/building-map", requireAuth, requirePasswordChanged, async (_req, re
   }
 });
 router.patch("/profile", requireAuth, requirePasswordChanged, saveProfile);
-router.post("/password", passwordRateLimit, requireAuth, changePassword);
+router.post("/password", requireAuth, passwordRateLimit, changePassword);
 
 export default router;

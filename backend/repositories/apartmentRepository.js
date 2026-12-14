@@ -108,6 +108,11 @@ export async function deleteEmptyApartmentById(id, actorId = null) {
       throw err;
     }
     await connection.query(
+      `DELETE FROM households
+       WHERE apartment_id = ?`,
+      [id],
+    );
+    await connection.query(
       `DELETE FROM apartments
        WHERE id = ?`,
       [id],

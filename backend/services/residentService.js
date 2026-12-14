@@ -186,6 +186,12 @@ export async function updateResidencyStatus(residentIdInput, input, userId) {
   if (!resident) {
     throw new AppError(404, "Không tìm thấy nhân khẩu.");
   }
+  if (resident.reason === "HOUSEHOLD_CLOSED") {
+    throw new AppError(
+      409,
+      "Hộ gia đình này đã đóng sau khi chuyển đi; không thể ghi thêm biến động cư trú.",
+    );
+  }
   await domainEventBus.publish("RESIDENCY_STATUS_CHANGED", {
     residentId,
     status: event.status,

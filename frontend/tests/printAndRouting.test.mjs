@@ -73,3 +73,45 @@ test("Task 4 AppLayout: clicking sidebar NavLink closes mobile drawer even on ac
     "sidebar NavLink items must call setOpenedAtRoute(null) onClick",
   );
 });
+
+test("Task 1 CSS: defines .page-header, .page-header-title-row, .row-pick, .is-focused, flex meter track, and dark-mode print reset", () => {
+  const css = fs.readFileSync(path.join(srcRoot, "styles/global.css"), "utf8");
+  assert.match(css, /\.page-header\s*\{[\s\S]*?display:\s*flex;/, "must define flex .page-header");
+  assert.match(
+    css,
+    /\.page-header-title-row\s*\{[\s\S]*?display:\s*flex;/,
+    "must define flex .page-header-title-row",
+  );
+  assert.match(
+    css,
+    /\.row-pick\s*\{[\s\S]*?background:\s*transparent;/,
+    "must define transparent button reset for .row-pick",
+  );
+  assert.match(
+    css,
+    /\.is-focused\b/,
+    "must define focused row styling .is-focused",
+  );
+  assert.match(
+    css,
+    /\.analytics-meter-track[\s\S]*?display:\s*flex;/,
+    ".analytics-meter-track must use display: flex so stacked segments stay side-by-side",
+  );
+
+  const printBlock = css.slice(css.indexOf("@media print"));
+  assert.match(
+    printBlock,
+    /html\[data-theme="dark"\][\s\S]*?--bg-surface:\s*#ffffff/i,
+    "@media print must reset dark theme --bg-surface to #ffffff",
+  );
+  assert.match(
+    printBlock,
+    /html\[data-theme="dark"\][\s\S]*?--text-primary:\s*#(000000|0f172a)/i,
+    "@media print must reset dark theme --text-primary to dark ink",
+  );
+  assert.match(
+    printBlock,
+    /\.printable-doc[\s\S]*?color:\s*#000000/i,
+    "@media print must enforce black text on .printable-doc",
+  );
+});

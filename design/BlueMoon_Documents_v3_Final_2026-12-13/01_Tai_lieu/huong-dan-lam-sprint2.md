@@ -10,7 +10,7 @@ Tài liệu này gom gọn cách triển khai **11 User Stories Sprint 2 (`US-00
 > - Backlog, tiêu chí chấp nhận & giới hạn v1.0: [product-vision-and-backlog.md](./product-vision-and-backlog.md)
 > - Kế hoạch task `T00`–`T11` & chữ ký hàm đề xuất: [sprint2-implementation-plan.md](./sprint2-implementation-plan.md)
 > - Bộ 43 ca chức năng trong phạm vi + 2 ca ngoài phạm vi + E2E/OPS/PERF/UX: [test-plan-and-cases-s2.md](./test-plan-and-cases-s2.md)
-> - Giao diện mẫu (8 board S1 + 34 board S2): Mở [design/bluemoon-ui-redesign/index.html](../02_Giao_dien/index.html) bằng trình duyệt.
+> - Đặc tả giao diện S1 & S2: [wireframes-and-ui-base-s1.md](./wireframes-and-ui-base-s1.md) và [wireframes-sprint2-uiux.md](./wireframes-sprint2-uiux.md) *(bộ mockup tĩnh cũ đã được thay bằng mã nguồn giao diện thật trong `frontend/src/`)*.
 
 ---
 
@@ -173,7 +173,7 @@ api/routes/*.js (requireAuth + requireRoles)
 
 ### Phần 7 — Cập nhật Frontend theo Bộ Thiết kế SVG & Kiểm chứng
 
-1. **Bám sát quy chuẩn ở [design/bluemoon-ui-redesign/README.md](../02_Giao_dien/README.md) & [SPRINT2-DESIGN.md](../02_Giao_dien/SPRINT2-DESIGN.md):**
+1. **Bám sát quy chuẩn giao diện thực tế trong [wireframes-sprint2-uiux.md](./wireframes-sprint2-uiux.md) & `frontend/src/styles/`:**
    - Dùng bộ màu teal/navy (`#116A73`, nền `#F5F7FA`, chữ `#172B3A`), sidebar 224 px trên desktop, chuyển thẻ gọn ở viewport `390px` (mobile).
    - **Trang `/billing` (`BillingPage.jsx`):**
      - Khu mặc định: chọn kỳ, tìm phòng, lọc trạng thái, 3 thẻ tổng hợp, nút Xuất Excel theo bộ lọc, bảng hóa đơn.

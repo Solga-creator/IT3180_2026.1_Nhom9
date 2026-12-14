@@ -202,7 +202,13 @@ export default function IssueAccountPage() {
           </div>
         </div>
         <div className="page-actions">
-          <button type="button" onClick={() => setShowIssueForm(true)}>
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              setShowIssueForm(true);
+            }}
+          >
             <Icon name="plus" size={16} />
             Cấp thẻ tài khoản
           </button>
@@ -291,6 +297,11 @@ export default function IssueAccountPage() {
               </button>
             </div>
             <p className="hint">Phạm vi: {ROLE_SCOPE[role]}</p>
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
             <label>
               Tên đăng nhập
               <input

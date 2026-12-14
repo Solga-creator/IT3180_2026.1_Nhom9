@@ -1,5 +1,24 @@
 # Tổng hợp Thay đổi (Changelog) — BlueMoon SE09
 
+## 14/12/2026 — Hoàn thiện Hardening Bảo vệ Cuối kỳ trên `main`
+
+- **Frontend UI, Print & Demo Fixes:**
+  - Bổ sung `.page-header`, `.page-header-title-row`, `.row-pick`, `tr.is-focused` và `display: flex` cho `.analytics-meter-track` trong `frontend/src/styles/global.css`; bổ sung reset biến Dark Mode trong `@media print` để in/xuất PDF luôn nền trắng chữ đen.
+  - Sửa `BillingAndDebtPage.jsx` (`resolveBillingFocus`): nhấp ô căn hộ chưa phát hành trên Heatmap không fallback sang hóa đơn phòng khác; mở bộ lọc khi vào từ deep-link `?search=`/`?status=`; đếm căn còn nợ gồm `UNPAID + PARTIAL`.
+  - Sửa `ResidentBillingPanel.jsx` hiển thị đúng badge `Đã hủy` cho đóng góp `VOIDED`, sửa class `.btn secondary` và loại bỏ nhãn *"Thanh toán trực tuyến"* không tồn tại.
+  - Sửa `FeeRatesAndCampaignsPage.jsx` đọc `currentRate` từ backend, nối mô phỏng trực tiếp vào đồng hồ ước tính và loại bỏ mục tiêu quỹ tự sinh; hiển thị lỗi trong modal `IssueAccountPage.jsx`; đóng modal thêm căn hộ & đồng bộ `residentsList`/`selectedFloorKey` khi đổi tên phòng ở `HomePage.jsx`.
+- **Backend Security, Tenancy Isolation & CI/CD:**
+  - `feeRateService.js`: trả kèm `currentRate` (`effective_from <= getBusinessDate()`) trong `GET /api/fees/rates` và ghi `beforeData` vào `audit_logs` khi cập nhật đơn giá để `AuditLogsPage` hiển thị chênh lệch giá.
+  - `rateLimit.js`, `app.js`, `authRoutes.js`: giới hạn `maxBuckets = 5000`, hỗ trợ `TRUST_PROXY_HOPS` cho kiến trúc Vercel → Render, chuyển `requireAuth` trước `passwordRateLimit` (key theo `user.id`).
+  - `residentAccountRoutes.js`, `auth.js`, `accountService.js`, `residentAccountService.js`: giới hạn `GET /api/resident-accounts*` cho `ADMIN`/`BQT`; chặn `RESIDENT` chưa gắn `resident_id` với `403`; siết kiểm tra mật khẩu reset (6–72 ký tự, không chỉ khoảng trắng, chặn reset tài khoản `PENDING`/`Chuyển đi`); gộp lỗi `400` khi nhân khẩu đã có tài khoản để chống DOB oracle.
+  - `database.js`, `residentRepository.js`, `billingService.js`, `contributionService.js`, `billingQueryService.js`: thêm `enableKeepAlive`/`connectTimeout` và `GET_LOCK('bluemoon_migrate')`; bổ sung `households.status` (`ACTIVE`/`CLOSED`) & `active_apartment_id` để cấp `household_id` mới khi đổi chủ hộ sau `Chuyển đi`; tách phạm vi `priorPeriodsDebt` khỏi bộ lọc trạng thái kỳ hiện tại.
+  - `.github/workflows/deploy-vercel.yml`: chỉ deploy Vercel khi `CI — Test, Lint & Build` pass trên `main`, cố định `vercel@41`.
+- **Tài liệu & Đồng bộ Drive:** Làm sạch ngôn ngữ nội bộ, sửa toàn bộ link hỏng, cập nhật `README.md`, `huong-dan-su-dung.md`, `api-contract-s2.md`, `VALIDATION.md`, `test-report-s2.md`, bổ sung sơ đồ State (`STATE_01`), kịch bản demo (`demo-script-25-12.md`) và đồng bộ thư mục Google Drive `BlueMoon_Documents_v3_Final_2026-12-13`.
+
+## 13/12/2026 — Đồng bộ giao diện Lovable, Dark Mode, Scale diện tích tầng & Tài liệu v3
+
+- Hợp nhất giao diện Lovable 5 file CSS, `BuildingVisualizer` tỷ lệ theo diện tích thực tế (`floor-plan-area-scale.md`), chuyển Sáng/Tối (`ThemeToggle`), dọn 9 cảnh báo `oxlint`, chạy 6/6 smoke-test Chrome CDP trên `fa4ddbf` và bổ sung `docs/BlueMoon_SE09_Tai_lieu_tong_quan.md/.pdf`.
+
 ## 10/12/2026 — Sửa lỗi toàn diện & Hardening trên `fix/s2-audit-and-portal-sync`
 
 - **Backend Bảo mật, Cư trú & Đồng thời:**
@@ -14,7 +33,7 @@
   - Sửa `readIntent` kiểm cấu trúc `.payload`/`.idempotencyKey`, bổ sung fallback sinh UUIDv4 không cần `crypto.randomUUID`; xử lý `preview.blocked`/`skipped` khi thay thế hóa đơn ở `BillPanel` và giữ nguyên `preferences` khi đối soát `submittedOtherBill`; xử lý `401`/`404` trên banner pending ở `PaymentsAndContributionsPage`; xóa `selected` khi đổi kỳ/hủy hóa đơn và thêm `&room=` ở link Cập nhật Chủ hộ trên `BillingAndDebtPage`.
   - Thêm xử lý `401` toàn cục (`api.js` + `AuthProvider`), không đăng xuất nhầm khi mất mạng/5xx lúc F5, khôi phục đường dẫn `state.from` sau đăng nhập; sửa lỗi ẩn trong 3 modal (`FeeRatesAndCampaignsPage`, `ResidentBillingPanel`, `ResidentForms`), sửa `StaffRoleEditor`, `ContributionForm`, `AuditLogsPage`, `ReportsAndHistoryPage`, `ResidentsPage`, `IssueResidentAccountPage`, `useFinancialQuery` (`AbortController`).
   - Đồng bộ `formatFundName`/`formatDateVN`, sửa `favicon.svg` & `.confirm-box` theo `#0F6A73`, sửa `@media print` (`::backdrop`, `.table-scroll`), thêm `frontend` `npm test` script và `.github/workflows/ci.yml`.
-- **Kiểm chứng tự động & thực tế (10/12/2026):** Backend **83/83** unit + **13/13** HTTP e2e + **27/27** MySQL 8.0.46 cô lập (`npm run test:db`) PASS; Frontend **`oxlint` 0 warnings/0 errors**, **28/28** tests PASS, `vite build` PASS ra thư mục ngoài (`frontend/dist` trên máy local do `DESKTOP-KMNS09Q\CodexSandboxOffline` sở hữu nên cần quyền Admin Windows để xóa một lần); xuất PDF thực tế bằng Google Chrome CDP PASS cả 4 kịch bản (**lô 10 giấy báo A4 = 10 trang**, **A5 = 10 trang**, **biên lai hủy A5 = 1 trang**, **giấy báo hủy A5 = 1 trang**, đã đối chiếu trực quan từng trang và sửa nền trang cuối trong `@media print`).
+- **Kiểm chứng tự động & thực tế (10/12/2026):** Backend **83/83** unit + **13/13** HTTP e2e + **27/27** MySQL 8.0.46 cô lập (`npm run test:db`) PASS; Frontend **`oxlint` 0 warnings/0 errors**, **28/28** tests PASS, `vite build` PASS ra thư mục ngoài (`frontend/dist` trên máy local do tài khoản hệ thống khác sở hữu nên cần quyền Admin Windows để xóa một lần); xuất PDF thực tế bằng Google Chrome CDP PASS cả 4 kịch bản (**lô 10 giấy báo A4 = 10 trang**, **A5 = 10 trang**, **biên lai hủy A5 = 1 trang**, **giấy báo hủy A5 = 1 trang**, đã đối chiếu trực quan từng trang và sửa nền trang cuối trong `@media print`).
 
 ## 08/12/2026 — Bàn giao lỗi SP2 cho nhóm
 

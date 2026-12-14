@@ -10,7 +10,7 @@
 
 **Tech Stack:** JavaScript ESM, React, React Router, Vite, Express, mysql2, JWT/bcrypt, ExcelJS, node:test; giữ phiên bản trong manifest/lockfile. Không mặc định thêm thư viện hoặc nâng cấp môi trường.
 
-**Spec:** [Thiết kế kỹ thuật S2](./sprint2-technical-base.md), [backlog và tiêu chí bổ sung](./product-vision-and-backlog.md), [test plan S2](./test-plan-and-cases-s2.md), [UI S2](./wireframes-sprint2-uiux.md), [bộ thiết kế mới](../design/bluemoon-ui-redesign/README.md).
+**Spec:** [Thiết kế kỹ thuật S2](./sprint2-technical-base.md), [backlog và tiêu chí bổ sung](./product-vision-and-backlog.md), [test plan S2](./test-plan-and-cases-s2.md), [UI S2](./wireframes-sprint2-uiux.md).
 
 Ngày lập: **28/11/2026**. Cập nhật **08/12/2026**: đã triển khai bản tích hợp local `integration/s2-all-on-s1` từ nền Vĩ `7ae122f` và toàn bộ phạm vi SP2 của Nhật `a14b2d4`. T01–T09 có code và kiểm chứng nghiệp vụ/DB, T10 có UI và kiểm tra desktop/mobile, T11 có DB suite/hiệu năng/restore; còn nghiệm thu bản in PDF và các kịch bản UX ghi trong [báo cáo](test-report-s2.md). Chưa commit/push/deploy hoặc đóng Sprint 2. Người phụ trách/lịch dưới đây là đề xuất lịch sử, chưa phải xác nhận từng thành viên.
 
@@ -221,7 +221,7 @@ Các lệnh trong phần này là **lệnh sẽ chạy khi triển khai**, chưa
 **Interfaces:** dùng response T04–T09, cùng filter chuẩn hóa T06; chuẩn hóa URL/local state cho bộ lọc, form modal và key khoản thu đang chờ kết quả. Không lưu mật khẩu trong state bền vững.
 
 - [ ] Viết test bộ tạo query giữ apartmentId/hộ/kỳ, tiền nhập chuyển sang số đồng đúng và idempotencyKey được giữ khi retry; chạy `node --test tests/billingFilters.test.mjs` để xác nhận ca mới thất bại.
-- [ ] Áp dụng tokens và sidebar theo [SVG](../design/bluemoon-ui-redesign/README.md); làm danh sách/form/modal trước trang trí. Tk BQT chỉ ADMIN; các mẫu chưa có board riêng phải dùng cùng thành phần và kiểm quyền.
+- [ ] Áp dụng tokens và sidebar theo [đặc tả UI S2](./wireframes-sprint2-uiux.md); làm danh sách/form/modal trước trang trí. Tk BQT chỉ ADMIN; các mẫu chưa có board riêng phải dùng cùng thành phần và kiểm quyền.
 - [ ] Nối màn hình billing/campaign/audit/cư dân; giữ bộ lọc và vị trí sau lưu; điền sẵn nợ/ngày Việt Nam, chuyển kỳ tiếp theo trong cùng panel; không tự chuyển khoản thu sang hóa đơn khác hoặc tạo lại key khi chỉ thử lại khoản thu.
 - [ ] Khi sửa trang S1, giữ cơ chế bỏ response lỗi thời và tải lại bằng bộ lọc URL hiện tại, loading khi Back/Forward, không để reload đóng thao tác mới. Bảo toàn kiểm tra chủ hộ độc lập với bảng lọc, bảo vệ draft và phân biệt trạng thái POST đang lưu với kiểm tra chủ hộ đang tải/lỗi; chạy cả `frontend/tests/residentsRefresh.test.mjs`.
 - [ ] Chạy test frontend + `npm run lint` + build; thao tác desktop/390px, bàn phím/modal Escape/focus; kiểm nhãn lỗi, loading/empty/success, mất mạng sau lưu và in lại. `UX-S2-01` phải có kết quả thật.

@@ -22,7 +22,8 @@ import {
   getNotices,
   previewBills,
 } from "../services/billingService.js";
-import { updateFeeRates } from "../services/feeRateService.js";
+import { getFeeRates, updateFeeRates } from "../services/feeRateService.js";
+import { getBillingSummary } from "../services/billingQueryService.js";
 import { getCampaigns } from "../services/campaignService.js";
 import { getCollectionSummary } from "../services/reportService.js";
 test("S2 money boundary: exact whole VND, safe schema range, exact area rounding", () => {
@@ -301,4 +302,129 @@ test("S2 getCampaigns for RESIDENT verifies active household, includes myContrib
   assert.match(seenParams[0].sql, /c\.status='OPEN'\s+AND\s+c\.end_date>=\?/i);
   assert.equal(seenParams[0].params[0], 501);
   assert.match(String(seenParams[0].params[1]), /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("Task 3 FeeRates: getFeeRates returns currentRate effective <= today and updateFeeRates logs beforeData", async (t) => {
+  t.mock.method(pool, "query", async (sql) => {
+    if (/SELECT COUNT\(\*\) n FROM/i.test(sql)) return [[{ n: 2 }], []];
+    if (/WHERE effective_from<=\?/i.test(sql)) {
+      return [
+        [
+          {
+            id: 1,
+            service_unit_price: "6000",
+            management_unit_price: "7500",
+            effective_from: "2026-11-01",
+            note: "Hiện hành",
+          },
+        ],
+        [],
+      ];
+    }
+    if (/FROM fee_rate_configs ORDER BY/i.test(sql)) {
+      return [
+        [
+          {
+            id: 2,
+            service_unit_price: "7000",
+            management_unit_price: "8000",
+            effective_from: "2099-01-01",
+            note: "Tương lai",
+          },
+        ],
+        [],
+      ];
+    }
+    return [[], []];
+  });
+
+  const listed = await getFeeRates({ page: 2 }, { id: 1, role: "ADMIN" });
+  assert.equal(listed.currentRate?.id, 1);
+  assert.equal(listed.currentRate?.serviceUnitPrice, 6000);
+
+  let auditBefore = null;
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {},
+    query: async (sql, params = []) => {
+      if (/FROM fee_rate_configs ORDER BY effective_from DESC,id DESC LIMIT 1/i.test(sql)) {
+        return [
+          [
+            {
+              id: 1,
+              service_unit_price: "6000",
+              management_unit_price: "7500",
+              effective_from: "2026-11-01",
+            },
+          ],
+          [],
+        ];
+      }
+      if (/INSERT INTO fee_rate_configs/i.test(sql)) return [{ insertId: 2 }, []];
+      if (/FROM fee_rate_configs WHERE id=\?/i.test(sql)) {
+        return [
+          [
+            {
+              id: 2,
+              service_unit_price: "6500",
+              management_unit_price: "8000",
+              effective_from: "2026-12-01",
+            },
+          ],
+          [],
+        ];
+      }
+      if (/INSERT INTO audit_logs/i.test(sql)) {
+        auditBefore = params[4] ? JSON.parse(params[4]) : null;
+        return [{ insertId: 10 }, []];
+      }
+      return [[], []];
+    },
+  }));
+
+  await updateFeeRates(
+    {
+      serviceUnitPrice: 6500,
+      managementUnitPrice: 8000,
+      effectiveFrom: "2026-12-01",
+      note: "Điều chỉnh",
+    },
+    { id: 1, role: "ADMIN" },
+  );
+  assert.equal(auditBefore?.serviceUnitPrice, 6000);
+  assert.equal(auditBefore?.managementUnitPrice, 7500);
+});
+
+test("Task 5 Prior Debt: getBillingSummary aggregates priorPeriodsDebt independent of current-period bill status", async (t) => {
+  let priorSql = "";
+  let priorParams = [];
+  t.mock.method(pool, "query", async (sql, params = []) => {
+    if (/SELECT COUNT\(\*\) n FROM/i.test(sql)) return [[{ n: 0 }], []];
+    if (/SELECT COALESCE\(SUM\(b\.total_due\),0\)/i.test(sql)) {
+      return [[{ due: "0", paid: "0", debt: "0" }], []];
+    }
+    if (/SELECT COALESCE\(SUM\(old\.debt_amount\),0\) n/i.test(sql)) {
+      priorSql = sql;
+      priorParams = params;
+      return [[{ n: "1000000" }], []];
+    }
+    return [[], []];
+  });
+
+  const summary = await getBillingSummary(
+    "2026-12",
+    { unpaidOnly: "true", search: "202" },
+    { id: 1, role: "ACCOUNTANT" },
+  );
+  assert.equal(summary.totals.priorPeriodsDebt, 1000000);
+  assert.equal(summary.totals.totalAccumulatedDebt, 1000000);
+  assert.ok(
+    !/old\.household_id IN \(SELECT b\.household_id FROM apartment_bills b/i.test(priorSql),
+    "priorPeriodsDebt must not exclude prior arrears when current-period bill is PAID or missing",
+  );
+  assert.match(priorSql, /old\.period_code<\?/i);
+  assert.match(priorSql, /old\.room_number_snapshot LIKE \?/i);
+  assert.equal(priorParams[0], "2026-12");
 });

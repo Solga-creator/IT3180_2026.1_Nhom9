@@ -1,31 +1,21 @@
 # BlueMoon SE09
 
-> **Cập nhật 10/12/2026 (`fix/s2-audit-and-portal-sync`):** Đã khắc phục toàn bộ 4 lỗi `S2-BUG-001`..`004`, áp dụng giao diện Light Ink lên toàn bộ 11 màn hình, đồng bộ cổng cư dân, bổ sung CI GitHub Actions (`.github/workflows/ci.yml`), và hoàn tất đợt hardening toàn dự án. Đã kiểm chứng toàn diện: Backend **83/83** unit + **13/13** HTTP e2e + **27/27** MySQL 8.0.46 thật (`npm run test:db`), Frontend **`oxlint` 0 lỗi** + **28/28** tests + Vite build sạch, và xuất PDF thực tế qua Google Chrome CDP (**lô 10 giấy báo A4/A5 đúng 10/10 trang**, **biên lai hủy A5**, **giấy báo hủy A5** có dấu `Đã hủy chứng từ`). Chi tiết xem [danh sách lỗi S2](01_Tai_lieu/sprint2-open-bugs.md) và [báo cáo kiểm thử S2](01_Tai_lieu/test-report-s2.md).
+> **Bản hoàn thiện cuối kỳ (14/12/2026 — nhánh `main`):** Đầy đủ **19/19 User Stories v1.0** (8 US Sprint 1 + 11 US Sprint 2) + **Cổng Cư dân** + **Sơ đồ tòa nhà (`BuildingVisualizer`, scale theo diện tích)** + **Dark Mode & In PDF chuẩn sáng** trên **11 bảng MySQL 8** & **14 Page components / 13 Routes**. Kiểm chứng mới nhất: Backend **87/87** unit + **14/14** HTTP e2e + **27/27** MySQL 8 DB suite (`npm run test:db`), Frontend **`oxlint` 0 lỗi / 0 cảnh báo** + **32/32** tests + Vite build sạch, CI gate trước khi deploy Vercel (`.github/workflows/ci.yml` → `deploy-vercel.yml`). Xem [Mục lục hồ sơ](01_Tai_lieu/README.md), [Tài liệu tổng quan](01_Tai_lieu/BlueMoon_SE09_Tai_lieu_tong_quan.md) và [Checklist nghiệm thu](01_Tai_lieu/VALIDATION.md).
 
-Ứng dụng web quản lý cư trú, tài khoản và thu phí chung cư BlueMoon, xây dựng bằng JavaScript với React/Vite, Express và MySQL.
+Ứng dụng web quản lý cư trú, tài khoản, phân quyền và thu phí chung cư BlueMoon (Nhóm SE09 — IT3180), xây dựng bằng JavaScript với React 19 / Vite 8, Express 5 và MySQL 8.
 
-## Tổng hợp và kế hoạch tiếp theo
+## Tổng hợp hồ sơ & tài liệu
 
-- [Bắt đầu từ đây — thứ tự đọc và tài liệu theo vai trò](01_Tai_lieu/README.md).
-- [Quy trình nhận task, review và bàn giao](CONTRIBUTING.md).
-- [Tổng hợp trạng thái dự án, review, sửa lỗi và lộ trình](01_Tai_lieu/project-summary-and-roadmap.md).
-- [Kế hoạch triển khai Sprint 2 — 12 task, phân công và tiêu chí Done](01_Tai_lieu/sprint2-implementation-plan.md).
-- [Bộ thiết kế giao diện mới và hướng dẫn nhập Figma](02_Giao_dien/README.md) — bản đề xuất, chưa áp vào frontend.
+- [Bắt đầu từ đây — mục lục hồ sơ theo vai trò](01_Tai_lieu/README.md) · [Tài liệu tổng quan (.md)](01_Tai_lieu/BlueMoon_SE09_Tai_lieu_tong_quan.md) · [Bản PDF](01_Tai_lieu/BlueMoon_SE09_Tai_lieu_tong_quan.pdf)
+- [Checklist nghiệm thu cuối kỳ (`VALIDATION.md`)](01_Tai_lieu/VALIDATION.md) · [Báo cáo Sprint Review & ROLE CHECK](01_Tai_lieu/SPRINT-REVIEW.md)
+- [Hợp đồng API Sprint 2 (v1.0 Final)](01_Tai_lieu/api-contract-s2.md) · [Kịch bản demo bảo vệ 25/12](01_Tai_lieu/demo-script-25-12.md)
+- [Hướng dẫn cài đặt](01_Tai_lieu/huong-dan-cai-dat.md) · [Hướng dẫn sử dụng đầy đủ S1+S2](01_Tai_lieu/huong-dan-su-dung.md) · [Quy trình làm việc nhóm](CONTRIBUTING.md)
+- [Bộ Hồ sơ Kiến trúc 5 mức, Sơ đồ UML/ERD & Quản lý Dự án (v3 Final)](README.md)
 
-Cập nhật **08/12/2026**: nhánh `integration/s2-all-on-s1` lấy nền SP1/kế hoạch của Vĩ `7ae122f`, tích hợp phạm vi cả 11 US SP2 từ Nhật `a14b2d4` và sửa theo DEC-01–11. Commit tích hợp `5400f5d`. Backend 64 test + 10 HTTP, frontend 9 test, lint/build đều qua; 21 subtest MySQL thật qua (runner 22 gồm test cha) trong lần triển khai. Đã đo hiệu năng và backup/restore local trên fixture riêng. [Bàn giao và cách chạy](01_Tai_lieu/sprint2-handover.md), [kết quả/giới hạn nghiệm thu](01_Tai_lieu/test-report-s2.md), [4 lỗi cần nhóm sửa](01_Tai_lieu/sprint2-open-bugs.md). Chưa merge main/deploy; chưa đóng Sprint 2.
+## Phạm vi hệ thống v1.0 (19/19 User Stories + Cổng Cư dân)
 
-> **Phạm vi bản tích hợp:** Giữ 8 US Sprint 1 (`US-001`..`005`, `US-015`..`017`), thêm 11 US Sprint 2 (`US-006`..`014`, `US-018`..`019`) và tra cứu tài chính của cư dân. Dùng 6 bảng tài chính/audit; mọi thu/hủy/phát hành có kiểm quyền, transaction, snapshot và audit. DB từng chạy schema 10 bảng của nhánh Nhật sẽ bị dừng migration để bảo toàn lịch sử; xem hướng dẫn bàn giao trước khi đổi môi trường.
-
-## Phạm vi hiện tại
-
-- **US-001:** Lưu, sửa nhanh tại chỗ (inline), xóa căn hộ trống và mở xem nhân khẩu trực tiếp theo từng căn hộ và diện tích (m²) tại màn hình Căn hộ, làm cơ sở lưu nhân khẩu (US-002) và tính phí dịch vụ/quản lý (US-008).
-- **US-002:** Lưu, sửa nhanh tại chỗ, xóa nhân khẩu nhập nhầm (kèm CCCD/CMND) và đổi chủ hộ có bước xác nhận rõ người cũ → người mới theo từng căn hộ.
-- **US-003:** Tìm hồ sơ hộ/nhân khẩu theo số phòng hoặc họ tên (hỗ trợ lọc theo căn hộ, trạng thái và tùy chọn tải lịch sử).
-- **US-004:** Ghi tình trạng tạm trú, tạm vắng, chuyển đi, chuyển đến theo ngày hiệu lực (cho phép để trống ngày kết thúc với trạng thái chưa biết thời điểm kết thúc; sự kiện tương lai hoặc quá khứ không ghi đè sai trạng thái hiện tại; tự động thu hồi quyền truy cập hộ cũ khi cư dân `"Chuyển đi"`).
-- **US-005:** Xuất file Excel danh sách nhân khẩu theo trạng thái cư trú hiện tại, đồng bộ với từ khóa tìm kiếm đang lọc.
-- **US-015:** Quản trị viên cấp, đặt lại mật khẩu tạm ngẫu nhiên (kèm thu hồi phiên cũ `token_version` và yêu cầu đổi mật khẩu lần đăng nhập kế tiếp) cho tài khoản thành viên BQT; hỗ trợ Cư dân tự đăng ký tài khoản chờ BQT phê duyệt và xem thông tin hộ gia đình của mình (che bảo mật CCCD của các thành viên khác từ API).
-- **US-016:** Đăng nhập bằng tài khoản được cấp (bắt buộc cấu hình `JWT_SECRET` khi khởi động server, khóa tạm 5 phút khi đăng nhập sai 5 lần liên tiếp chống brute-force); API và trang nghiệp vụ yêu cầu xác thực.
-- **US-017:** Thành viên cập nhật hồ sơ của mình và đổi mật khẩu sau khi xác minh mật khẩu hiện tại (tự động tăng `token_version` để thu hồi mọi token phiên cũ).
+- **Sprint 1 — Tài khoản, Căn hộ & Cư trú (`US-001`..`005`, `US-015`..`017`):** Quản lý căn hộ (`/apartments`, mặt cắt tòa nhà `BuildingVisualizer` tỷ lệ theo diện tích), hộ gia đình & nhân khẩu (kèm CCCD, đổi chủ hộ 1-click, cô lập `household_id` khi hộ cũ chuyển đi sang hộ mới), biến động cư trú 5 trạng thái theo ngày hiệu lực VN, xuất Excel nhân khẩu chống Formula Injection, tự đăng ký & duyệt tài khoản cư dân, đăng nhập JWT + khóa brute-force 5 phút + thu hồi `token_version`.
+- **Sprint 2 — Tài chính, Quỹ, Báo cáo, Phân quyền & Kiểm toán (`US-006`..`014`, `US-018`..`019`):** Cấu hình đơn giá phí dịch vụ/quản lý (`/fees-campaigns`) có mô phỏng trực tiếp & diff lịch sử; xem trước (`previewToken` HMAC) & phát hành/hủy-thay bảng thu định kỳ (`/billing`, Heatmap + danh sách + in lô giấy báo A4/A5); thu một phần/đủ phân bổ DV trước → QL sau với `idempotencyKey` + khóa `FOR UPDATE` + hủy `VOID` có lý do (`/payments`); đợt quỹ tự nguyện tách công nợ; báo cáo tổng hợp theo kỳ/tháng thực thu & xuất Excel 3 sheet (`/reports`); phân quyền 5 vai trò (`ADMIN`, `BQT`, `ACCOUNTANT`, `TREASURER`, `RESIDENT`, `/accounts`); nhật ký kiểm toán nguyên tử (`/audit-logs`); Cổng Cư dân (`/`, `/my-bills`, 6 API `/api/me/*`).
 
 ## Kiến trúc và công nghệ
 
@@ -61,27 +51,36 @@ Backend được chia theo luồng API và nghiệp vụ, không tổ chức the
 ```text
 backend/
   api/
-    routes/     Khai báo REST API endpoints
-    handlers/   Nhận request và trả response JSON
-  config/       Cấu hình database và migration
-  helpers/      Hàm dùng chung
-  middlewares/  Xác thực và phân quyền
-  repositories/ Truy vấn và ánh xạ dữ liệu MySQL
-  services/     Nghiệp vụ US-001–US-004 và US-015–US-017
-  validators/   Kiểm tra dữ liệu đầu vào
-  app.js        Khởi tạo Express và gắn routes
-  index.js      Migration và khởi động HTTP server
-  seed.js       Tạo tài khoản quản trị ban đầu
+    routes/       Khai báo REST API endpoints (S1 + S2)
+    handlers/     Nhận request và trả response JSON / XLSX
+  config/         Cấu hình MySQL pool (`database.js`) và migration 11 bảng (`sprint2Migration.js`)
+  helpers/        Hàm dùng chung, `financial.js`, `AppError.js`
+  middlewares/    Xác thực JWT, phân quyền 5 vai trò và `rateLimit.js`
+  observers/      `domainEventBus.js` (Observer Pattern)
+  repositories/   Truy vấn và ánh xạ dữ liệu MySQL
+  services/       Nghiệp vụ S1 + S2 (căn hộ, cư dân, đơn giá, bảng thu, thu tiền, quỹ, báo cáo, audit)
+  strategies/     Strategy tính phí & xuất báo cáo Excel (`feeCalculationStrategy.js`, `collectionReportExportStrategy.js`)
+  validators/     Kiểm tra dữ liệu đầu vào
+  tests/          Unit tests (`*.test.js`), HTTP integration (`*.integration.js`), MySQL DB & perf (`db/`)
+  app.js          Khởi tạo Express, security headers, CORS, `trust proxy`
+  index.js        Migration có `GET_LOCK` và khởi động HTTP server
+  seed.js         Khởi tạo tài khoản & dữ liệu mẫu
+shared/
+  businessDate.mjs  Ngày nghiệp vụ theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh`)
 frontend/
-  public/       Tài nguyên tĩnh, hiện có favicon.svg
+  public/         Tài nguyên tĩnh (`favicon.svg`)
   src/
-    contexts/   Trạng thái và hàm xác thực dùng chung
-    layouts/    Khung ứng dụng sau đăng nhập
-    pages/      Các màn hình
-    services/   Gọi API
-    styles/     CSS toàn cục
-    App.jsx     Khai báo route và quyền truy cập
-    main.jsx    Điểm khởi chạy React
+    components/   UI dùng chung (`BuildingVisualizer`, `BillPanel`, `ResidentBillingPanel`, `ThemeToggle`...)
+    contexts/     Trạng thái xác thực (`AuthContext`)
+    hooks/        `useFinancialQuery`, `useDebouncedValue`
+    layouts/      Khung ứng dụng & menu theo 5 vai trò
+    pages/        14 trang nghiệp vụ (13 routes)
+    services/     `api.js`, `billingRequests.mjs`
+    styles/       Hệ token CSS (Light/Dark + `@media print`)
+    utils/        Định dạng VND/ngày, helper tòa nhà & cư trú
+    App.jsx       Khai báo route và guard theo vai trò / `mustChangePassword`
+    main.jsx      Điểm khởi chạy React
+  tests/          Unit & UI tests (`*.test.mjs`)
 ```
 
 ## API hiện tại
@@ -95,10 +94,12 @@ Các API dùng JSON, ngoại trừ phản hồi xuất Excel là dữ liệu nh�
 | `POST` | `/api/auth/register-resident` | Công khai (có rate-limit) | `roomNumber`, `fullName`, `birthDate`, `username`, `password`; cư dân tự gửi yêu cầu tạo tài khoản (`PENDING`) sau khi khớp hồ sơ đang cư trú |
 | `GET` | `/api/auth/me` | Đã đăng nhập | Không có; trả user của token hiện tại |
 | `GET` | `/api/auth/residence` | RESIDENT | Không có; trả thông tin căn hộ, danh sách thành viên đang cư trú (che bảo mật CCCD thành viên khác) và lịch sử cư trú; chặn `403` nếu cư dân đã `"Chuyển đi"` |
-| `PATCH` | `/api/auth/profile` | ADMIN / BQT | `fullName`, `phone` |
+| `GET` | `/api/auth/building-map` | Đã đăng nhập | Danh sách sơ đồ căn hộ (`id`, `roomNumber`, `area`) cho `BuildingVisualizer` |
+| `PATCH` | `/api/auth/profile` | Nhân sự | `fullName`, `phone` |
 | `POST` | `/api/auth/password` | Đã đăng nhập | `currentPassword`, `newPassword`; đổi mật khẩu, thu hồi các token phiên cũ và cấp token mới |
-| `POST` | `/api/accounts` | ADMIN | `username`, `fullName`, `password` |
-| `GET` | `/api/accounts` | ADMIN | Không có; trả danh sách tài khoản BQT/ADMIN |
+| `POST` | `/api/accounts` | ADMIN | `username`, `fullName`, `password`, `role?` |
+| `GET` | `/api/accounts` | ADMIN | Trả danh sách tài khoản nhân sự |
+| `PATCH` | `/api/accounts/:id/role` | ADMIN | `role` (5 vai trò); đổi quyền & tăng `token_version` (US-018) |
 | `POST` | `/api/accounts/:id/reset-password` | ADMIN | Cấp mật khẩu tạm thời ngẫu nhiên, thu hồi phiên cũ, mở khóa tạm và bật cờ yêu cầu đổi mật khẩu |
 | `DELETE` | `/api/accounts/:id` | ADMIN | ID tài khoản nằm trên URL |
 | `GET` | `/api/resident-accounts/candidates` | ADMIN / BQT | Danh sách nhân khẩu đang cư trú chưa có tài khoản cư dân |
@@ -117,6 +118,17 @@ Các API dùng JSON, ngoại trừ phản hồi xuất Excel là dữ liệu nh�
 | `PUT` | `/api/residents/:id` | ADMIN / BQT | `fullName`, `birthDate`, `cccd`, `relationship`; sửa thông tin nhân khẩu hoặc chuyển quyền Chủ hộ (US-002) |
 | `DELETE` | `/api/residents/:id` | ADMIN / BQT | Xóa nhân khẩu nhập thừa (chặn xóa Chủ hộ nếu trong hộ vẫn còn thành viên khác) (US-002) |
 | `POST` | `/api/residents/:id/residency-events` | ADMIN / BQT | `status`, `startDate`, `endDate`; cập nhật trạng thái và lưu lịch sử (US-004) |
+| `GET` / `PUT` | `/api/fees/rates` | Nội bộ / ADMIN, ACCOUNTANT | Xem danh sách + `currentRate` / chốt phiên bản đơn giá mới (US-006) |
+| `POST` | `/api/billing-periods/preview`, `/generate` | ADMIN, ACCOUNTANT | Xem trước có `previewToken` & phát hành bảng thu kỳ `YYYY-MM` (US-008) |
+| `GET` | `/api/billing-periods/:period/bills`, `/notices`, `/api/bills/unpaid` | Nội bộ | Danh sách hóa đơn, tổng công nợ (`priorPeriodsDebt`) & in giấy báo lô (US-009, US-012) |
+| `POST` | `/api/bills/:billId/cancel`, `/replace` | ADMIN, ACCOUNTANT | Hủy / phát hành hóa đơn thay thế có `revision` (US-008) |
+| `POST` / `GET` | `/api/payments`, `/:id/void`, `/:id/receipt`, `/api/apartments/:id/payments` | ADMIN, TREASURER / Nội bộ | Thu phí có `idempotencyKey`, hủy `VOID`, biên lai & lịch sử căn (US-010, US-013) |
+| `GET` / `POST` / `PATCH` | `/api/campaigns`, `/:id/status`, `/api/contributions`, `/:id/void` | Nội bộ (theo ma trận quyền) | Quản lý đợt quỹ tự nguyện & ghi nhận/hủy đóng góp (US-007, US-011) |
+| `GET` | `/api/reports/collections`, `/export` | Nội bộ | Tổng hợp thu theo kỳ / tháng thực thu & xuất Excel 3 sheet (US-014) |
+| `GET` | `/api/audit-logs` | ADMIN | Nhật ký kiểm toán toàn hệ thống (US-019) |
+| `GET` | `/api/me/bills*`, `/api/me/payments/:id/receipt`, `/api/me/contributions*` | RESIDENT | Cổng Cư dân tra cứu chứng từ riêng hộ mình (chống IDOR) |
+
+Chi tiết hợp đồng REST API Sprint 2 xem tại [docs/api-contract-s2.md](01_Tai_lieu/api-contract-s2.md).
 
 Frontend gửi JWT trong header `Authorization: Bearer <token>` cho API cần đăng nhập. Backend luôn tự kiểm tra token và role; ẩn route ở frontend chỉ nhằm điều hướng giao diện, không thay thế kiểm tra quyền phía server.
 
@@ -152,7 +164,7 @@ Các lệnh dưới đây giả định terminal bắt đầu tại thư mục g
    | `DEBUG` | Bật/tắt log debug | `true` hoặc `false` |
    | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` | Thông tin ADMIN tạo bởi seed | `admin`, `admin123`, `Quản trị viên SE09` |
 
-   Mỗi thành viên dùng file `.env` riêng vì thông tin MySQL có thể khác nhau. Không commit hoặc gửi mật khẩu lên Git. Khi backend khởi động, migration tự tạo/cập nhật các bảng `users`, `apartments`, `households`, `residents` và `residency_events`; không cần tự tạo bảng bằng tay.
+   Mỗi thành viên dùng file `.env` riêng vì thông tin MySQL có thể khác nhau. Không commit hoặc gửi mật khẩu lên Git. Khi backend khởi động, `migrate()` dùng khóa `GET_LOCK('bluemoon_migrate')` tự tạo/cập nhật đầy đủ **11 bảng** (5 bảng Sprint 1 + 6 bảng Sprint 2); không cần tự tạo bảng bằng tay.
 
 3. Trong terminal thứ nhất, cài dependency, tạo tài khoản admin mẫu và chạy backend:
 
@@ -206,15 +218,21 @@ Chạy API integration tests:
 npm run test:e2e
 ```
 
-Bộ kiểm thử tự động (chạy ngày `28/11/2026`, nền commit `b065008` + working tree local) đạt **70/70 PASS** (`0 fail`, `0 skip`: `56` backend unit/functional tests + `8` backend HTTP integration tests + `6` frontend tests trong `tests/*.test.mjs`; `oxlint` `0 warnings, 0 errors`), bao phủ 8/8 User Stories của Sprint 1 (`US-001`..`005`, `US-015`..`017`), khóa `FOR UPDATE` khi xóa căn hộ trống, các quy tắc bảo mật `JWT_SECRET`, `token_version`, reset mật khẩu tạm, tính trạng thái cư trú hiệu lực theo ngày VN cho lọc API/Excel lẫn điều kiện ứng viên/đăng ký/cấp/duyệt/đăng nhập/xem hộ của cư dân và vòng đời bộ lọc/modal/form trên `ResidentsPage.jsx`. *(Lưu ý: các test validation không truy cập DB; các test có tương tác dữ liệu dùng mock DB và `residentsRefresh.test.mjs` chạy qua hook/effect harness, chưa thay thế kiểm thử MySQL thật và trình duyệt thật. Chi tiết xem tại [`docs/test-report-s1.md`](01_Tai_lieu/test-report-s1.md)).*
+Bộ kiểm thử tự động (chốt ngày `14/12/2026` trên nhánh `main`) đạt:
+- **Backend Unit (`npm test`):** **87/87 PASS**
+- **Backend HTTP Integration (`npm run test:e2e`):** **14/14 PASS**
+- **Backend MySQL 8 DB Suite (`npm run test:db`):** **27/27 PASS** (chạy trên MySQL 8.0.46 cô lập; cần `TEST_DB_*`)
+- **Frontend Lint & Tests (`npm run lint` & `npm test`):** **`oxlint` 0 errors / 0 warnings**, **32/32 PASS**, `vite build` sạch.
+
+Xem chi tiết kết quả kiểm thử và kịch bản demo đầy đủ Sprint 1 + Sprint 2 tại [docs/VALIDATION.md](01_Tai_lieu/VALIDATION.md) và [docs/demo-script-25-12.md](01_Tai_lieu/demo-script-25-12.md).
 
 Kiểm tra frontend:
 
 ```powershell
 cd frontend
 npm run lint
+npm test
 npm run build
-node --test tests/*.test.mjs
 ```
 
 `npm run build` tạo output production trong `frontend/dist/`; đây là file sinh tự động, không chỉnh sửa thủ công.

@@ -142,6 +142,7 @@ export default function HomePage() {
       );
       setSelectedFloorKey(parseFloorInfo(data.apartment.roomNumber).key);
       setSelectedRoom(data.apartment.roomNumber);
+      setShowAddForm(false);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -175,6 +176,14 @@ export default function HomePage() {
       setApartments((prev) =>
         prev.map((item) => (item.id === aptId ? data.apartment : item)),
       );
+      setResidentsList((prev) =>
+        prev.map((r) =>
+          Number(r.apartmentId) === Number(aptId)
+            ? { ...r, roomNumber: data.apartment.roomNumber }
+            : r,
+        ),
+      );
+      setSelectedFloorKey(parseFloorInfo(data.apartment.roomNumber).key);
       if (selectedRoom) setSelectedRoom(data.apartment.roomNumber);
     } catch (err) {
       setError(err.message);
@@ -352,7 +361,13 @@ export default function HomePage() {
               </button>
             </div>
             {canEdit && (
-              <button type="button" onClick={() => setShowAddForm(true)}>
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setShowAddForm(true);
+                }}
+              >
                 <Icon name="plus" size={16} />
                 <span>Thêm căn hộ</span>
               </button>

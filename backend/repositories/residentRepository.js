@@ -414,6 +414,7 @@ export async function createResident(input, actorId = null) {
         `SELECT id, head_resident_id
          FROM households
          WHERE apartment_id = ?
+           AND status = 'ACTIVE'
          FOR UPDATE`,
         [input.apartmentId],
       );
@@ -446,6 +447,7 @@ export async function createResident(input, actorId = null) {
         );
 
         let activeHead = null;
+        let activeMembers = [];
         if (householdResidents.length > 0) {
           const memberIds = householdResidents.map((r) => r.id);
           const placeholders = memberIds.map(() => "?").join(", ");
@@ -458,7 +460,7 @@ export async function createResident(input, actorId = null) {
              ORDER BY start_date DESC, id DESC`,
             memberIds,
           );
-          const activeMembers = householdResidents.filter(
+          activeMembers = householdResidents.filter(
             (r) =>
               resolveEffectiveResidencyStatus(
                 r,
@@ -483,13 +485,30 @@ export async function createResident(input, actorId = null) {
               value: { reason: "HOUSEHOLD_HEAD_EXISTS" },
             };
           }
-          await connection.query(
-            `UPDATE residents
-             SET relationship_to_head = 'Khác'
-             WHERE household_id = ?
-               AND relationship_to_head = 'Chủ hộ'`,
-            [householdId],
-          );
+          if (householdResidents.length > 0 && activeMembers.length === 0) {
+            // Tenant turnover: close vacant moved-out household and allocate a fresh household_id
+            // so prior tenant's bills, receipts, contributions and debt stay isolated.
+            await connection.query(
+              `UPDATE households
+               SET status = 'CLOSED', head_resident_id = NULL
+               WHERE id = ?`,
+              [householdId],
+            );
+            const [newHousehold] = await connection.query(
+              `INSERT INTO households (apartment_id, status)
+               VALUES (?, 'ACTIVE')`,
+              [input.apartmentId],
+            );
+            householdId = newHousehold.insertId;
+          } else {
+            await connection.query(
+              `UPDATE residents
+               SET relationship_to_head = 'Khác'
+               WHERE household_id = ?
+                 AND relationship_to_head = 'Chủ hộ'`,
+              [householdId],
+            );
+          }
         } else if (!activeHead && !hasRecordedHeadFallback) {
           return {
             __rollback: true,
@@ -550,16 +569,21 @@ export async function createResidencyEvent(residentId, event, userId) {
   const referenceDate = getBusinessDate();
   return withResidentTransaction(async (connection) => {
     const [residents] = await connection.query(
-      `SELECT id, household_id, current_status,
-              DATE_FORMAT(status_start_date, '%Y-%m-%d') AS status_start_date,
-              DATE_FORMAT(status_end_date, '%Y-%m-%d') AS status_end_date
-       FROM residents
-       WHERE id = ?
+      `SELECT r.id, r.household_id, r.current_status,
+              DATE_FORMAT(r.status_start_date, '%Y-%m-%d') AS status_start_date,
+              DATE_FORMAT(r.status_end_date, '%Y-%m-%d') AS status_end_date,
+              h.status AS household_status
+       FROM residents r
+       JOIN households h ON h.id = r.household_id
+       WHERE r.id = ?
        FOR UPDATE`,
       [residentId],
     );
     if (!residents[0]) {
       return { __rollback: true, value: null };
+    }
+    if (residents[0].household_status === "CLOSED") {
+      return { __rollback: true, value: { reason: "HOUSEHOLD_CLOSED" } };
     }
 
     const beforeEvents = await getResidencyEvents(residentId, connection);

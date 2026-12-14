@@ -82,16 +82,20 @@ export async function requireAuth(req, res, next) {
 
   if (user.role === "RESIDENT") {
     const residentId = Number(user.resident_id);
-    if (Number.isInteger(residentId) && residentId > 0) {
-      const statusMap = await getEffectiveResidencyStatuses([residentId]);
-      const effectiveStatus = statusMap.get(residentId);
-      if (!effectiveStatus || effectiveStatus === "Chuyển đi") {
-        return res.status(403).json({
-          success: false,
-          message:
-            "Nhân khẩu đã chuyển đi, quyền truy cập thông tin hộ gia đình cũ đã kết thúc.",
-        });
-      }
+    if (!Number.isInteger(residentId) || residentId <= 0) {
+      return res.status(403).json({
+        success: false,
+        message: "Tài khoản cư dân chưa gắn nhân khẩu hợp lệ.",
+      });
+    }
+    const statusMap = await getEffectiveResidencyStatuses([residentId]);
+    const effectiveStatus = statusMap.get(residentId);
+    if (!effectiveStatus || effectiveStatus === "Chuyển đi") {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Nhân khẩu đã chuyển đi, quyền truy cập thông tin hộ gia đình cũ đã kết thúc.",
+      });
     }
   }
 

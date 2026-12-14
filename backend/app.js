@@ -5,7 +5,12 @@ import { debug } from "./helpers/debug.js";
 
 const app = express();
 app.disable("x-powered-by");
-app.set("trust proxy", 1);
+const rawTrustHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || "1", 10);
+const trustProxyHops =
+  Number.isInteger(rawTrustHops) && rawTrustHops >= 0 && rawTrustHops <= 5
+    ? rawTrustHops
+    : 1;
+app.set("trust proxy", trustProxyHops);
 
 const extraOrigins = (process.env.CORS_ORIGIN || "")
   .split(",")

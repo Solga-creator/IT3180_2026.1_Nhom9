@@ -7,10 +7,12 @@ import {
   buildQuery,
   clearIntent,
   createIntent,
+  defaultIntentStorage,
   integerAmount,
   paymentAllocation,
   pendingKey,
   readIntent,
+  resolveBillingFocus,
   saveIntent,
   shouldClearPendingIntent,
 } from "../src/services/billingRequests.mjs";
@@ -341,5 +343,221 @@ test("Cross-role QA fixes: Chuyển đến badge, campaign date-aware badge, res
     contribSrc,
     /Chưa có đợt vận động nào đang mở và trong thời hạn nhận đóng góp hôm\s+nay\./,
     "ContributionForm must explain when no campaigns are active today",
+  );
+});
+
+test("Task 2 Billing focus: unissued room selection never falls back to another apartment's bill and respects active filters", () => {
+  const bill050 = { id: 10, roomNumberSnapshot: "050", status: "UNPAID" };
+  const bill101 = { id: 11, roomNumberSnapshot: "101", status: "PAID" };
+  const heatCells = [
+    { id: 10, roomNumber: "050", status: "UNPAID", bill: bill050 },
+    { id: 11, roomNumber: "101", status: "PAID", bill: bill101 },
+    { id: "apt:202", roomNumber: "202", status: "UNISSUED", bill: null },
+  ];
+
+  const unissued = resolveBillingFocus({
+    focusId: "apt:202",
+    heatBills: [bill050, bill101],
+    pageItems: [bill050, bill101],
+    heatCells,
+    hasFilter: false,
+  });
+  assert.equal(unissued.focusCell?.roomNumber, "202");
+  assert.equal(unissued.focusBill, null);
+
+  const filtered = resolveBillingFocus({
+    focusId: null,
+    heatBills: [bill050, bill101],
+    pageItems: [bill101],
+    heatCells,
+    hasFilter: true,
+  });
+  assert.equal(filtered.focusBill?.id, 11);
+  assert.equal(filtered.focusCell?.roomNumber, "101");
+
+  const emptyFilter = resolveBillingFocus({
+    focusId: null,
+    heatBills: [bill050, bill101],
+    pageItems: [],
+    heatCells,
+    hasFilter: true,
+  });
+  assert.equal(emptyFilter.focusBill, null);
+
+  // Final Review Fix #2: after generating bills, stale focusId "apt:202" must not strand right panel blank
+  const bill202 = { id: 12, roomNumberSnapshot: "202", status: "UNPAID" };
+  const afterGenerate = resolveBillingFocus({
+    focusId: "apt:202",
+    heatBills: [bill050, bill101, bill202],
+    pageItems: [bill050, bill101, bill202],
+    heatCells: [
+      { id: 10, roomNumber: "050", status: "UNPAID", bill: bill050 },
+      { id: 11, roomNumber: "101", status: "PAID", bill: bill101 },
+      { id: 12, roomNumber: "202", status: "UNPAID", bill: bill202 },
+    ],
+    hasFilter: false,
+  });
+  assert.ok(afterGenerate.focusBill !== null, "stale apt: focusId must not strand right panel blank after bills are generated");
+
+  const billingSrc = fs.readFileSync(
+    path.join(srcRoot, "pages/BillingAndDebtPage.jsx"),
+    "utf8",
+  );
+  assert.match(
+    billingSrc,
+    /if\s*\(prevPeriod\s*!==\s*p\)[\s\S]*?setFocusId\(null\)/,
+    "BillingAndDebtPage must reset focusId when period changes",
+  );
+  assert.match(
+    billingSrc,
+    /setPreview\(null\);[\s\S]*?setFocusId\(null\)/,
+    "BillingAndDebtPage must reset focusId after generating bills",
+  );
+});
+
+test("P1 Idempotency storage guard: saveIntent verifies persistence and payment/contribution forms abort when storage fails", () => {
+  const key = pendingKey(9, "payment");
+  const intent = createIntent(
+    { billId: 10, amount: 150000, paymentMethod: "CASH" },
+    () => "uuid-persist-check",
+  );
+
+  // 1. Storage throws on setItem -> returns false
+  const throwingStorage = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("QuotaExceededError");
+    },
+    removeItem: () => {},
+  };
+  assert.equal(saveIntent(throwingStorage, key, intent), false);
+
+  // 2. Storage silently drops writes -> read-back returns null -> returns false
+  const noopStorage = {
+    getItem: () => null,
+    setItem: () => {},
+    removeItem: () => {},
+  };
+  assert.equal(saveIntent(noopStorage, key, intent), false);
+
+  // 3. Working storage -> returns true
+  const okMap = new Map();
+  const workingStorage = {
+    getItem: (k) => (okMap.has(k) ? okMap.get(k) : null),
+    setItem: (k, v) => okMap.set(k, String(v)),
+    removeItem: (k) => okMap.delete(k),
+  };
+  assert.equal(saveIntent(workingStorage, key, intent), true);
+
+  // 4. defaultIntentStorage fallback: local fails, session works -> returns true
+  const sessionMap = new Map();
+  const fallbackStorage = defaultIntentStorage({
+    local: throwingStorage,
+    session: {
+      getItem: (k) => (sessionMap.has(k) ? sessionMap.get(k) : null),
+      setItem: (k, v) => sessionMap.set(k, String(v)),
+      removeItem: (k) => sessionMap.delete(k),
+    },
+  });
+  assert.equal(saveIntent(fallbackStorage, key, intent), true);
+  assert.equal(readIntent(fallbackStorage, key)?.payload.idempotencyKey, "uuid-persist-check");
+
+  // 5. defaultIntentStorage both fail -> returns false
+  const brokenBoth = defaultIntentStorage({
+    local: throwingStorage,
+    session: throwingStorage,
+  });
+  assert.equal(saveIntent(brokenBoth, key, intent), false);
+
+  // 6. FinancialUI & ContributionForm abort before api() when saveIntent returns false
+  const financialUiSrc = fs.readFileSync(
+    path.join(srcRoot, "components/billing/FinancialUI.jsx"),
+    "utf8",
+  );
+  const contribSrc = fs.readFileSync(
+    path.join(srcRoot, "components/billing/ContributionForm.jsx"),
+    "utf8",
+  );
+  assert.match(
+    financialUiSrc,
+    /if\s*\(\s*!saveIntent\(storage,\s*storageKey,\s*next\)\s*\)[\s\S]*?return;[\s\S]*?await\s+api\(["']\/api\/payments["']/,
+    "FinancialUI must abort before POST /api/payments when saveIntent fails",
+  );
+  assert.match(
+    contribSrc,
+    /if\s*\(\s*!saveIntent\(storage,\s*storageKey,\s*next\)\s*\)[\s\S]*?return;[\s\S]*?await\s+api\(["']\/api\/contributions["']/,
+    "ContributionForm must abort before POST /api/contributions when saveIntent fails",
+  );
+});
+
+test("P2 Filtered billing focus: selecting 101 then filtering to 202 (or empty) never keeps 101 in detail/action panel", () => {
+  const bill101 = { id: 101, roomNumberSnapshot: "101", status: "UNPAID" };
+  const bill202 = { id: 202, roomNumberSnapshot: "202", status: "UNPAID" };
+  const cell101 = { id: 101, roomNumber: "101", status: "UNPAID", bill: bill101 };
+  const cell202 = { id: 202, roomNumber: "202", status: "UNPAID", bill: bill202 };
+  const cell303 = { id: "apt:303", roomNumber: "303", status: "UNISSUED", bill: null };
+  const heatCells = [cell101, cell202, cell303];
+
+  // 1. Selected 101, then filtered to 202 (with filteredCells passed)
+  const filteredWithCells = resolveBillingFocus({
+    focusId: 101,
+    heatBills: [bill101, bill202],
+    pageItems: [bill202],
+    heatCells,
+    filteredCells: [cell202],
+    hasFilter: true,
+  });
+  assert.equal(filteredWithCells.focusBill?.id, 202);
+  assert.equal(filteredWithCells.focusCell?.roomNumber, "202");
+
+  // 2. Selected 101, then filtered to 202 (without filteredCells passed)
+  const filteredNoCellsArg = resolveBillingFocus({
+    focusId: 101,
+    heatBills: [bill101, bill202],
+    pageItems: [bill202],
+    heatCells,
+    hasFilter: true,
+  });
+  assert.equal(filteredNoCellsArg.focusBill?.id, 202);
+  assert.equal(filteredNoCellsArg.focusCell?.roomNumber, "202");
+
+  // 3. Selected 101, then filtered to empty result -> must clear both focusBill and focusCell
+  const filteredEmpty = resolveBillingFocus({
+    focusId: 101,
+    heatBills: [bill101, bill202],
+    pageItems: [],
+    heatCells,
+    filteredCells: [],
+    hasFilter: true,
+  });
+  assert.equal(filteredEmpty.focusBill, null);
+  assert.equal(filteredEmpty.focusCell, null);
+
+  // 4. Filter matches unissued room 303 and user clicks apt:303 -> focusCell is 303, focusBill is null
+  const filteredUnissued = resolveBillingFocus({
+    focusId: "apt:303",
+    heatBills: [bill101, bill202],
+    pageItems: [],
+    heatCells,
+    filteredCells: [cell303],
+    hasFilter: true,
+  });
+  assert.equal(filteredUnissued.focusBill, null);
+  assert.equal(filteredUnissued.focusCell?.roomNumber, "303");
+
+  // 5. BillingAndDebtPage resets focusId when search/status changes and passes filteredCells
+  const billingSrc = fs.readFileSync(
+    path.join(srcRoot, "pages/BillingAndDebtPage.jsx"),
+    "utf8",
+  );
+  assert.match(
+    billingSrc,
+    /function\s+filters\(values\)[\s\S]*?setFocusId\(null\)/,
+    "BillingAndDebtPage filters() must reset focusId when search/status/period changes",
+  );
+  assert.match(
+    billingSrc,
+    /resolveBillingFocus\(\{[\s\S]*?filteredCells/,
+    "BillingAndDebtPage must pass filteredCells to resolveBillingFocus",
   );
 });

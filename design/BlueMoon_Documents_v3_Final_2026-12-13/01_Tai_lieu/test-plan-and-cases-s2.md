@@ -48,7 +48,7 @@ Các quy ước v1.0 dùng cho dữ liệu mong đợi nằm tại mục 3.5–3
 
 | Mã TC | US / loại | Tình huống và dữ liệu | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
-| `FTC-S2-27` | `US-002`, `004`, `012` | Chuyển giao hộ A → B tách lịch sử & nợ | *Ngoài phạm vi v1.0 theo DEC-03 (28/11/2026)* | Out of Scope (v1.0) |
+| `FTC-S2-27` | `US-002`, `004`, `012` | Chuyển giao hộ A → B tách lịch sử & nợ *(đã bổ sung nâng cấp `households.status`/`active_apartment_id` ngày 14/12/2026)* | Hộ cũ `Chuyển đi` → thêm Chủ hộ mới cấp `household_id` mới; hộ mới không thấy chứng từ/nợ hộ cũ | Implemented (14/12) |
 | `FTC-S2-28` | `US-008` | Chặn phát hành mới cho kỳ quá khứ theo giờ VN (`period < tháng hiện tại`) | Trả `422`, không tạo hóa đơn bù kỳ cũ *(theo DEC-02)* | Planned |
 | `FTC-S2-29` | `US-004`, `008` | Hộ có thành viên tạm vắng; căn khác trống (không có hộ) | Không miễn phí chỉ vì tạm vắng; căn trống được bỏ qua | Planned |
 | `FTC-S2-30` | `US-001`, `006`, `008` | Sinh bù kỳ cũ bằng bảng lịch sử diện tích quá khứ | *Ngoài phạm vi v1.0 theo DEC-02 (28/11/2026); tính bất biến kỳ đã phát hành kiểm ở `FTC-S2-23`* | Out of Scope (v1.0) |
@@ -67,16 +67,20 @@ Các quy ước v1.0 dùng cho dữ liệu mong đợi nằm tại mục 3.5–3
 | `FTC-S2-43` | `US-008`, `014` | Mốc 00:00 Việt Nam, cuối tháng/năm; số tiền có phần lẻ sau nhân diện tích | Ngày/kỳ và tháng thực thu đúng; làm tròn từng khoản tới đồng, tổng không lệch | Planned |
 | `FTC-S2-44` | `US-012`, `014` | Áp dụng cùng bộ lọc ở bảng/thẻ/Excel; có hóa đơn và giao dịch hủy | Số liệu khớp; loại bản hủy khỏi tổng hợp, giữ trong lịch sử | Planned |
 | `FTC-S2-45` | `US-009` | In 10 giấy báo; chèn ID sai kỳ; xem biên lai VOIDED | Đúng snapshot và phân trang A4/A5; chặn ID sai; chứng từ hủy có dấu rõ | Planned |
+| `FTC-S2-46` | `UI / Print` | Bật Dark Mode (`ThemeToggle`), tải lại trang và bấm In / Lưu PDF giấy báo & biên lai | Dark Mode bền vững qua reload; `@media print` reset biến màu về nền trắng chữ đen rõ nét | Added (14/12) |
+| `FTC-S2-47` | `US-001`, `008`, `012` | Tỷ lệ diện tích mặt cắt tầng (`BuildingVisualizer`) & click ô căn hộ chưa phát hành trên Heatmap `/billing` | Căn hộ scale theo diện tích; nhấp ô chưa phát hành hiện trạng thái trống đúng phòng đó, không rơi sang hóa đơn phòng khác; deep-link `?search=`/`?status=` tự mở bộ lọc | Added (14/12) |
+| `FTC-S2-48` | `US-006`, `019` | Chuyển trang lịch sử đơn giá, nhập thử mô phỏng và xem diff giá trên `/audit-logs` | Thẻ *Hiện hành* luôn đọc `currentRate` (`effective_from <= hôm nay`), đồng hồ mô phỏng cập nhật trực tiếp theo giá gõ, `audit_logs` lưu `beforeData` để hiện chênh lệch giá, thẻ quỹ không tự sinh mục tiêu giả | Added (14/12) |
 
-Các ca FTC-S2-27 và FTC-S2-30 giữ ID để truy vết nhưng ngoài phạm vi: còn **43 ca chức năng trong phạm vi + 2 ca ngoài phạm vi**. Kết quả từng ca được quản lý tại báo cáo S2; trạng thái Planned trong bộ ca gốc không phải Pass.
+Tổng cộng **48 ca chức năng** (**47 ca trong phạm vi** đã triển khai + **1 ca `FTC-S2-30` ngoài phạm vi v1.0** theo `DEC-02`). Kết quả thực thi chốt tại [VALIDATION.md](VALIDATION.md) và [test-report-s2.md](test-report-s2.md).
 
 ## 4. Nghiệm thu tích hợp và vận hành
 
 | Mã TC | Phép kiểm tra | Bằng chứng yêu cầu | Trạng thái |
 |---|---|---|---|
-| `E2E-S2-01` | Database thật: tạo căn/hộ → phát hành hai kỳ bằng clock thử hợp lệ (không sinh bù quá khứ) → thu một phần → trả nợ cũ → hủy thu nhầm → đổi đại diện cùng hộ → cư dân/BQT tra cứu → Excel | Fixture riêng, tổng tiền đối chiếu trước/sau, request/response che dữ liệu nhạy cảm, ảnh UI và file Excel | Planned |
-| `OPS-S2-01` | Backup trước migration/nghiệm thu và restore ít nhất một lần sang DB thử riêng; chưa yêu cầu backup tự động/RPO/RTO | Đối chiếu số bản ghi, tổng phải thu/thu/nợ, quyền đăng nhập; ghi thời gian khôi phục, không chạy restore vào DB demo | Planned |
-| `PERF-S2-01` | 100 căn, 400 nhân khẩu, 6 kỳ, 1.000 khoản thu, 3 phiên; ít nhất 100 request sau warm-up | p95 tra cứu/thu dưới 2 giây; sinh kỳ/Excel dưới 10 giây; ghi máy, mạng, DB và dữ liệu đo; kiểm thêm hai người cùng thu một hóa đơn, không thu vượt | Planned |
-| `UX-S2-01` | Desktop và 390px, bàn phím, focus modal/Escape, mất mạng khi thu, giữ bộ lọc/vị trí sau lưu | Kịch bản thao tác, số bước và lỗi quan sát; không gửi trùng; có cách khôi phục/in lại | Planned |
+| `E2E-S2-01` | Database thật: tạo căn/hộ → phát hành hai kỳ bằng clock thử hợp lệ (không sinh bù quá khứ) → thu một phần → trả nợ cũ → hủy thu nhầm → đổi đại diện / chuyển giao hộ → cư dân/BQT tra cứu → Excel | Fixture riêng, tổng tiền đối chiếu trước/sau, request/response che dữ liệu nhạy cảm, ảnh UI và file Excel | PASS (`VALIDATION.md`) |
+| `OPS-S2-01` | Backup trước migration/nghiệm thu và restore ít nhất một lần sang DB thử riêng; chưa yêu cầu backup tự động/RPO/RTO | Đối chiếu số bản ghi, tổng phải thu/thu/nợ, quyền đăng nhập; ghi thời gian khôi phục, không chạy restore vào DB demo | PASS (`430,85 ms`) |
+| `PERF-S2-01` | 100 căn, 400 nhân khẩu, 6 kỳ, 1.000 khoản thu, 3 phiên; ít nhất 100 request sau warm-up | p95 tra cứu/thu dưới 2 giây; sinh kỳ/Excel dưới 10 giây; kiểm hai người cùng thu một hóa đơn | PASS (`p95 = 8,01 ms`) |
+| `UX-S2-01` | Kiểm đủ **14 trang** (Desktop + Mobile 390px): `.page-header`, `.row-pick`, thanh Quỹ `/reports`, Heatmap `/billing`, badge `VOIDED` Cư dân, lỗi trong modal, bàn phím/Escape, mất mạng khi thu | Bảng chấm 14 màn hình & `frontend/tests/*.test.mjs` (`32/32 PASS`) | PASS (Static/Unit + Smoke) |
+| `CLOUD-S2-01` | Môi trường Production thật (Vercel + Render + Cloud MySQL): truy cập HTTPS, `CORS_ORIGIN`, Render cold-start, `TRUST_PROXY_HOPS` rate-limit, CI-gated deploy khớp commit `main` | Checklist kiểm trực tiếp URL production sau khi push bản chốt `main` | Pending Deploy Check |
 
 Không dùng số lượng ca trong tài liệu làm số test đã chạy. Chỉ chuyển trạng thái sang Pass khi có kết quả thực thi; nếu quy ước nghiệp vụ đổi thì cập nhật cả thiết kế, fixture và kết quả mong đợi.

@@ -1398,6 +1398,206 @@ test("Sprint 2 — real isolated MySQL journey and regressions", async (t) => {
       assert.equal(filtered.totals.voluntaryCollected, 150000);
     },
   );
+  await t.test(
+    "Task 5 + Final Review DB verification: ON DELETE RESTRICT + active_apartment_id STORED, tenant turnover isolation, CLOSED household guard, priorPeriodsDebt scope & empty apartment delete",
+    async () => {
+      await setup();
+      // 1. Verify fk_households_apartment is RESTRICT and active_apartment_id is STORED generated column
+      const [[fkRow]] = await pool.query(
+        `SELECT DELETE_RULE AS deleteRule
+         FROM information_schema.referential_constraints
+         WHERE constraint_schema = DATABASE()
+           AND table_name = 'households'
+           AND constraint_name = 'fk_households_apartment'`,
+      );
+      assert.equal(fkRow?.deleteRule, "RESTRICT");
+
+      const [[genCol]] = await pool.query(
+        `SELECT EXTRA AS extra
+         FROM information_schema.columns
+         WHERE table_schema = DATABASE()
+           AND table_name = 'households'
+           AND column_name = 'active_apartment_id'`,
+      );
+      assert.match(String(genCol?.extra || ""), /STORED GENERATED/i);
+
+      // 2. Issue period p (room 050 owes 810,000, room 101 owes 1,215,000) & record voluntary contribution for room 050
+      const periodPGen = await generate(p);
+      const apt1Bill = periodPGen.bills.find((b) => b.apartmentId === 1);
+      const preTurnoverReplacePreview = await previewBills(
+        { period: p, replacesBillId: apt1Bill.id },
+        accountant,
+      );
+      const c = await campaign();
+      await recordContribution(
+        {
+          campaignId: c.id,
+          apartmentId: 1,
+          amount: 100000,
+          paymentMethod: "CASH",
+          payerName: "Nguyễn Văn An",
+          idempotencyKey: crypto.randomUUID(),
+        },
+        bqt,
+      );
+
+      // 3. Family A (resident 1, household 1) moves out -> add Family B (new Chủ hộ) in apartment 1
+      await updateResidencyStatus(
+        1,
+        { status: "Chuyển đi", startDate: today(), endDate: "" },
+        bqt.id,
+      );
+      const newHead = await addResident(
+        {
+          apartmentId: 1,
+          fullName: "Lê Gia Đình Mới",
+          birthDate: "1992-03-04",
+          relationship: "Chủ hộ",
+        },
+        bqt.id,
+      );
+      assert.notEqual(newHead.householdId, 1, "new tenant must get a fresh household_id");
+
+      // Verify old household is CLOSED and new household is ACTIVE
+      const [apt1Households] = await pool.query(
+        "SELECT id, status, active_apartment_id FROM households WHERE apartment_id = 1 ORDER BY id",
+      );
+      assert.equal(apt1Households.length, 2);
+      assert.equal(apt1Households[0].status, "CLOSED");
+      assert.equal(apt1Households[0].active_apartment_id, null);
+      assert.equal(apt1Households[1].status, "ACTIVE");
+      assert.equal(Number(apt1Households[1].active_apartment_id), 1);
+
+      // 4. Recording a residency event on moved-out resident 1 in CLOSED household 1 is rejected with 409
+      await assert.rejects(
+        updateResidencyStatus(
+          1,
+          { status: "Thường trú", startDate: today(), endDate: "" },
+          bqt.id,
+        ),
+        { statusCode: 409 },
+      );
+
+      // 5. New tenant resident account sees zero bills from prior tenant Family A
+      await pool.query(
+        "INSERT INTO users(id,username,full_name,password_hash,role,resident_id,account_status) VALUES(99,'newtenant','Lê Gia Đình Mới','hash','RESIDENT',?,'ACTIVE')",
+        [newHead.id],
+      );
+      const newTenantBills = await getResidentBills({ id: 99, role: "RESIDENT" }, {});
+      assert.equal(newTenantBills.items.length, 0);
+      assert.equal(newTenantBills.totals.totalDue, 0);
+      assert.equal(newTenantBills.totals.debtAmount, 0);
+
+      // 5b. Replacing closed Family A's unpaid bill MUST be rejected (409) and never transfer debt onto Family B
+      await assert.rejects(
+        previewBills({ period: p, replacesBillId: apt1Bill.id }, accountant),
+        { statusCode: 409 },
+      );
+      await assert.rejects(
+        replaceBill(
+          apt1Bill.id,
+          {
+            previewToken: preTurnoverReplacePreview.previewToken,
+            reason: "Thu thay hoa don cu sau doi ho",
+          },
+          accountant,
+        ),
+        { statusCode: 409 },
+      );
+      const [[stillIssuedOldBill]] = await pool.query(
+        "SELECT household_id, lifecycle_status FROM apartment_bills WHERE id = ?",
+        [apt1Bill.id],
+      );
+      assert.equal(Number(stillIssuedOldBill.household_id), 1);
+      assert.equal(stillIssuedOldBill.lifecycle_status, "ISSUED");
+      const newTenantBillsAfterReplaceAttempt = await getResidentBills(
+        { id: 99, role: "RESIDENT" },
+        {},
+      );
+      assert.equal(newTenantBillsAfterReplaceAttempt.items.length, 0);
+
+      // 6. priorPeriodsDebt in nextPeriod: new tenant's notice sees 0 prior debt (isolated from Family A),
+      // while building-level getBillingSummary(apartmentId=1) still counts Family A's unpaid 810,000 even when Family B pays nextPeriod in full
+      const nextP = nextPeriod();
+      const nextGen = await generate(nextP);
+      const apt1NextBill = nextGen.bills.find((b) => b.apartmentId === 1);
+      assert.equal(apt1NextBill.householdId, newHead.householdId);
+      const { notice: newTenantNotice } = await getBillNotice(apt1NextBill.id, {
+        id: 99,
+        role: "RESIDENT",
+      });
+      assert.equal(newTenantNotice.priorPeriodsDebt, 0);
+      await recordFeePayment(
+        {
+          billId: apt1NextBill.id,
+          amount: apt1NextBill.totalDue,
+          paymentMethod: "CASH",
+          payerName: "Lê Gia Đình Mới",
+          idempotencyKey: crypto.randomUUID(),
+        },
+        treasurer,
+      );
+      const unpaidSummary = await getBillingSummary(
+        nextP,
+        { unpaidOnly: "true", apartmentId: 1 },
+        accountant,
+      );
+      assert.equal(unpaidSummary.totals.currentPeriodDebt, 0);
+      assert.equal(unpaidSummary.totals.priorPeriodsDebt, 810000);
+
+      // 7. Deleting an empty apartment that has an empty household row still succeeds under ON DELETE RESTRICT
+      const tempApt = await saveApartment({ roomNumber: "TEMP99", area: 45 }, bqt);
+      await pool.query("INSERT INTO households(apartment_id, status) VALUES(?, 'ACTIVE')", [
+        tempApt.id,
+      ]);
+      const removed = await removeApartment(tempApt.id, bqt);
+      assert.equal(removed, "TEMP99");
+    },
+  );
+
+  await t.test(
+    "P2 Crash-safe FK migration: migrate() restores fk_households_apartment ON DELETE RESTRICT when missing and stays idempotent",
+    async () => {
+      await setup();
+      // Simulate an interrupted upgrade that stopped right after DROP FOREIGN KEY
+      await pool.query(
+        "ALTER TABLE households DROP FOREIGN KEY fk_households_apartment",
+      );
+      const [[beforeCount]] = await pool.query(
+        `SELECT COUNT(*) AS n
+         FROM information_schema.referential_constraints
+         WHERE constraint_schema = DATABASE()
+           AND table_name = 'households'
+           AND referenced_table_name = 'apartments'`,
+      );
+      assert.equal(Number(beforeCount.n), 0);
+
+      // Re-running migrate() must restore fk_households_apartment ON DELETE RESTRICT
+      await migrate();
+      const [restoredFks] = await pool.query(
+        `SELECT constraint_name AS constraintName, delete_rule AS deleteRule
+         FROM information_schema.referential_constraints
+         WHERE constraint_schema = DATABASE()
+           AND table_name = 'households'
+           AND referenced_table_name = 'apartments'`,
+      );
+      assert.equal(restoredFks.length, 1);
+      assert.equal(restoredFks[0].constraintName, "fk_households_apartment");
+      assert.equal(restoredFks[0].deleteRule, "RESTRICT");
+
+      // Second migrate() call remains idempotent with active_apartment_id intact
+      await migrate();
+      const [afterSecondMigrate] = await pool.query(
+        `SELECT constraint_name AS constraintName, delete_rule AS deleteRule
+         FROM information_schema.referential_constraints
+         WHERE constraint_schema = DATABASE()
+           AND table_name = 'households'
+           AND referenced_table_name = 'apartments'`,
+      );
+      assert.equal(afterSecondMigrate.length, 1);
+      assert.equal(afterSecondMigrate[0].deleteRule, "RESTRICT");
+    },
+  );
 });
 test.after(async () => {
   await pool.end();

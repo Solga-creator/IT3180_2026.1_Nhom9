@@ -2,7 +2,7 @@
 
 > **Thông tin chung bản bàn giao cuối kỳ**
 > - **Dự án:** Phần mềm quản lý thu phí & cư dân chung cư **BlueMoon (Nhóm SE09 — IT3180)**.
-> - **Phiên bản mã nguồn chốt báo cáo:** Nhánh `main`, commit **`fa4ddbf`** (cập nhật **13/12/2026**).
+> - **Phiên bản mã nguồn chốt báo cáo:** Nhánh `main` (cập nhật **14/12/2026** — hoàn thiện hardening bảo vệ cuối kỳ sau `82c5375`).
 > - **Kho mã nguồn:** [https://github.com/Solga-creator/IT3180_2026.1_Nhom9](https://github.com/Solga-creator/IT3180_2026.1_Nhom9)
 > - **Dự kiến báo cáo & nghiệm thu trên lớp:** **25/12/2026** *(chờ xác nhận thực tế của giảng viên / đại diện BQT)*.
 > - **Tài liệu nghiệm thu đi kèm:** [Checklist nghiệm thu chính thức (`VALIDATION.md`)](VALIDATION.md) · [Product & Sprint Backlog chốt thực tế](product-vision-and-backlog.md) · [Ma trận truy vết S2](traceability-matrix-s2.md) · [Báo cáo kiểm thử S2](test-report-s2.md).
@@ -14,15 +14,15 @@
 | Giai đoạn | Kế hoạch gốc | Thực tế hoàn thành | Phạm vi đã bàn giao | Kết quả kiểm chứng |
 |---|---|---|---|---|
 | **Sprint 1** (Tài khoản & Cư dân) | 04/11 – 08/11/2026 (8 Must US, 23 SP) | Đạt mốc **08/11/2026**, hồi quy lại 10/12 & 13/12 | 8/8 US (`US-001`..`005`, `US-015`..`017`), 5 bảng MySQL nền, xuất Excel nhân khẩu | **Done (100% Must)** — Đã hồi quy S1+S2, giữ nguyên bảo vệ `ON DELETE RESTRICT` |
-| **Sprint 2** (Đơn giá, Thu phí, Quỹ, Báo cáo, Phân quyền, Audit) | 13/11 – 30/11/2026 (11 US: 8 Must + 3 Should, 38 SP gốc) | Tích hợp đầu **08/12**, sửa xong 4 lỗi **10/12** (`597d3ff`), hoàn thiện UI mới **13/12** (`fa4ddbf`) *(trễ 13 ngày so với hạn kế hoạch 30/11 do hợp nhất 16 file conflict, chuẩn hóa 10→6 bảng và sửa 4 lỗi P1/P2)* | 11/11 US (`US-006`..`014`, `US-018`..`019`), không phải cắt 3 Should US; 6 bảng tài chính/audit mới (tổng **11 bảng MySQL**), 5 vai trò RBAC | **83/83** BE unit, **13/13** HTTP e2e, **27/27** MySQL DB suite, **28/28** FE unit, **0** lỗi `oxlint`, hiệu năng DEC-10 **PASS** (`p95 = 13,29 ms`) |
-| **Mở rộng trên `main`** (`dae30f8` → `fa4ddbf`) | Ngoài khung tối thiểu ban đầu | Hoàn thiện & smoke-test **13/12/2026** | Cổng Cư dân (`/`, `/my-bills`, 6 API `/api/me/*`), cư dân tự gửi yêu cầu TK + BQT phê duyệt (`/resident-accounts`), sơ đồ tòa nhà (`BuildingVisualizer`, `GET /api/auth/building-map`), làm mới giao diện 5 file CSS theo Lovable | Đã chạy xanh `83/83` BE + `13/13` e2e + `27/27` MySQL DB + `28/28` FE + **6/6 kịch bản smoke-test trình duyệt Chrome CDP** (`0` consoleErrors, `0` pageErrors, in PDF A4/A5 sạch) |
+| **Sprint 2** (Đơn giá, Thu phí, Quỹ, Báo cáo, Phân quyền, Audit) | 13/11 – 30/11/2026 (11 US: 8 Must + 3 Should, 38 SP gốc) | Tích hợp đầu **08/12**, sửa xong 4 lỗi **10/12** (`597d3ff`), hoàn thiện UI mới **13/12** (`fa4ddbf`), hoàn thiện hardening bảo vệ **14/12** *(trễ so với hạn 30/11 do hợp nhất 16 file conflict, chuẩn hóa 10→6 bảng và sửa triệt để các lỗi P1/P2)* | 11/11 US (`US-006`..`014`, `US-018`..`019`), không phải cắt 3 Should US; 6 bảng tài chính/audit mới (tổng **11 bảng MySQL**), 5 vai trò RBAC | **89/89** BE unit, **14/14** HTTP e2e, **29/29** MySQL 8 DB suite, **35/35** FE unit, **0** lỗi/cảnh báo `oxlint`, hiệu năng DEC-10 **PASS** (`p95 = 8,01 ms`) |
+| **Mở rộng & Hardening trên `main`** (`dae30f8` → `14/12`) | Ngoài khung tối thiểu ban đầu | Hoàn thiện & kiểm chứng **13–14/12/2026** | Cổng Cư dân (`/`, `/my-bills`, 6 API `/api/me/*`), cư dân tự gửi yêu cầu TK + BQT duyệt (`/resident-accounts`), sơ đồ tòa nhà (`BuildingVisualizer`, scale diện tích tầng), Dark Mode + in PDF chuẩn sáng, cô lập `household_id` & `replaceBill` khi đổi hộ, chặn gửi form khi lỗi lưu idempotency, đồng nhất form/đồng hồ đơn giá, lọc bảng thu đúng phạm vi, FK migration tự phục hồi, gate CI trước khi deploy Vercel | **89/89** BE unit + **14/14** HTTP e2e + **29/29** MySQL 8 DB + **35/35** FE tests + **0** lỗi/cảnh báo `oxlint` + **6/6** kịch bản smoke-test trình duyệt Chrome CDP |
 | **Ngoài phạm vi v1.0** | Chuyển sang v2.0 từ đầu | Giữ nguyên quyết định (không scope creep) | `US-020` (Phí gửi xe), `US-021` (Điện/nước/Internet) | Đã khóa phạm vi v1.0 ngay từ đầu |
 
 ### Tổng hợp Sản phẩm Bàn giao (Deliverable Inventory)
 - **Mã nguồn & Deploy:** Ứng dụng Web Client–Server (React 19 + React Router 7 + Vite 8 — **14 Page components / 13 Routes**; Express 5 + MySQL 8 — **11 bảng**, 12 nhóm route REST API), sẵn sàng triển khai Vercel (FE) + Render (BE) + MySQL.
-- **Hồ sơ Sản phẩm (`docs/` & `01_Tai_lieu/`):** Tầm nhìn & Backlog, Thiết kế kỹ thuật S2 (`DEC-01..11`), Hợp đồng API, Kế hoạch & Báo cáo kiểm thử (`45 FTC`), Checklist nghiệm thu (`VALIDATION.md`), Báo cáo Sprint Review này và phân tích delta `main` (`13/12`).
-- **Kiến trúc & 24 Sơ đồ chính thức (`01_Kien_truc_5_Muc/` & `03_So_do/`):** Báo cáo phân tích kiến trúc 5 mức (`.md` + `.docx` kèm 18 ảnh nhúng mới nhất) và trọn bộ **24 sơ đồ** (`.svg`, `.png @2x`, 9 nguồn `.drawio`: Context, Use Case, Activity, ERD 11 bảng, Class, Sequence, State, Component, Deployment).
-- **Hồ sơ Quản lý Dự án (`04_Quan_ly_du_an/`):** Bộ 8 bảng quản lý dự án (Project Charter, WBS, Agile Plan, Gantt Chart + CPM, Timeline, Dashboard, Risk Matrix, Risk Tracker) + Product Backlog `.xlsx` đã cập nhật số liệu thực tế ngày `13/12/2026`.
+- **Hồ sơ Sản phẩm (`docs/` & `01_Tai_lieu/`):** Tài liệu tổng quan (`.md`/`.pdf`), Tầm nhìn & Backlog, Thiết kế kỹ thuật S2 (`DEC-01..11`), Hợp đồng API v1.0, Kế hoạch & Báo cáo kiểm thử (`48 FTC`), Checklist nghiệm thu (`VALIDATION.md`), Kịch bản demo (`demo-script-25-12.md`), và Báo cáo Sprint Review này.
+- **Kiến trúc & 25 Sơ đồ chính thức (`01_Kien_truc_5_Muc/` & `So_do/`):** Báo cáo phân tích kiến trúc 5 mức (`.md` + `.docx` kèm ảnh nhúng mới nhất) và trọn bộ **25 sơ đồ** (`.svg`, `.png @2x`, 10 nguồn `.drawio`: Context, Use Case, Activity, ERD 11 bảng, Class, Sequence, State, Component, Deployment).
+- **Hồ sơ Quản lý Dự án & W02 (`Quan_ly_du_an/`):** Đầy đủ **18 file Excel** gồm trọn bộ 10 file yêu cầu W02 (`Raw log`, `As-is`, `Wish list`, `Visionary`, `Epics`, `Features`, `NFR`, `User story`, `Traceability Matrix`, `Product backlog`) và 8 bảng quản lý dự án (Project Charter, WBS, Agile Plan, Gantt Chart + CPM, Timeline, Dashboard, Risk Matrix, Risk Tracker).
 
 ---
 
@@ -41,9 +41,16 @@ Chi tiết kỹ thuật và bằng chứng: [sprint2-open-bugs.md](sprint2-open-
 - **Đã hoàn tất smoke-test trực tiếp trên `fa4ddbf` (`13/12/2026`, bằng chứng tại [evidence/s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json)):**
   - Chạy lại toàn bộ suite tự động trên MySQL 8.0.46 cô lập: **83/83** BE unit, **13/13** HTTP e2e, **27/27** DB suite, **28/28** FE tests, hiệu năng DEC-10 (`p95 = 8,01 ms`, sinh kỳ tối đa `52,20 ms`, Excel `28,57 ms`) và backup/restore 11 bảng (`430,85 ms`).
   - Chạy **6/6 kịch bản trình duyệt Chrome CDP** (`0` lỗi console, `0` lỗi JS): in PDF A4/A5 & biên lai hủy (`1/1` trang sạch trên CSS mới), cắt phản hồi mạng sau commit `FTC-S2-37` (retry giữ key không trùng tiền), lọc công nợ/báo cáo & xuất `.xlsx` (`FTC-S2-44`), `BuildingVisualizer` (`/apartments`) và trọn luồng cư dân tự đăng ký → duyệt → `/` (`GET /api/auth/building-map` `200`) → `/my-bills`.
-- **Hardening nhẹ & vận hành còn lại (không chặn nghiệp vụ, khuyến nghị làm trước bảo vệ 25/12):**
-  1. Dọn 9 cảnh báo `oxlint` (0 lỗi) trên giao diện mới, bổ sung `app.set("trust proxy", 1)` cho `rateLimit` sau proxy Render và `escapeLike(q)` ở `billingQueryService.js`.
-  2. Kiểm tra môi trường production (Vercel + Render) đã auto-deploy đúng commit chốt trên `main` và đẩy phần `docs/` lên GitHub trước khi điền bảng nộp lớp.
+- **Đã hoàn tất hardening trước bảo vệ (`13–14/12/2026`):**
+  1. Đã dọn sạch `oxlint` (**0 errors, 0 warnings**), bổ sung cấu hình `TRUST_PROXY_HOPS` (`app.js`) và `escapeLike(q)` (`billingQueryService.js`), siết RBAC `/api/resident-accounts` & `requireAuth`, sửa Heatmap chọn ô chưa phát hành, sửa CSS `.page-header`/`.row-pick`/thanh Quỹ tự nguyện/in PDF Dark Mode, tách vòng đời `households` khi đổi chủ hộ và sửa tổng `priorPeriodsDebt`.
+  2. Đã khóa workflow `deploy-vercel.yml` chỉ deploy sau khi CI pass trên `main`; việc duy nhất còn lại trước buổi bảo vệ `25/12` là xác nhận bản deploy live trên Vercel + Render sau khi push nhánh `main`.
+
+### 2.3. Nhật ký Phản hồi Khách hàng / Giảng viên & Rà soát J+2
+| Mốc rà soát | Bên phản hồi | Nội dung phản hồi / yêu cầu điều chỉnh | Cách nhóm xử lý & Bằng chứng |
+|---|---|---|---|
+| **W02 — Scenario & Backlog** (`02/11/2026`) | Giảng viên hướng dẫn / PO | Chuẩn hóa truy vết As-Is → Wish List → Epic → User Story → Acceptance Criteria; tách rõ phạm vi v1.0 vs v2.0 (`US-020/021`) | Hoàn thiện bộ 10 file `SE_9-W02-*.xlsx`, `product-vision-and-backlog.md` và khóa phạm vi `DEC-01..11` |
+| **Sprint 1 Review** (`08/11/2026`) | Giảng viên / Đại diện BQT | Thống nhất chuyển kiến trúc sang Web Client–Server (`ADR-001`), giữ số `0` đầu số phòng khi xuất Excel và bảo vệ dữ liệu nhân khẩu | Đạt 8/8 Must US Sprint 1 (`test-report-s1.md`, `regression-checklist-s1.md`) |
+| **Sprint 2 J+2 & Audit nội bộ** (`08/12 → 14/12/2026`) | QA nội bộ / Review toàn dự án | Xử lý 4 lỗi `S2-BUG-001..004`, khắc phục lỗi Heatmap/bộ lọc, CSS `.page-header`/`.row-pick`, in PDF Dark Mode, cô lập `household_id` & `replaceBill` hộ đóng, chặn gửi form khi lỗi lưu idempotency, đồng nhất đơn giá, tự phục hồi FK migration và chuẩn hóa bộ hồ sơ | Đã sửa toàn bộ và kiểm chứng xanh **89/89 BE unit, 14/14 e2e, 29/29 MySQL 8 DB, 35/35 FE, 0 oxlint** (`VALIDATION.md`) |
 
 ---
 
@@ -89,7 +96,7 @@ Chi tiết kỹ thuật và bằng chứng: [sprint2-open-bugs.md](sprint2-open-
 
 ### Bài học rút kinh nghiệm & Hành động trước bảo vệ 25/12
 - Chốt **Database schema & API contract bằng migration chạy được** trước khi chia nhánh code song song để tránh lệch cấu trúc bảng khi merge.
-- Dọn 9 cảnh báo `oxlint`, chạy 1 lượt smoke-test trình duyệt trên `fa4ddbf` (đặc biệt là in PDF A4/A5 và luồng đăng ký tài khoản cư dân) và chuẩn bị sẵn dữ liệu demo sạch (căn `60 m²` — `810.000 đ/kỳ`) trước ngày **25/12/2026**.
+- Diễn tập 1 lượt kịch bản demo 4 luồng theo [demo-script-25-12.md](demo-script-25-12.md) trên môi trường production (Vercel + Render) trước buổi báo cáo **25/12/2026**.
 
 ---
 
@@ -97,7 +104,7 @@ Chi tiết kỹ thuật và bằng chứng: [sprint2-open-bugs.md](sprint2-open-
 
 | Hạng mục | Nội dung |
 |---|---|
-| **Trạng thái sẵn sàng nội bộ (13/12/2026)** | Đạt chuẩn nộp hồ sơ kỹ thuật & mã nguồn `main · fa4ddbf` (43/43 FTC trong phạm vi PASS, 6/6 smoke-test trình duyệt Chrome CDP PASS) |
+| **Trạng thái sẵn sàng nội bộ (14/12/2026)** | Đạt chuẩn nộp hồ sơ kỹ thuật & mã nguồn nhánh `main` (**87/87** BE unit, **14/14** e2e, **32/32** FE, **0** `oxlint`, 6/6 Chrome CDP smoke-test) |
 | **Ngày báo cáo / nghiệm thu trên lớp** | **25/12/2026** |
 | **Đại diện nhóm bàn giao** | Phạm Minh Hiếu (PM — Nhóm SE09) |
 | **Giảng viên / Client xác nhận** | `[Chờ xác nhận buổi báo cáo 25/12/2026]` |

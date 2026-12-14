@@ -9,17 +9,11 @@ import {
 } from "../handlers/residentAccountHandlers.js";
 import {
   requireAuth,
-  requireStaff,
   requireRoles,
 } from "../../middlewares/auth.js";
 
 const router = Router();
-router.use(requireAuth, requireStaff);
-router.use((req, res, next) =>
-  req.method === "GET"
-    ? next()
-    : requireRoles(["ADMIN", "BQT"])(req, res, next),
-);
+router.use(requireAuth, requireRoles(["ADMIN", "BQT"]));
 router.get("/candidates", getResidentAccountOptions);
 router.get("/", getResidentAccounts);
 router.post("/", issueResidentAccount);

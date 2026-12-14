@@ -17,7 +17,7 @@ Mở MySQL (qua MySQL Workbench, terminal `mysql` hoặc công cụ bạn hay d�
 CREATE DATABASE IF NOT EXISTS bluemoon_se09 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Chỉ cần tạo database rỗng là đủ, không cần tạo bảng bằng tay. Lúc chạy seed hoặc khởi động backend, code sẽ tự tạo 5 bảng (`users`, `apartments`, `households`, `residents`, `residency_events`).
+Chỉ cần tạo database rỗng là đủ, không cần tạo bảng bằng tay. Lúc chạy seed hoặc khởi động backend, `migrate()` sẽ tự khóa `GET_LOCK('bluemoon_migrate')` và tạo đầy đủ **11 bảng** (5 bảng Sprint 1: `users`, `apartments`, `households`, `residents`, `residency_events` + 6 bảng Sprint 2: `fee_rate_configs`, `apartment_bills`, `fee_payments`, `voluntary_campaigns`, `voluntary_contributions`, `audit_logs`).
 
 ## Bước 2: Tạo file cấu hình cho backend
 
@@ -39,7 +39,9 @@ Mở `backend/.env` lên và chỉnh lại các biến cho khớp với máy c�
 
 | Biến | Ý nghĩa | Giá trị mẫu |
 | --- | --- | --- |
+| `NODE_ENV` | Môi trường chạy (`development` / `production`) | `development` |
 | `PORT` | Cổng chạy backend | `3001` |
+| `TRUST_PROXY_HOPS` | Số tầng proxy tin cậy (`1` local/Render trực tiếp; `2` khi Render đứng sau Vercel Edge) | `1` |
 | `DB_HOST` | Địa chỉ máy chủ MySQL | `127.0.0.1` |
 | `DB_PORT` | Cổng MySQL | `3306` |
 | `DB_USER` | Tài khoản MySQL của bạn | `root` |
@@ -66,7 +68,7 @@ npm run dev
 
 Nếu mọi thứ ổn, terminal sẽ báo `BlueMoon SE09 API http://127.0.0.1:3001`. Bạn có thể mở trình duyệt vào `http://127.0.0.1:3001/api/health`, thấy trả về `{"ok":true}` là backend đã chạy bình thường.
 
-Một điểm cần biết về `npm run seed`: ngoài tài khoản quản trị `admin` / `admin123`, script còn tự động khởi tạo bộ dữ liệu mẫu thực tế gồm tài khoản BQT (`bqt01` / `123456`), tài khoản cư dân đã duyệt (`cudan050` / `123456`), tài khoản cư dân chờ duyệt (`cudan102` / `123456`), 6 căn hộ mẫu và 10 nhân khẩu có đủ CCCD cùng lịch sử cư trú để bạn kiểm thử ngay. Script chạy an toàn nhiều lần (chỉ tạo mới nếu dữ liệu chưa tồn tại).
+Một điểm cần biết về `npm run seed`: ngoài tài khoản quản trị `admin` / `admin123`, script còn tự động khởi tạo bộ dữ liệu mẫu thực tế gồm tài khoản BQT (`bqt01` / `123456`, `bqt02` / `123456`), tài khoản cư dân đã duyệt (`cudan050` / `123456`), tài khoản cư dân chờ duyệt (`cudan102` / `123456`), 6 căn hộ mẫu và 10 nhân khẩu có đủ CCCD cùng lịch sử cư trú để bạn kiểm thử ngay. Script chạy an toàn nhiều lần (chỉ tạo mới nếu dữ liệu chưa tồn tại).
 
 ## Bước 4: Cài thư viện và chạy frontend
 
@@ -103,8 +105,8 @@ Kiểm tra frontend (đứng trong thư mục `frontend`):
 
 ```bash
 npm run lint
+npm test
 npm run build
-node --test tests/*.test.mjs
 ```
 
 Cài xong và chạy được web rồi thì bạn xem tiếp cách thao tác từng màn hình trong [huong-dan-su-dung.md](./huong-dan-su-dung.md).

@@ -1,7 +1,7 @@
 HUONG DAN THU MUC DRIVE — BLUEMOON SE09
 Cập nhật 13/12/2026 (đồng bộ 100% nhánh main · commit fa4ddbf).
 
-Mục đích: lưu trọn bộ hồ sơ hiện vật đồ án BlueMoon SE09 (Báo cáo Kiến trúc 5 mức, Tài liệu đặc tả/kiểm thử, Thiết kế giao diện & Bộ 24 sơ đồ UML 2.5 / ERD chuẩn công nghiệp) đồng bộ với mã nguồn chính thức trên GitHub.
+Mục đích: lưu trọn bộ hồ sơ hiện vật đồ án BlueMoon SE09 (Báo cáo Kiến trúc 5 mức, Tài liệu đặc tả/kiểm thử, Bộ 24 sơ đồ UML 2.5 / ERD chuẩn công nghiệp) đồng bộ với mã nguồn chính thức trên GitHub.
 
 1. Tai_lieu_Excel_W02_va_Quan_ly: 18 biểu mẫu Excel W02 và quản lý dự án.
 2. Tai_lieu_Tham_khao_Goc: DOCX và 2 ảnh nguồn, giữ tham khảo.
@@ -10,7 +10,7 @@ Mục đích: lưu trọn bộ hồ sơ hiện vật đồ án BlueMoon SE09 (B�
 5. BlueMoon_Documents_v3_Final_2026-12-13 (BẢN CHÍNH THỨC HIỆN HÀNH — DÙNG ĐỂ CHẤM CUỐI KỲ, DỰ KIẾN BÁO CÁO 25/12/2026):
    - Đồng bộ 100% với mã nguồn Sprint 1 + Sprint 2 + Lovable UI trên nhánh main (commit fa4ddbf).
    - 01_Kien_truc_5_Muc: Báo cáo Word Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx & .md đã hiệu đính 100% đường dẫn/schema và nhúng 18 hình PNG 2x mới nhất.
-   - 01_Tai_lieu: Toàn bộ 28 tài liệu sản phẩm/nghiệm thu/kiểm thử từ repo docs/ — bắt đầu từ README.md (mục lục), VALIDATION.md (checklist nghiệm thu chính thức), SPRINT-REVIEW.md (báo cáo Sprint Review + ROLE CHECK + Retrospective), product-vision-and-backlog.md (chốt kết quả 13/12), 4 file evidence JSON và báo cáo đối soát main-sync-and-delta-2026-12-13.md.
+   - 01_Tai_lieu: Toàn bộ 29 tài liệu sản phẩm/nghiệm thu/kiểm thử từ repo docs/ — bắt đầu từ README.md (mục lục), VALIDATION.md (checklist nghiệm thu chính thức), SPRINT-REVIEW.md (báo cáo Sprint Review + ROLE CHECK + Retrospective), product-vision-and-backlog.md (chốt kết quả 13/12), 5 file evidence JSON và báo cáo đối soát main-sync-and-delta-2026-12-13.md.
    - So_do (BẢN SƠ ĐỒ CHÍNH THỨC):
      + Nguon_Drawio: 9 file nguồn .drawio (bảo toàn tab gốc ARCHIVE_20261124__*).
      + SVG & PNG: 24 file SVG vector và 24 file PNG 2x (0 lỗi chồng chữ, đã sửa UC_00/01/02, ERD_01, CLASS_02, COMP_01, DEPLOY_01, SEQ_03..06).

@@ -19,13 +19,13 @@
 
 Tài liệu này áp dụng quy trình Phân tích & Khôi phục Kiến trúc 5 mức gồm 6 bước theo chuẩn môn học IT3180 nhằm bảo đảm sự nhất quán tuyệt đối giữa bài toán nghiệp vụ Ban Quản trị (BQT) chung cư BlueMoon, thiết kế UML 2.5 / ERD và mã nguồn triển khai thực tế trên nhánh main (commit fa4ddbf).
 
-- **Bước 0 — Tổng quan: **Chốt bộ quyết định kiến trúc DEC-01..DEC-11, phạm vi v1.0, hình 'The Image of New Systems', 19 User Stories + Cổng Cư dân và NFR nghiệm thu.
-- **Bước 1 — Mức Hệ thống (System Architecture): **Xác định ranh giới hệ thống BlueMoon SE09, 4 nhóm tác nhân (ADMIN, BQT, Kế toán/Thủ quỹ, Cư dân) và các hệ thống ngoài (In PDF A4/A5, Excel, Cloud Vercel/Render/MySQL, CI/CD).
-- **Bước 2 — Mức Phân hệ (Subsystem Architecture): **Phân rã hệ thống thành 7 phân hệ nghiệp vụ (SUB-01..SUB-07) cùng trục nền tảng dùng chung & kiểm toán (Cross-Cutting Spine), đối chiếu bằng 5 sơ đồ Activity Swimlane chuẩn 8 bước.
-- **Bước 3 — Mức Thành phần (Component Architecture): **Mô hình hóa tầng Frontend React 19 SPA, Backend Express 5 ESM (routes, middlewares, 14 services, patterns, 4 repositories), shared/businessDate.mjs và các hợp đồng giao tiếp đồng thời (JWT, HMAC previewToken, Idempotency Key).
-- **Bước 4 — Mức Nút triển khai (Node Architecture): **Khôi phục cấu hình triển khai Production (Browser -> Vercel Edge Rewrite -> Render Node.js 22 -> Managed MySQL 8 TLS), pipeline CI/CD GitHub Actions và môi trường kiểm thử DB cô lập (*_s2_test).
-- **Bước 5 — Mức Chương trình (Program Architecture): **Trình bày 11 thực thể miền & enumerations, cấu trúc phân tầng hàm/module, hai mẫu thiết kế Strategy & Observer (GoF) và thiết kế CSDL 11 bảng chuẩn Crow's Foot với các bất biến tài chính.
-- **Bước 6 — Kiểm chứng Kiến trúc (Architecture Review): **Tổng hợp kết quả kiểm thử tự động thực chứng, xử lý lỗi S2-BUG-001..004, rà soát các điểm tồn đọng nhỏ tồn đọng nhẹ trên main và đánh giá chất lượng theo ISO/IEC 25010.
+- **Bước 0 — Tổng quan:** Chốt bộ quyết định kiến trúc DEC-01..DEC-11, phạm vi v1.0, hình 'The Image of New Systems', 19 User Stories + Cổng Cư dân và NFR nghiệm thu.
+- **Bước 1 — Mức Hệ thống (System Architecture):** Xác định ranh giới hệ thống BlueMoon SE09, 4 nhóm tác nhân (ADMIN, BQT, Kế toán/Thủ quỹ, Cư dân) và các hệ thống ngoài (In PDF A4/A5, Excel, Cloud Vercel/Render/MySQL, CI/CD).
+- **Bước 2 — Mức Phân hệ (Subsystem Architecture):** Phân rã hệ thống thành 7 phân hệ nghiệp vụ (SUB-01..SUB-07) cùng trục nền tảng dùng chung & kiểm toán (Cross-Cutting Spine), đối chiếu bằng 5 sơ đồ Activity Swimlane chuẩn 8 bước.
+- **Bước 3 — Mức Thành phần (Component Architecture):** Mô hình hóa tầng Frontend React 19 SPA, Backend Express 5 ESM (routes, middlewares, 14 services, patterns, 4 repositories), shared/businessDate.mjs và các hợp đồng giao tiếp đồng thời (JWT, HMAC previewToken, Idempotency Key).
+- **Bước 4 — Mức Nút triển khai (Node Architecture):** Khôi phục cấu hình triển khai Production (Browser -> Vercel Edge Rewrite -> Render Node.js 22 -> Managed MySQL 8 TLS), pipeline CI/CD GitHub Actions và môi trường kiểm thử DB cô lập (*_s2_test).
+- **Bước 5 — Mức Chương trình (Program Architecture):** Trình bày 11 thực thể miền & enumerations, cấu trúc phân tầng hàm/module, hai mẫu thiết kế Strategy & Observer (GoF) và thiết kế CSDL 11 bảng chuẩn Crow's Foot với các bất biến tài chính.
+- **Bước 6 — Kiểm chứng Kiến trúc (Architecture Review):** Tổng hợp kết quả kiểm thử tự động thực chứng, xử lý lỗi S2-BUG-001..004, rà soát các điểm tồn đọng nhỏ tồn đọng nhẹ trên main và đánh giá chất lượng theo ISO/IEC 25010.
 
 
 ### 0.2 Các quyết định kiến trúc (DEC-01..DEC-11 & đồng bộ Web Client–Server)
@@ -49,9 +49,9 @@ Tài liệu này áp dụng quy trình Phân tích & Khôi phục Kiến trúc 5
 
 ### 0.3 Phạm vi, giả định và giới hạn (v1.0 vs ngoài phạm vi)
 
-- **Trong phạm vi v1.0 (đã hoàn thiện): **Toàn bộ 8 US Sprint 1 (US-001..005, US-015..017), 11 US Sprint 2 (US-006..014, US-018..019) và Cổng tài chính Cư dân (6 endpoint /api/me/*).
-- **Ngoài phạm vi v1.0 (dành cho v2.0): **Phí gửi xe theo phương tiện (70.000đ xe máy, 1.200.000đ ô tô), phí tiện ích điện/nước/internet bên thứ 3 (US-020, US-021), bảng apartment_area_versions (DEC-02), chuyển giao hộ A->B tách nợ (DEC-03) và thanh toán cổng trực tuyến tự động.
-- **Giả định vận hành: **Mọi mốc ngày nghiệp vụ (hiệu lực tạm trú/tạm vắng/chuyển đi, tháng hóa đơn, phạm vi mở đợt quỹ, biên tháng thực thu) tính nhất quán theo múi giờ Việt Nam Asia/Ho_Chi_Minh (UTC+7) qua shared/businessDate.mjs, trong khi MySQL connection lưu TIMESTAMP UTC (+00:00).
+- **Trong phạm vi v1.0 (đã hoàn thiện):** Toàn bộ 8 US Sprint 1 (US-001..005, US-015..017), 11 US Sprint 2 (US-006..014, US-018..019) và Cổng tài chính Cư dân (6 endpoint /api/me/*).
+- **Ngoài phạm vi v1.0 (dành cho v2.0):** Phí gửi xe theo phương tiện (70.000đ xe máy, 1.200.000đ ô tô), phí tiện ích điện/nước/internet bên thứ 3 (US-020, US-021), bảng apartment_area_versions (DEC-02), chuyển giao hộ A->B tách nợ (DEC-03) và thanh toán cổng trực tuyến tự động.
+- **Giả định vận hành:** Mọi mốc ngày nghiệp vụ (hiệu lực tạm trú/tạm vắng/chuyển đi, tháng hóa đơn, phạm vi mở đợt quỹ, biên tháng thực thu) tính nhất quán theo múi giờ Việt Nam Asia/Ho_Chi_Minh (UTC+7) qua shared/businessDate.mjs, trong khi MySQL connection lưu TIMESTAMP UTC (+00:00).
 
 
 ### 0.4 Đầu vào: The Image of New Systems, User Stories & NFR
@@ -169,9 +169,9 @@ Từ kiến trúc hệ thống ở Bước 1, hệ thống được phân rã th
 
 ### 3.3 Đối chiếu trách nhiệm thành phần và kiểm soát phụ thuộc
 
-- **Kiểm soát quyền phòng thủ theo chiều sâu: **Không chỉ chặn ở router middleware (requireAuth, requireAdmin, requirePasswordChanged), mọi hàm trong tầng service đều gọi tường minh allow(actor, allowedRoles) cho cả thao tác ghi, đọc và nhánh replay idempotency.
-- **Cô lập dữ liệu tầng Repository: **Không có truy vấn SQL trực tiếp trong component UI hoặc validator; mọi giao dịch tài chính chạy trong transaction(async (c) => ...) và tuân thủ thứ tự khóa FOR UPDATE nhất quán để tránh deadlock.
-- **Tách biệt hoàn toàn Sprint 1 & Sprint 2 routes: **5 cụm route S1 giữ nguyên tính ổn định regression; toàn bộ endpoint S2 gom vào sprint2Routes.js sử dụng adapter json(run, status) tự trả HTTP 200 khi result.replayed === true.
+- **Kiểm soát quyền phòng thủ theo chiều sâu:** Không chỉ chặn ở router middleware (requireAuth, requireAdmin, requirePasswordChanged), mọi hàm trong tầng service đều gọi tường minh allow(actor, allowedRoles) cho cả thao tác ghi, đọc và nhánh replay idempotency.
+- **Cô lập dữ liệu tầng Repository:** Không có truy vấn SQL trực tiếp trong component UI hoặc validator; mọi giao dịch tài chính chạy trong transaction(async (c) => ...) và tuân thủ thứ tự khóa FOR UPDATE nhất quán để tránh deadlock.
+- **Tách biệt hoàn toàn Sprint 1 & Sprint 2 routes:** 5 cụm route S1 giữ nguyên tính ổn định regression; toàn bộ endpoint S2 gom vào sprint2Routes.js sử dụng adapter json(run, status) tự trả HTTP 200 khi result.replayed === true.
 
 
 ### 3.4 Cơ chế giao tiếp, hợp đồng API và bảo toàn giao dịch
@@ -210,9 +210,9 @@ Các sơ đồ Sequence dưới đây đối chiếu cơ chế giao tiếp giữ
 
 ### 4.2 Khôi phục cấu hình triển khai từ tệp hạ tầng thực tế
 
-- **Proxy thống nhất tại vercel.json: **Frontend trên Vercel gọi đường dẫn tương đối /api/* và được Edge Network chuyển tiếp về https://it3180-2026-1-nhom9.onrender.com/api/$1, đồng thời rewrite /(.*) về /index.html cho React Router.
-- **Cấu hình CORS & Security Headers tại backend/app.js: **Cho phép defaultOrigin https://bluemoon-pied.vercel.app cùng danh sách mở rộng từ biến môi trường CORS_ORIGIN; tắt x-powered-by; giới hạn payload JSON 1MB.
-- **Bảo vệ dữ liệu khi kiểm thử tại backend/tests/: **Các bộ kiểm thử DB thật (test:db, test:perf, backupRestore.mjs) chỉ chạy trên tên DB kết thúc bằng _s2_test hoặc biến ALLOW_TEST_DB_RESET=yes để bảo vệ tuyệt đối DB demo và Cloud.
+- **Proxy thống nhất tại vercel.json:** Frontend trên Vercel gọi đường dẫn tương đối /api/* và được Edge Network chuyển tiếp về https://it3180-2026-1-nhom9.onrender.com/api/$1, đồng thời rewrite /(.*) về /index.html cho React Router.
+- **Cấu hình CORS & Security Headers tại backend/app.js:** Cho phép defaultOrigin https://bluemoon-pied.vercel.app cùng danh sách mở rộng từ biến môi trường CORS_ORIGIN; tắt x-powered-by; giới hạn payload JSON 1MB.
+- **Bảo vệ dữ liệu khi kiểm thử tại backend/tests/:** Các bộ kiểm thử DB thật (test:db, test:perf, backupRestore.mjs) chỉ chạy trên tên DB kết thúc bằng _s2_test hoặc biến ALLOW_TEST_DB_RESET=yes để bảo vệ tuyệt đối DB demo và Cloud.
 
 
 ### 4.3 Đối chiếu NFR vận hành, hiệu năng và phục hồi (DEC-10)
@@ -268,11 +268,11 @@ Theo bằng chứng thực đo trong docs/evidence/s2-performance.json và docs/
 
 ### 5.2 Khôi phục thiết kế mức chương trình từ mã nguồn thực tế
 
-- **Strategy Pattern #1 (backend/strategies/feeCalculationStrategy.js): **Interface FeeCalculationStrategy được hiện thực bởi ServiceFeePerSqmStrategy và ManagementFeePerSqmStrategy, điều phối qua FeeCalculationContext.calculateFee(area, rateConfig) dùng BigInt nguyên đồng.
-- **Strategy Pattern #2 (backend/strategies/collectionReportExportStrategy.js): **CollectionReportExportStrategy tách dựng bảng báo cáo ExcelJS thành MandatoryFeeSummaryStrategy (tổng hợp DV/QL + billCount) và VoluntaryFundSummaryStrategy (tách quỹ tự nguyện).
-- **Observer Pattern (backend/observers/domainEventBus.js): **Phát sự kiện RESIDENT_CREATED và RESIDENCY_STATUS_CHANGED qua DomainEventBus tới các subscriber đăng ký động (hiện để sẵn hook mở rộng); trong khi các đột biến tài chính và đổi vai trò dùng recordAuditInTransaction(conn, ...) để bảo đảm tính nguyên tử AC/ID.
-- **Sinh hóa đơn & Bảo vệ thiếu Chủ hộ (backend/services/billingService.js): **Hàm previewBills() ký HMAC-SHA256 previewToken (hạn 10 phút, gắn actor + period + fingerprint); generateBillingPeriod() khóa dữ liệu FOR UPDATE, kiểm lại token và chặn HTTP 422 nếu còn căn có nhân khẩu đang ở nhưng thiếu Chủ hộ (blocked > 0).
-- **Thu phí & Phân bổ công nợ (backend/services/paymentService.js): **Hàm recordFeePayment() kiểm tra idempotencyKey + request_fingerprint; tự phân bổ phần nợ dịch vụ trước rồi mới đến quản lý (DEC-04); cập nhật trạng thái UNPAID/PARTIAL/PAID trên apartment_bills.
+- **Strategy Pattern #1 (backend/strategies/feeCalculationStrategy.js):** Interface FeeCalculationStrategy được hiện thực bởi ServiceFeePerSqmStrategy và ManagementFeePerSqmStrategy, điều phối qua FeeCalculationContext.calculateFee(area, rateConfig) dùng BigInt nguyên đồng.
+- **Strategy Pattern #2 (backend/strategies/collectionReportExportStrategy.js):** CollectionReportExportStrategy tách dựng bảng báo cáo ExcelJS thành MandatoryFeeSummaryStrategy (tổng hợp DV/QL + billCount) và VoluntaryFundSummaryStrategy (tách quỹ tự nguyện).
+- **Observer Pattern (backend/observers/domainEventBus.js):** Phát sự kiện RESIDENT_CREATED và RESIDENCY_STATUS_CHANGED qua DomainEventBus tới các subscriber đăng ký động (hiện để sẵn hook mở rộng); trong khi các đột biến tài chính và đổi vai trò dùng recordAuditInTransaction(conn, ...) để bảo đảm tính nguyên tử AC/ID.
+- **Sinh hóa đơn & Bảo vệ thiếu Chủ hộ (backend/services/billingService.js):** Hàm previewBills() ký HMAC-SHA256 previewToken (hạn 10 phút, gắn actor + period + fingerprint); generateBillingPeriod() khóa dữ liệu FOR UPDATE, kiểm lại token và chặn HTTP 422 nếu còn căn có nhân khẩu đang ở nhưng thiếu Chủ hộ (blocked > 0).
+- **Thu phí & Phân bổ công nợ (backend/services/paymentService.js):** Hàm recordFeePayment() kiểm tra idempotencyKey + request_fingerprint; tự phân bổ phần nợ dịch vụ trước rồi mới đến quản lý (DEC-04); cập nhật trạng thái UNPAID/PARTIAL/PAID trên apartment_bills.
 
 
 ### 5.3 Đối chiếu tính toàn vẹn dữ liệu, bất biến chứng từ & chống IDOR
@@ -303,11 +303,11 @@ Kiến trúc hệ thống trên nhánh main (fa4ddbf) đã được kiểm chứ
 | Backend HTTP e2e (backend: npm run test:e2e) | 13/13 PASS (đã chạy trực tiếp) | Routing Express 5, HTTP status 200/201/400/401/403/404/409/422/423, header no-store, end-to-end API contract. |
 | Backend MySQL 8.0.46 DB (npm run test:db) | 27/27 PASS (theo test-report-s2.md) | Deadlock/concurrency 2 thu ngân cùng thu, idempotency replay, rollback khi lỗi audit, VOID, cancel/replace, CRUD S1. |
 | Frontend Tests (node --test tests/*.test.mjs) | 28/28 PASS (đã chạy trực tiếp) | AuthProvider, pendingIntent retry qua 401/reload (S2-BUG-001), lọc kỳ/trạng thái, chống stale response. |
-| Frontend Lint & Build (oxlint + Vite) | 0 lỗi / 0 cảnh báo · 56 modules PASS | Kiểm soát chất lượng mã tĩnh ESM/JSX và đóng gói production bundle frontend/dist sạch sẽ. |
+| Frontend Lint & Build (oxlint + Vite) | 0 lỗi / 0 cảnh báo · 67 modules PASS | Kiểm soát chất lượng mã tĩnh ESM/JSX và đóng gói production bundle frontend/dist sạch sẽ. |
 | Xuất PDF Thực tế (Chrome CDP Print) | 10/10 trang A4 & A5 PASS (theo test-report-s2.md) | Lô 10 giấy báo A4/A5, biên lai hủy & giấy báo hủy hiển thị rõ dấu 'Đã hủy chứng từ', lý do hủy và 'Bản v2'. |
 
 
-### 6.2 Các vi phạm / rủi ro kiến trúc đã phát hiện, đã khắc phục & tồn đọng tồn đọng nhẹ trên main
+### 6.2 Các vi phạm / rủi ro kiến trúc đã phát hiện, đã khắc phục & tồn đọng nhẹ trên main
 
 | Mã / Hạng mục | Bản chất vi phạm hoặc rủi ro | Trạng thái & Hướng xử lý |
 |---|---|---|
@@ -334,6 +334,6 @@ Kiến trúc hệ thống trên nhánh main (fa4ddbf) đã được kiểm chứ
 
 ### 6.4 Kế hoạch hoàn thiện trước nghiệm thu và định hướng mở rộng v2.0
 
-- **Bước 1 (Chốt code tồn đọng nhẹ trên main): **Bổ sung app.set('trust proxy', 1) tại backend/app.js và escapeLike(q) tại backend/services/billingQueryService.js; kiểm tra CORS_ORIGIN trên Render cho domain Vercel chính thức; giữ nguyên protection guard khi migrate legacy schema.
-- **Bước 2 (Chốt hồ sơ Drive & Báo cáo): **Cập nhật trạng thái hoàn thành trong các biểu mẫu Excel quản lý; dùng bộ 24 ảnh PNG 2x trong 03_So_do/PNG/ và nội dung Bước 0..6 từ báo cáo này để ghép vào báo cáo tổng hợp cuối kỳ.
-- **Bước 3 (Định hướng v2.0 sau khi bảo vệ): **Khi mở rộng sang US-020/US-021 (phí gửi xe & điện/nước/internet), bổ sung chiến lược mới cài đặt FeeCalculationStrategy, thêm bảng đăng ký phương tiện & chỉ số tiện ích liên kết apartment_id/household_id mà giữ nguyên lõi apartment_bills và fee_payments.
+- **Bước 1 (Chốt code tồn đọng nhẹ trên main):** Bổ sung app.set('trust proxy', 1) tại backend/app.js và escapeLike(q) tại backend/services/billingQueryService.js; kiểm tra CORS_ORIGIN trên Render cho domain Vercel chính thức; giữ nguyên protection guard khi migrate legacy schema.
+- **Bước 2 (Chốt hồ sơ Drive & Báo cáo):** Cập nhật trạng thái hoàn thành trong các biểu mẫu Excel quản lý; dùng bộ 24 ảnh PNG 2x trong So_do/PNG/ và nội dung Bước 0..6 từ báo cáo này để ghép vào báo cáo tổng hợp cuối kỳ.
+- **Bước 3 (Định hướng v2.0 sau khi bảo vệ):** Khi mở rộng sang US-020/US-021 (phí gửi xe & điện/nước/internet), bổ sung chiến lược mới cài đặt FeeCalculationStrategy, thêm bảng đăng ký phương tiện & chỉ số tiện ích liên kết apartment_id/household_id mà giữ nguyên lõi apartment_bills và fee_payments.

@@ -16,12 +16,12 @@ Web có năm vai trò tài khoản, thanh menu phía trên sẽ tự ẩn/hiện
 
 > **Bảo mật đăng nhập:** Nếu nhập sai mật khẩu 5 lần liên tiếp, tài khoản sẽ tự động tạm khóa 5 phút để chống dò mật khẩu. Khi bấm **Đặt lại MK** cho tài khoản thuộc quyền quản lý, hệ thống mở khóa và hiển thị mật khẩu tạm vừa sinh. Người dùng đăng nhập bằng mật khẩu này rồi đổi sang mật khẩu mới.
 
-## 1. Lưu, xem và sửa nhanh danh mục căn hộ
+## 1. Lưu, xem và sửa nhanh danh mục căn hộ (`/apartments`)
 
-Chức năng này nằm ngay tại **Màn hình chính** (dành cho Quản trị và BQT). Bạn nên nhập căn hộ trước, vì bước thêm chủ hộ và nhân khẩu sau đó sẽ lấy danh sách từ đây.
+Sau khi đăng nhập bằng tài khoản nhân sự, trang mặc định `/` là **Tổng quan vận hành** (`OverviewPage`). Để quản lý căn hộ, chọn mục **Căn hộ** (`/apartments`) trên thanh điều hướng (dành cho `ADMIN` và `BQT` chỉnh sửa; `ACCOUNTANT`/`TREASURER` chỉ xem). Bạn nên nhập căn hộ trước, vì bước thêm chủ hộ và nhân khẩu sau đó sẽ lấy danh sách từ đây.
 
-1. Nhập **Số phòng** (ví dụ `050`, `101`, `12A04`) và **Diện tích (m²)** (bắt buộc lớn hơn 0).
-2. Bấm **Lưu**.
+1. Bấm **Thêm căn hộ**, nhập **Số phòng** (ví dụ `050`, `101`, `12A04`) và **Diện tích (m²)** (bắt buộc lớn hơn 0).
+2. Bấm **Lưu** — modal sẽ tự đóng và căn hộ mới hiển thị ngay trên cả chế độ **Mặt cắt tòa nhà (`BuildingVisualizer`)** (tỷ lệ theo diện tích thực tế) lẫn chế độ **Danh sách**.
 
 Căn hộ vừa tạo sẽ hiện ngay trong bảng **Danh mục căn hộ** bên dưới. Số phòng không được trùng nhau; nếu nhập lại số phòng đã có, web sẽ báo lỗi và không ghi đè. Khi cần chỉnh lại số phòng hoặc diện tích nhập nhầm, bấm nút **Sửa** ngay trên dòng căn hộ đó, chỉnh trực tiếp rồi bấm **Lưu**. Nếu tạo nhầm một căn hộ trống (chưa có nhân khẩu), bấm nút **Xóa** rồi bấm **Xác nhận** để xóa bỏ (hệ thống tự chặn xóa nếu căn hộ đang có nhân khẩu).
 
@@ -60,14 +60,14 @@ Mỗi lần cập nhật đều được ghi lại. Bạn có thể bấm vào d
 
 ### Xuất danh sách nhân khẩu ra Excel
 
-Ở khối **Xuất danh sách nhân khẩu**, chọn trạng thái cư trú muốn lấy rồi bấm **Xuất Excel**. Trình duyệt sẽ tải về file `.xlsx` theo tên `nhan-khau-<trạng thái>.xlsx`.
+Ở khối **Xuất danh sách nhân khẩu**, chọn trạng thái cư trú muốn lấy rồi bấm **Xuất Excel**. Trình duyệt sẽ tải về file `.xlsx` có tên `danh-sach-nhan-khau.xlsx`.
 
 Vài điểm cần biết khi xuất file:
 
-- File chỉ lấy những người đang có trạng thái hiện tại trùng với lựa chọn (mỗi người một dòng, không lặp lại các trạng thái cũ trong lịch sử).
-- Danh sách xuất độc lập với ô tìm kiếm bên dưới, nên dù bạn đang lọc tìm một phòng cụ thể thì file xuất vẫn lấy đủ theo trạng thái đã chọn.
-- Số phòng có số 0 ở đầu (ví dụ `050`) được giữ nguyên dạng chữ, ngày sinh định dạng `dd/mm/yyyy`.
-- Nếu không có nhân khẩu nào ở trạng thái đã chọn, web sẽ báo lỗi thay vì tải về một file trắng.
+- File chỉ lấy những người đang có trạng thái hiệu lực hiện tại theo ngày Việt Nam trùng với lựa chọn (mỗi người một dòng, không lặp lại các trạng thái cũ trong lịch sử).
+- Danh sách xuất **tôn trọng bộ lọc tìm kiếm (`search`) và căn hộ (`apartmentId`) đang áp dụng** trên màn hình để dữ liệu xuất khớp đúng những gì bạn đang xem.
+- Số phòng có số 0 ở đầu (ví dụ `050`) được giữ nguyên dạng chữ, ngày sinh định dạng `dd/mm/yyyy`, và các ô chuỗi được bảo vệ chống Formula Injection.
+- Nếu không có nhân khẩu nào khớp điều kiện, web sẽ báo lỗi JSON rõ ràng thay vì tải về một file trắng.
 
 ## 3. Cư dân tự đăng ký và BQT duyệt tài khoản cư dân
 
@@ -86,8 +86,29 @@ Vài điểm cần biết khi xuất file:
 
 Bảng **Tài khoản đã cấp** bên dưới cho phép bấm **Đặt lại MK** (mở khóa đăng nhập và hiển thị mật khẩu tạm mới) hoặc xóa các tài khoản khác (bấm **Xóa** rồi **Xác nhận**). Bạn không thể tự xóa tài khoản mình đang dùng để đăng nhập.
 
-## 5. Cập nhật hồ sơ và đổi mật khẩu
+## 5. Cập nhật hồ sơ, đổi mật khẩu và giao diện Sáng / Tối (`/profile`)
 
-Với tài khoản Quản trị và Thành viên BQT, vào mục **Hồ sơ cá nhân**. Khối đầu tiên dùng để sửa họ tên, số điện thoại rồi bấm **Lưu hồ sơ**. Khối thứ hai dùng để đổi mật khẩu (nhập đúng mật khẩu hiện tại, mật khẩu mới ít nhất 6 ký tự và nhập lại cho khớp).
+Với tài khoản nhân sự (`ADMIN`, `BQT`, `ACCOUNTANT`, `TREASURER`), vào mục **Hồ sơ cá nhân** (`/profile`) để sửa họ tên, số điện thoại và đổi mật khẩu (nhập đúng mật khẩu hiện tại, mật khẩu mới từ 6–72 ký tự và khác mật khẩu cũ). Nút chuyển **Sáng / Tối (Dark Mode)** trên thanh trên cùng tự lưu vào `localStorage`; khi in hoặc xuất PDF chứng từ, hệ thống tự chuyển về nền trắng chữ đen để bản in rõ nét.
 
-Với tài khoản Cư dân, thanh menu chỉ hiện mục **Đổi mật khẩu**. Cư dân tự đổi mật khẩu của mình tại đây; nếu sai họ tên hay số phòng thì báo BQT sửa lại.
+Với tài khoản Cư dân (`RESIDENT`), thanh menu có 3 mục: **Căn hộ của tôi** (`/`), **Hoá đơn & Quỹ** (`/my-bills`), và **Tài khoản** (`/profile`). Khi đang dùng mật khẩu tạm (`mustChangePassword`), hệ thống khóa điều hướng về `/profile` cho đến khi đổi xong mật khẩu mới.
+
+## 6. Đơn giá phí bắt buộc & Đợt đóng góp tự nguyện (`/fees-campaigns`)
+
+- **Chốt đơn giá (`ADMIN`, `ACCOUNTANT`):** Nhập đơn giá Phí dịch vụ (`2.500–16.500 đ/m²`), Phí quản lý (`>= 7.000 đ/m²`), ngày hiệu lực và ghi chú. Đồng hồ ước tính phía trên mô phỏng trực tiếp theo giá trị đang gõ; thẻ *"Hiện hành"* luôn hiển thị đúng đơn giá có ngày hiệu lực `<= hôm nay`. Thay đổi đơn giá không làm thay đổi hóa đơn các kỳ đã phát hành.
+- **Quản lý đợt quỹ tự nguyện (`ADMIN`, `BQT`, `ACCOUNTANT`):** Tạo đợt mới với mã quỹ, tên đợt và khoảng ngày mở/đóng; đóng đợt sớm một chiều (không mở lại, nhưng vẫn xem lịch sử và hủy đóng góp sai nếu cần).
+
+## 7. Phát hành bảng thu, theo dõi công nợ & In giấy báo (`/billing`)
+
+- **Xem trước & Phát hành (`ADMIN`, `ACCOUNTANT`):** Chọn kỳ `YYYY-MM` (kỳ hiện tại hoặc tương lai), bấm **Xem trước (Preview)** để kiểm tra danh sách căn đủ điều kiện, căn trống bị bỏ qua (`skipped`) và căn thiếu chủ hộ (`blocked`), sau đó bấm **Phát hành** (bảo vệ bởi `previewToken` ký HMAC).
+- **Heatmap & Danh sách hóa đơn:** Nhấp vào từng ô căn hộ trên Heatmap hoặc mở **Danh sách hoá đơn** để xem chi tiết, lọc theo `UNPAID` / `PARTIAL` / `PAID` hoặc tìm theo phòng/chủ hộ. Hỗ trợ hủy/phát hành thay thế hóa đơn sai (khi chưa có khoản thu `VALID`) và in giấy báo phí đơn lẻ hoặc theo lô A4/A5.
+
+## 8. Thu phí bắt buộc, Ghi đóng góp quỹ & Hủy giao dịch VOID (`/payments`)
+
+- **Thu phí bắt buộc (`ADMIN`, `TREASURER`):** Chọn hóa đơn chưa nộp đủ, nhập số tiền nguyên đồng (hệ thống tự phân bổ **Phí dịch vụ trước → Phí quản lý sau**), chọn Tiền mặt hoặc Chuyển khoản rồi xác nhận. Yêu cầu thu gắn `idempotencyKey` (UUID v4) được lưu tạm để thử lại an toàn khi rớt mạng mà không thu trùng.
+- **Hủy giao dịch (`VOID`):** Nếu thu nhầm, mở chi tiết hóa đơn/biên lai và bấm **Hủy giao dịch** kèm lý do bắt buộc; công nợ tự hoàn lại và biên lai giữ dấu `Đã hủy chứng từ`.
+- **Ghi đóng góp quỹ (`ADMIN`, `BQT`, `TREASURER`):** Chọn căn hộ đang cư trú và đợt quỹ đang mở (`activeOnly=true`), nhập số tiền và in biên nhận mã `QY-...` (tách hoàn toàn khỏi công nợ phí bắt buộc).
+
+## 9. Báo cáo tổng hợp, Xuất Excel 3 sheet & Nhật ký hệ thống (`/reports`, `/audit-logs`)
+
+- **Báo cáo & Lịch sử (`/reports`):** Xem tổng hợp theo **Kỳ hóa đơn** (`period`) hoặc **Tháng thực thu** (`collection_month`), tra cứu lịch sử đóng tiền theo căn hộ và tải báo cáo Excel 3 sheet.
+- **Nhật ký kiểm toán (`/audit-logs` — chỉ `ADMIN`):** Tra cứu toàn bộ thao tác thay đổi tài khoản, căn hộ, cư dân, đơn giá (kèm chênh lệch giá cũ → mới), phát hành hóa đơn, thu tiền và hủy chứng từ.

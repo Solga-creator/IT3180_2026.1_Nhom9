@@ -123,7 +123,7 @@ export async function recordContribution(input, actor) {
           c,
         ),
         h = await one(
-          "SELECT id FROM households WHERE apartment_id=? FOR UPDATE",
+          "SELECT id FROM households WHERE apartment_id=? AND status='ACTIVE' FOR UPDATE",
           [apartmentId],
           c,
         );

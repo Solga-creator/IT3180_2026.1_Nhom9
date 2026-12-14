@@ -1,5 +1,6 @@
 import { paginated } from "../repositories/billingRepository.js";
 import { AppError } from "../helpers/AppError.js";
+import { getBusinessDate } from "../../shared/businessDate.mjs";
 import {
   allow,
   money,
@@ -15,11 +16,18 @@ import {
 
 export async function getFeeRates(query = {}, actor) {
   allow(actor);
-  return paginated(
+  const pageResult = await paginated(
     "SELECT * FROM fee_rate_configs ORDER BY effective_from DESC,id DESC",
     [],
     query,
   );
+  const currentRate = rowToCamel(
+    await one(
+      "SELECT *,DATE_FORMAT(effective_from,'%Y-%m-%d') effective_from FROM fee_rate_configs WHERE effective_from<=? ORDER BY effective_from DESC,id DESC LIMIT 1",
+      [getBusinessDate()],
+    ),
+  );
+  return { ...pageResult, currentRate };
 }
 
 export async function findRateForPeriod(p, c, lock = Boolean(c)) {
@@ -43,6 +51,13 @@ export async function updateFeeRates(input, actor) {
       "Phí dịch vụ 2.500–16.500 đ/m², phí quản lý từ 7.000 đ/m².",
     );
   return transaction(async (c) => {
+    const previousRate = rowToCamel(
+      await one(
+        "SELECT *,DATE_FORMAT(effective_from,'%Y-%m-%d') effective_from FROM fee_rate_configs ORDER BY effective_from DESC,id DESC LIMIT 1",
+        [],
+        c,
+      ),
+    );
     const [result] = await c.query(
       `INSERT INTO fee_rate_configs(service_unit_price,management_unit_price,effective_from,note,updated_by) VALUES(?,?,?,?,?)`,
       [s, m, effectiveFrom, note, actor.id],
@@ -59,6 +74,7 @@ export async function updateFeeRates(input, actor) {
       action: "UPDATE",
       entityType: "FEE_RATE",
       entityId: rateConfig.id,
+      beforeData: previousRate,
       afterData: rateConfig,
       summary: "Chốt phiên bản đơn giá",
     });

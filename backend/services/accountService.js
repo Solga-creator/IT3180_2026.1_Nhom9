@@ -202,11 +202,24 @@ export async function resetStaffPassword(
     throw new AppError(400, "Tài khoản không hợp lệ.");
   }
 
-  const customPw =
-    typeof newPasswordInput === "string" ? newPasswordInput.trim() : "";
-  const newPassword = customPw || generateTemporaryPassword(8);
-  if (newPassword.length < 6) {
-    throw new AppError(400, "Mật khẩu đặt lại tối thiểu 6 ký tự.");
+  let newPassword;
+  if (newPasswordInput !== undefined && newPasswordInput !== null && newPasswordInput !== "") {
+    if (typeof newPasswordInput !== "string") {
+      throw new AppError(400, "Mật khẩu đặt lại không hợp lệ.");
+    }
+    const trimmed = newPasswordInput.trim();
+    if (!trimmed) {
+      throw new AppError(400, "Mật khẩu đặt lại không được chỉ gồm khoảng trắng.");
+    }
+    if (trimmed.length < 6) {
+      throw new AppError(400, "Mật khẩu đặt lại tối thiểu 6 ký tự.");
+    }
+    if (trimmed.length > 72) {
+      throw new AppError(400, "Mật khẩu đặt lại tối đa 72 ký tự.");
+    }
+    newPassword = trimmed;
+  } else {
+    newPassword = generateTemporaryPassword(8);
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 10);

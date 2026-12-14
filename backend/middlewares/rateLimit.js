@@ -6,6 +6,7 @@ const IS_TEST_RUNTIME =
 export function createRateLimiter({
   windowMs = 5 * 60 * 1000,
   max = 20,
+  maxBuckets = 5000,
   message = "Bạn thao tác quá nhiều lần. Vui lòng thử lại sau.",
   keyGenerator = (req) => req.ip || req.socket?.remoteAddress || "unknown",
   forceInTest = false,
@@ -31,6 +32,16 @@ export function createRateLimiter({
     const key = String(keyGenerator(req) || "unknown");
     let entry = buckets.get(key);
     if (!entry || entry.resetAt <= now) {
+      if (!entry && buckets.size >= maxBuckets) {
+        for (const [k, v] of buckets.entries()) {
+          if (v.resetAt <= now) buckets.delete(k);
+        }
+        while (buckets.size >= maxBuckets) {
+          const oldestKey = buckets.keys().next().value;
+          if (oldestKey === undefined) break;
+          buckets.delete(oldestKey);
+        }
+      }
       entry = { count: 0, resetAt: now + windowMs };
       buckets.set(key, entry);
     }

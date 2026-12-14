@@ -649,6 +649,13 @@ test("US-002 & US-004 Security/S2-BUG-002: Không hồi sinh Tạm trú cũ sau 
               status_start_date: "2026-11-07",
               status_end_date: null,
             },
+            {
+              id: 52,
+              relationship_to_head: "Con",
+              current_status: "Thường trú",
+              status_start_date: "2026-01-01",
+              status_end_date: null,
+            },
           ],
           [],
         ];
@@ -736,4 +743,133 @@ test("US-002 & US-004 Security/S2-BUG-002: Không hồi sinh Tạm trú cũ sau 
     }),
     { statusCode: 400 },
   );
+});
+
+test("Task 5 Tenant Turnover: closes vacant moved-out household and allocates fresh household_id for new Chủ hộ", async (t) => {
+  let closedHouseholdId = null;
+  let insertedNewHousehold = false;
+  let residentInsertHouseholdId = null;
+  let updatedHeadHouseholdId = null;
+
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    rollback: async () => {},
+    commit: async () => {},
+    release: () => {},
+    query: async (sql, params = []) => {
+      if (/FROM apartments/i.test(sql)) return [[{ id: 2 }], []];
+      if (/FROM households/i.test(sql) && /SELECT/i.test(sql)) {
+        return [[{ id: 20, head_resident_id: 50 }], []];
+      }
+      if (/FROM residents\s+WHERE household_id = \?/i.test(sql)) {
+        return [
+          [
+            {
+              id: 50,
+              relationship_to_head: "Chủ hộ",
+              current_status: "Chuyển đi",
+              status_start_date: "2026-11-07",
+              status_end_date: null,
+            },
+          ],
+          [],
+        ];
+      }
+      if (/FROM residency_events\s+WHERE resident_id IN/i.test(sql)) return [[], []];
+      if (/UPDATE households[\s\S]*status\s*=\s*'CLOSED'/i.test(sql)) {
+        closedHouseholdId = params[0];
+        return [{ affectedRows: 1 }, []];
+      }
+      if (/INSERT INTO households/i.test(sql)) {
+        insertedNewHousehold = true;
+        return [{ insertId: 21 }, []];
+      }
+      if (/INSERT INTO residents/i.test(sql)) {
+        residentInsertHouseholdId = params[0];
+        return [{ insertId: 55 }, []];
+      }
+      if (/UPDATE households\s+SET head_resident_id = \?/i.test(sql)) {
+        updatedHeadHouseholdId = params[1];
+        return [{ affectedRows: 1 }, []];
+      }
+      if (/FROM residents r/i.test(sql)) {
+        return [
+          [
+            {
+              id: 55,
+              household_id: 21,
+              apartment_id: 2,
+              head_resident_id: 55,
+              head_full_name: "Chủ Hộ Mới B",
+              room_number: "202",
+              full_name: "Chủ Hộ Mới B",
+              birth_date: "1991-01-01",
+              relationship_to_head: "Chủ hộ",
+              current_status: "Thường trú",
+              status_start_date: null,
+              status_end_date: null,
+              created_at: new Date(),
+            },
+          ],
+          [],
+        ];
+      }
+      if (/FROM residency_events/i.test(sql)) return [[], []];
+      return [[], []];
+    },
+  }));
+
+  const created = await addResident({
+    apartmentId: 2,
+    fullName: "Chủ Hộ Mới B",
+    birthDate: "1991-01-01",
+    relationship: "Chủ hộ",
+  });
+  assert.equal(closedHouseholdId, 20);
+  assert.equal(insertedNewHousehold, true);
+  assert.equal(residentInsertHouseholdId, 21);
+  assert.equal(updatedHeadHouseholdId, 21);
+  assert.equal(created.householdId, 21);
+});
+
+test("Final Review Fix #3: updateResidencyStatus rejects recording events on residents in CLOSED households", async (t) => {
+  let insertedEvent = false;
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    rollback: async () => {},
+    commit: async () => {},
+    release: () => {},
+    query: async (sql) => {
+      if (/FROM residents[\s\S]*WHERE (r\.)?id = \?/i.test(sql)) {
+        return [
+          [
+            {
+              id: 50,
+              household_id: 20,
+              household_status: "CLOSED",
+              current_status: "Chuyển đi",
+              status_start_date: "2026-11-07",
+              status_end_date: null,
+            },
+          ],
+          [],
+        ];
+      }
+      if (/INSERT INTO residency_events/i.test(sql)) {
+        insertedEvent = true;
+        return [{ insertId: 1 }, []];
+      }
+      return [[], []];
+    },
+  }));
+
+  await assert.rejects(
+    updateResidencyStatus(
+      50,
+      { status: "Thường trú", startDate: "2026-12-14", endDate: "" },
+      1,
+    ),
+    { statusCode: 409 },
+  );
+  assert.equal(insertedEvent, false);
 });

@@ -1,7 +1,9 @@
 name: Deploy Frontend to Vercel
 
 on:
-  push:
+  workflow_run:
+    workflows: ["CI — Test, Lint & Build"]
+    types: [completed]
     branches:
       - main
   workflow_dispatch:
@@ -10,6 +12,7 @@ jobs:
   deploy-vercel:
     name: Deploy Frontend to Vercel
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     env:
       VERCEL_ORG_ID: team_YQ02Ebe8p1MHruUvh33EMhJT
       VERCEL_PROJECT_ID: prj_buEdYetp1ZB5V6PRrRm9NFcsHU5v
@@ -29,6 +32,8 @@ jobs:
       - name: Checkout repository
         if: steps.check-token.outputs.has_token == 'true'
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node.js
         if: steps.check-token.outputs.has_token == 'true'
@@ -38,7 +43,7 @@ jobs:
 
       - name: Install Vercel CLI
         if: steps.check-token.outputs.has_token == 'true'
-        run: npm install --global vercel@latest
+        run: npm install --global vercel@41
 
       - name: Pull Vercel Environment Information
         if: steps.check-token.outputs.has_token == 'true'

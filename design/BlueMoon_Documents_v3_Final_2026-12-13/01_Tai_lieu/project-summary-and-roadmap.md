@@ -78,11 +78,7 @@ Thiết kế dự kiến gồm **7 bảng mới + 5 bảng S1 = 12 bảng nghi�
 
 - Định hướng: sidebar gọn, tìm kiếm/danh sách làm trung tâm, thao tác thường dùng tại dòng, biểu mẫu chỉ mở khi cần; modal giữ ngữ cảnh người/phòng.
 - Màu teal/navy, nền sáng, chữ tương phản; Segoe UI và tiếng Việt; trường/nút chính cao 42–50 px. Phân biệt trạng thái bằng cả chữ lẫn màu.
-- 9 board ban đầu và 34 board bổ sung phủ 11 US Sprint 2: đơn giá, preview, bảng thu, thu/xác nhận/biên lai/hủy, quỹ, công nợ, báo cáo, quyền/audit và cư dân. Xem [bản đồ thiết kế S2](../02_Giao_dien/SPRINT2-DESIGN.md).
-- Bản tĩnh chứa dữ liệu minh họa. Tài khoản BQT và form đăng ký đầy đủ chưa có board riêng; cần dùng cùng thành phần khi triển khai. Vai trò hiển thị trong mẫu phải khớp quyền thật.
-- Một số nút bên trong SVG cho chuyển bước trong gallery; các scene là độc lập, không chạy nghiệp vụ hay lưu dữ liệu. Không gắn nhãn “prototype Figma hoàn chỉnh” hoặc “frontend mới đã xong”.
-
-Tài nguyên: [gallery HTML](../02_Giao_dien/index.html), [ZIP nhập Figma](../02_Giao_dien/bluemoon-figma-import.zip), [hướng dẫn và nguyên tắc](../02_Giao_dien/README.md), [đặc tả UI S2](./wireframes-sprint2-uiux.md). Địa chỉ `http://localhost:5175` chỉ dùng khi server xem trước còn chạy.
+- Giao diện thực tế đã được triển khai đầy đủ trên 14 trang React (`frontend/src/pages/`), phủ toàn bộ 19 US Sprint 1 + Sprint 2, Cổng Cư dân, `BuildingVisualizer` và Dark Mode. Xem [đặc tả UI S2](./wireframes-sprint2-uiux.md) và [hướng dẫn sử dụng](./huong-dan-su-dung.md).
 
 ## 6. Lộ trình và phân công ngắn
 
@@ -114,14 +110,14 @@ Giao diện chung có thể làm từ D2, nhưng tính năng chỉ bật khi API
 
 | Nhu cầu | Nguồn chính |
 |---|---|
-| Cài/chạy và phạm vi hiện có | [README](../README.md) |
+| Cài/chạy và phạm vi hiện có | [README](../REPOSITORY-README.md) |
 | Hiểu mục tiêu, US và AC | [Product vision & backlog](./product-vision-and-backlog.md) |
 | Lập trình Sprint 2 theo task | [Kế hoạch triển khai](./sprint2-implementation-plan.md) |
 | Schema, quyền, API, quy tắc nghiệp vụ | [Thiết kế kỹ thuật](./sprint2-technical-base.md) |
 | Tình huống kiểm thử S2 | [Test plan S2](./test-plan-and-cases-s2.md) |
 | Kết quả S1 và lưu ý baseline | [Test report S1](./test-report-s1.md) |
-| Thiết kế UI S2 và trạng thái cần vẽ | [UI S2](./wireframes-sprint2-uiux.md) |
-| Xem các board mới / nhập Figma | [Bộ giao diện mới](../02_Giao_dien/README.md) |
+| Thiết kế UI S2 & hướng dẫn sử dụng | [UI S2](./wireframes-sprint2-uiux.md) · [Hướng dẫn sử dụng](./huong-dan-su-dung.md) |
+| Bộ sơ đồ kiến trúc 5 mức & 25 sơ đồ UML/ERD | [Hồ sơ kiến trúc v3](../REPOSITORY-README.md) |
 
 Khi có thay đổi phạm vi, sửa nguồn quy tắc trước, cập nhật kế hoạch/test/UI và trạng thái trong bản tổng hợp này. Không dùng bản tóm tắt để ghi đè hợp đồng API hoặc kết quả thực thi.
 

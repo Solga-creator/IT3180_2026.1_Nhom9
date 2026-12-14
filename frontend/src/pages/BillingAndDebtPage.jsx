@@ -5,7 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
 import { currentPeriodCode, formatVnd } from "../utils/format.js";
-import { buildQuery } from "../services/billingRequests.mjs";
+import { buildQuery, resolveBillingFocus } from "../services/billingRequests.mjs";
 import {
   Feedback,
   Pager,
@@ -22,6 +22,7 @@ import { parseFloorInfo } from "../utils/buildingHelpers.js";
 export default function BillingAndDebtPage() {
   const { user } = useAuth();
   const canGenerate = ["ADMIN", "ACCOUNTANT"].includes(user.role);
+  const canCollect = ["ADMIN", "TREASURER"].includes(user.role);
   const [params, setParams] = useSearchParams();
 
   const p = params.get("period") || currentPeriodCode();
@@ -40,10 +41,12 @@ export default function BillingAndDebtPage() {
 
   const [refresh, setRefresh] = useState(0);
   const [selected, setSelected] = useState([]);
+  const [focusId, setFocusId] = useState(null);
   const [prevPeriod, setPrevPeriod] = useState(p);
   if (prevPeriod !== p) {
     setPrevPeriod(p);
     if (selected.length) setSelected([]);
+    if (focusId !== null) setFocusId(null);
   }
   const [active, setActive] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -77,6 +80,9 @@ export default function BillingAndDebtPage() {
       else next.delete(key);
     }
     if (!("page" in values)) next.delete("page");
+    if ("search" in values || "status" in values || "period" in values) {
+      setFocusId(null);
+    }
     setSelected([]);
     setParams(next);
   }
@@ -107,6 +113,7 @@ export default function BillingAndDebtPage() {
         body: JSON.stringify({ period: p, previewToken: preview.previewToken }),
       });
       setPreview(null);
+      setFocusId(null);
       setMessage(`Đã phát hành kỳ ${p}.`);
       setRefresh((v) => v + 1);
     } catch (err) {
@@ -126,8 +133,13 @@ export default function BillingAndDebtPage() {
     apartments: [],
     error: "",
   });
-  const [focusId, setFocusId] = useState(null);
-  const [listOpen, setListOpen] = useState(false);
+  const hasFilter = Boolean(search || status);
+  const [listOpen, setListOpen] = useState(hasFilter);
+  const [prevHasFilter, setPrevHasFilter] = useState(hasFilter);
+  if (prevHasFilter !== hasFilter) {
+    setPrevHasFilter(hasFilter);
+    if (hasFilter) setListOpen(true);
+  }
   const heatKey = `${p}:${refresh}`;
 
   useEffect(() => {
@@ -250,24 +262,15 @@ export default function BillingAndDebtPage() {
         .toLowerCase()
         .includes(searchNeedle));
 
-  const focusBill =
-    heatBills.find((b) => b.id === focusId) ||
-    query.data?.items?.find((b) => b.id === focusId) ||
-    heatBills.find((b) => b.status !== "PAID") ||
-    heatBills[0] ||
-    null;
-  const focusCell =
-    heatCells.find((c) => c.id === focusId) ||
-    (focusBill
-      ? heatCells.find(
-          (c) =>
-            String(c.roomNumber).toUpperCase() ===
-            String(focusBill.roomNumberSnapshot).toUpperCase(),
-        )
-      : null) ||
-    heatCells.find((c) => c.status !== "PAID") ||
-    heatCells[0] ||
-    null;
+  const filteredCells = hasFilter ? heatCells.filter(matchesFilter) : heatCells;
+  const { focusBill, focusCell } = resolveBillingFocus({
+    focusId,
+    heatBills,
+    pageItems: query.data?.items || [],
+    heatCells,
+    filteredCells,
+    hasFilter,
+  });
   const focusDue = Number(focusBill?.totalDue) || 0;
   const focusServicePct =
     focusDue > 0
@@ -405,7 +408,7 @@ export default function BillingAndDebtPage() {
                     Kỳ trước: {formatVnd(totals.priorPeriodsDebt)}
                   </small>
                 ) : (
-                  <small>{statusCounts.UNPAID} căn còn nợ</small>
+                  <small>{statusCounts.UNPAID + statusCounts.PARTIAL} căn còn nợ</small>
                 )}
               </div>
             </div>
@@ -630,7 +633,7 @@ export default function BillingAndDebtPage() {
                     size={16}
                   />
                   <span>
-                    {focusBill.status === "PAID"
+                    {focusBill.status === "PAID" || !canCollect
                       ? "Chi tiết & biên lai"
                       : "Thu phí"}
                   </span>

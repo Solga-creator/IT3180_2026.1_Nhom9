@@ -22,7 +22,7 @@ Bộ hồ sơ hoàn chỉnh **100%** cho **Sprint 1 + Sprint 2 + Lovable UI Rede
 - **Chốt đúng 11 bảng MySQL 8** theo `DEC-01`..`DEC-11`: `users`, `apartments`, `households`, `residents`, `residency_events` (Sprint 1) và `fee_rate_configs`, `apartment_bills`, `fee_payments`, `voluntary_campaigns`, `voluntary_contributions`, `audit_logs` (Sprint 2).
 - **Đồng bộ trọn vẹn các commit mới trên `main` (`bd5a956`, `dae30f8`, `fa4ddbf`)**:
   - Endpoint `GET /api/auth/building-map`, **14 Page components / 13 Routes** (bổ sung `OverviewPage` `/`, `HomePage` `/apartments`, `ResidentBillsPage` `/my-bills`), `BuildingVisualizer`, `Visuals`, `navigation.js`, `occupancy.js`, 5 CSS modules, 8 Lovable mockups, `bluemoon-class.puml` và `bluemoon-usecase.drawio`.
-  - Kết quả kiểm chứng trên `main (fa4ddbf)`: **83/83** Backend Unit PASS, **28/28** Frontend Tests PASS, `oxlint` **0 errors** (9 warnings nhẹ ở helper UI mới).
+  - Kết quả kiểm chứng trên `main (fa4ddbf)`: **83/83** Backend Unit PASS, **28/28** Frontend Tests PASS, `oxlint` **0 errors** (0 errors, 0 warnings ở helper UI mới).
 - **Toàn bộ 24 Sơ đồ chuẩn UML 2.5 & Crow's Foot (0 lỗi chồng chữ)**: đã sửa sạch `UC_00`, `UC_01`, `UC_02`, `ERD_01`, `CLASS_02`, `COMP_01`, `DEPLOY_01`, `SEQ_03..06`, `UML_00`.
 
 ## Cấu trúc thư mục
@@ -31,7 +31,7 @@ Bộ hồ sơ hoàn chỉnh **100%** cho **Sprint 1 + Sprint 2 + Lovable UI Rede
 - [`catalog.json`](catalog.json): Danh mục JSON đầy đủ 24 sơ đồ.
 - [`REPOSITORY-README.md`](REPOSITORY-README.md), [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md): Bản tham chiếu quản trị từ root repository.
 - `01_Kien_truc_5_Muc/`: Báo cáo Word hoàn chỉnh ([`Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx)) và bản Markdown ([`.md`](01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.md)).
-- `01_Tai_lieu/`: Toàn bộ **28 tài liệu** đặc tả/kiểm thử/nghiệm thu từ `docs/` (bao gồm bản chính thức [`README.md`](01_Tai_lieu/README.md), [`VALIDATION.md`](01_Tai_lieu/VALIDATION.md), [`SPRINT-REVIEW.md`](01_Tai_lieu/SPRINT-REVIEW.md), [`product-vision-and-backlog.md`](01_Tai_lieu/product-vision-and-backlog.md), `bluemoon-class.puml`, `bluemoon-usecase.drawio`), 4 file bằng chứng MySQL (`evidence/*.json`), plan/review và báo cáo đối soát [`main-sync-and-delta-2026-12-13.md`](01_Tai_lieu/main-sync-and-delta-2026-12-13.md).
+- `01_Tai_lieu/`: Toàn bộ **29 tài liệu** đặc tả/kiểm thử/nghiệm thu từ `docs/` (bao gồm bản chính thức [`README.md`](01_Tai_lieu/README.md), [`VALIDATION.md`](01_Tai_lieu/VALIDATION.md), [`SPRINT-REVIEW.md`](01_Tai_lieu/SPRINT-REVIEW.md), [`product-vision-and-backlog.md`](01_Tai_lieu/product-vision-and-backlog.md), `bluemoon-class.puml`, `bluemoon-usecase.drawio`), 4 file bằng chứng MySQL (`evidence/*.json`), plan/review và báo cáo đối soát [`main-sync-and-delta-2026-12-13.md`](01_Tai_lieu/main-sync-and-delta-2026-12-13.md).
 - *(Ghi chú: Các mockup/wireframe giao diện cũ đã được gỡ khỏi `design/` vì giao diện thật đã hoàn thiện trực tiếp trên `frontend/` nhánh `main` gồm bố cục Lovable mới, mặt bằng tầng tỷ lệ diện tích thật và Dark Theme.)*
 - `So_do/`:
   - `Nguon_Drawio/`: 9 file nguồn `.drawio` (bảo toàn toàn bộ tab gốc `ARCHIVE_20261124__*`).

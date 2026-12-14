@@ -2,6 +2,7 @@ import { useFinancialQuery } from "../hooks/useFinancialQuery.js";
 import { useState } from "react";
 import { useAuth } from "../contexts/useAuth.js";
 import { api } from "../services/api.js";
+import { resolveFeeRateDraft } from "../services/billingRequests.mjs";
 import {
   formatDateVN,
   formatFundName,
@@ -12,7 +13,7 @@ import {
 import { Feedback, Pager, Modal } from "../components/billing/FinancialUI.jsx";
 import { Icon } from "../components/ui/Icons.jsx";
 import { StatusBadge } from "../components/ui/StatusBadge.jsx";
-import { ArcGauge, FundTube } from "../components/ui/Visuals.jsx";
+import { ArcGauge } from "../components/ui/Visuals.jsx";
 
 const SAMPLE_AREA = 75;
 
@@ -24,19 +25,6 @@ function mgmtDialPct(value) {
   return Math.min(100, Math.round((Number(value) / 14000) * 100));
 }
 
-function campaignGoal(c) {
-  const contributed = Number(c.totalContributed) || 0;
-  if (c.status === "CLOSED" && contributed > 0) return contributed;
-  return Math.max(contributed * 1.3, 10_000_000);
-}
-
-function campaignPct(c) {
-  const goal = campaignGoal(c);
-  const contributed = Number(c.totalContributed) || 0;
-  if (goal <= 0) return 0;
-  return Math.min(100, Math.round((contributed / goal) * 100));
-}
-
 export default function FeeRatesAndCampaignsPage() {
   const { user } = useAuth();
   const canPrice = ["ADMIN", "ACCOUNTANT"].includes(user.role);
@@ -45,8 +33,8 @@ export default function FeeRatesAndCampaignsPage() {
   const [refresh, setRefresh] = useState(0);
   const [ratePage, setRatePage] = useState(1);
   const [campaignPage, setCampaignPage] = useState(1);
-  const [simService, setSimService] = useState(6000);
-  const [simMgmt, setSimMgmt] = useState(7500);
+  const [draftService, setDraftService] = useState(null);
+  const [draftMgmt, setDraftMgmt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [modalError, setModalError] = useState("");
@@ -59,9 +47,16 @@ export default function FeeRatesAndCampaignsPage() {
     refresh,
   );
 
-  const latestRate = rates.data?.items?.[0];
-  const activeService = Number(latestRate?.serviceUnitPrice ?? simService);
-  const activeMgmt = Number(latestRate?.managementUnitPrice ?? simMgmt);
+  const currentRate = rates.data?.currentRate ?? null;
+  const {
+    activeService,
+    activeMgmt,
+    serviceInput,
+    mgmtInput,
+    previewService,
+    previewMgmt,
+    isSimulating,
+  } = resolveFeeRateDraft({ currentRate, draftService, draftMgmt });
 
   async function save(event, path, method, values, setErr = setError) {
     event.preventDefault();
@@ -117,57 +112,57 @@ export default function FeeRatesAndCampaignsPage() {
             <h2 style={{ margin: 0 }}>Đơn giá phí bắt buộc (đ/m²)</h2>
             <span className="domain-pill dom-bill">
               <Icon name="invoice" size={13} />
-              Đang áp dụng
+              {isSimulating ? "Đang mô phỏng" : currentRate ? "Đang áp dụng" : "Mặc định"}
             </span>
           </div>
           <div className="fee-dial-row">
             <div className="fee-dial-block">
               <ArcGauge
                 id="fee-service-arc"
-                pct={serviceDialPct(activeService)}
+                pct={serviceDialPct(previewService)}
                 from="#38bdf8"
                 to="#0ea5e9"
                 size={168}
                 stroke={14}
               >
                 <>
-                  {Number(activeService).toLocaleString("vi-VN")}
+                  {Number(previewService).toLocaleString("vi-VN")}
                   <small>đ/m²</small>
                 </>
               </ArcGauge>
               <strong>Phí dịch vụ</strong>
               <small>Khung 2.500 – 16.500 đ/m²</small>
               <div className="fee-dial-estimate">
-                Ước {formatVnd(Math.round(activeService * SAMPLE_AREA))} / tháng · căn {SAMPLE_AREA} m²
+                Ước {formatVnd(Math.round(previewService * SAMPLE_AREA))} / tháng · căn {SAMPLE_AREA} m²
               </div>
             </div>
             <div className="fee-dial-block">
               <ArcGauge
                 id="fee-mgmt-arc"
-                pct={mgmtDialPct(activeMgmt)}
+                pct={mgmtDialPct(previewMgmt)}
                 from="#a78bfa"
                 to="#6366f1"
                 size={168}
                 stroke={14}
               >
                 <>
-                  {Number(activeMgmt).toLocaleString("vi-VN")}
+                  {Number(previewMgmt).toLocaleString("vi-VN")}
                   <small>đ/m²</small>
                 </>
               </ArcGauge>
               <strong>Phí quản lý</strong>
               <small>Tối thiểu 7.000 đ/m²</small>
               <div className="fee-dial-estimate">
-                Ước {formatVnd(Math.round(activeMgmt * SAMPLE_AREA))} / tháng · căn {SAMPLE_AREA} m²
+                Ước {formatVnd(Math.round(previewMgmt * SAMPLE_AREA))} / tháng · căn {SAMPLE_AREA} m²
               </div>
             </div>
           </div>
           <div className="fee-rates-total-bar mono">
             <span>
-              {formatVnd(activeService + activeMgmt)} / m² tổng đơn giá
+              {formatVnd(previewService + previewMgmt)} / m² tổng đơn giá
             </span>
             <span>
-              Ước {formatVnd(Math.round(activeService * SAMPLE_AREA) + Math.round(activeMgmt * SAMPLE_AREA))}
+              Ước {formatVnd(Math.round(previewService * SAMPLE_AREA) + Math.round(previewMgmt * SAMPLE_AREA))}
               /tháng · căn {SAMPLE_AREA} m²
             </span>
           </div>
@@ -195,12 +190,14 @@ export default function FeeRatesAndCampaignsPage() {
                 const form = e.currentTarget;
                 const f = new FormData(form);
                 const ok = await save(e, "/api/fees/rates", "PUT", {
-                  serviceUnitPrice: Number(f.get("service")),
-                  managementUnitPrice: Number(f.get("management")),
+                  serviceUnitPrice: Number(serviceInput),
+                  managementUnitPrice: Number(mgmtInput),
                   effectiveFrom: f.get("date"),
                   note: f.get("note"),
                 });
                 if (ok) {
+                  setDraftService(null);
+                  setDraftMgmt(null);
                   const noteInput = form.elements.namedItem("note");
                   if (noteInput) noteInput.value = "";
                 }
@@ -212,7 +209,7 @@ export default function FeeRatesAndCampaignsPage() {
                 </span>
                 <div>
                   <h2 style={{ margin: 0 }}>Chốt đơn giá trên m²</h2>
-                  <small>Mô phỏng trực tiếp lên 3 cỡ căn hộ phía trên</small>
+                  <small>Mô phỏng trực tiếp lên đồng hồ ước tính phía trên</small>
                 </div>
               </div>
               <fieldset disabled={busy}>
@@ -225,8 +222,8 @@ export default function FeeRatesAndCampaignsPage() {
                       min="2500"
                       max="16500"
                       step="1"
-                      defaultValue="6000"
-                      onChange={(e) => setSimService(Number(e.target.value) || 0)}
+                      value={serviceInput}
+                      onChange={(e) => setDraftService(e.target.value)}
                       required
                     />
                   </label>
@@ -238,8 +235,8 @@ export default function FeeRatesAndCampaignsPage() {
                       min="7000"
                       max="9999999999"
                       step="1"
-                      defaultValue="7500"
-                      onChange={(e) => setSimMgmt(Number(e.target.value) || 0)}
+                      value={mgmtInput}
+                      onChange={(e) => setDraftMgmt(e.target.value)}
                       required
                     />
                   </label>
@@ -538,9 +535,6 @@ function FundCampaignHighlights({ query }) {
     <div className="fund-campaign-list">
       {items.map((item, index) => {
         const badge = getCampaignBadgeMeta(item);
-        const pct = campaignPct(item);
-        const goal = campaignGoal(item);
-        const done = item.status === "CLOSED" && pct >= 100;
         return (
           <article
             key={item.id}
@@ -549,13 +543,12 @@ function FundCampaignHighlights({ query }) {
             <div>
               <h3>{item.name}</h3>
               <div className="fund-campaign-meta">
-                <CampaignMeta item={item} badge={badge} goal={goal} pct={pct} />
+                <CampaignMeta item={item} />
               </div>
               <div className="fund-campaign-actions">
                 <StatusBadge status={badge.status} label={badge.label} tone={badge.tone} />
               </div>
             </div>
-            <FundTube pct={pct} done={done} tone={index === 0 ? "rose" : "sky"} />
           </article>
         );
       })}
@@ -563,17 +556,16 @@ function FundCampaignHighlights({ query }) {
   );
 }
 
-function CampaignMeta({ item, badge, goal, pct }) {
+function CampaignMeta({ item }) {
   return (
     <>
       <span>
-        <strong className="mono">{formatVnd(item.totalContributed)}</strong> / {formatVnd(goal)}
+        Đã vận động: <strong className="mono">{formatVnd(item.totalContributed)}</strong>
       </span>
       <span>{formatFundName(item.fundCode)}</span>
       <span>
         {formatDateVN(item.startDate)} — {formatDateVN(item.endDate)}
       </span>
-      <span>{pct}% · {badge.label}</span>
     </>
   );
 }

@@ -139,6 +139,7 @@ test("Task 3 Audit & 409: apartment & resident-account mutations write atomic au
 
   // Resident account mutations with actor write audit_logs
   const resAudits = [];
+  let resAccountStatus = "PENDING";
   t.mock.method(pool, "query", async (sql) => {
     if (/FROM residents r[\s\S]*WHERE r\.id = \?/i.test(sql)) {
       return [[{ id: 10, full_name: "Cư Dân A", relationship_to_head: "Chủ hộ", current_status: "Thường trú", room_number: "050" }], []];
@@ -150,7 +151,7 @@ test("Task 3 Audit & 409: apartment & resident-account mutations write atomic au
     if (/WHERE resident_id = \?/i.test(sql)) return [[], []];
     if (/WHERE username = \?/i.test(sql)) return [[], []];
     if (/SELECT \*\s+FROM users\s+WHERE id = \?/i.test(sql)) {
-      return [[{ id: 88, username: "cudan88", role: "RESIDENT", resident_id: 10, account_status: "PENDING" }], []];
+      return [[{ id: 88, username: "cudan88", role: "RESIDENT", resident_id: 10, account_status: resAccountStatus }], []];
     }
     return [[], []];
   });
@@ -161,14 +162,17 @@ test("Task 3 Audit & 409: apartment & resident-account mutations write atomic au
     release: () => {},
     query: async (sql, params = []) => {
       if (/SELECT \*\s+FROM users\s+WHERE id = \?/i.test(sql)) {
-        return [[{ id: 88, username: "cudan88", role: "RESIDENT", resident_id: 10, account_status: "PENDING" }], []];
+        return [[{ id: 88, username: "cudan88", role: "RESIDENT", resident_id: 10, account_status: resAccountStatus }], []];
       }
       if (/FROM residents[\s\S]*WHERE id = \?/i.test(sql)) {
         return [[{ id: 10, current_status: "Thường trú", status_start_date: null, status_end_date: null }], []];
       }
       if (/FROM residency_events/i.test(sql)) return [[], []];
       if (/INSERT INTO users/i.test(sql)) return [{ insertId: 88 }, []];
-      if (/UPDATE users/i.test(sql)) return [{ affectedRows: 1 }, []];
+      if (/UPDATE users/i.test(sql)) {
+        if (/account_status\s*=\s*'ACTIVE'/i.test(sql)) resAccountStatus = "ACTIVE";
+        return [{ affectedRows: 1 }, []];
+      }
       if (/DELETE FROM users/i.test(sql)) return [{ affectedRows: 1 }, []];
       if (/INSERT INTO audit_logs/i.test(sql)) {
         resAudits.push({ action: params[1], entityType: params[2], afterData: params[5] });

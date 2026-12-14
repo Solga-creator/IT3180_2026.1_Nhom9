@@ -470,13 +470,51 @@ button.collect {
    Page header (breadcrumb + title + actions)
    ========================================================================== */
 
-.page-head {
+.page-head,
+.page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-6);
+}
+
+.page-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.row-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: auto;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  box-shadow: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.row-pick:hover:not(:disabled) {
+  background: var(--accent-subtle);
+  color: var(--accent-hover);
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+
+tr.is-focused td {
+  background: var(--accent-subtle);
 }
 
 .crumbs {
@@ -793,6 +831,8 @@ button.collect {
 .analytics-meter-track,
 .meter {
   position: relative;
+  display: flex;
+  align-items: stretch;
   height: 8px;
   overflow: hidden;
   background: var(--bg-track);
@@ -1261,11 +1301,26 @@ tbody tr:hover {
    ========================================================================== */
 
 @media print {
+  :root,
+  html[data-theme="dark"] {
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-raised: #f8fafc;
+    --bg-track: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --border-hairline: #cbd5e1;
+    --border-strong: #94a3b8;
+    color-scheme: light;
+  }
+
   html,
   body {
     background: #ffffff !important;
     background-image: none !important;
-    color: #000000;
+    color: #000000 !important;
   }
 
   .topnav-wrap,
@@ -1347,7 +1402,15 @@ tbody tr:hover {
   .printable-doc {
     border: 0;
     padding: 0;
+    background: #ffffff !important;
+    color: #000000 !important;
     break-after: page;
+  }
+
+  dialog.financial-modal[open],
+  .financial-modal {
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 
   .printable-doc:last-of-type {

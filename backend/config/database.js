@@ -12,6 +12,9 @@ export const pool = mysql.createPool({
   dateStrings: ["DATE"],
   waitForConnections: true,
   connectionLimit: 10,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
+  connectTimeout: 10000,
   ...(process.env.DB_SSL === "true"
     ? {
         ssl: {
@@ -33,6 +36,22 @@ pool.on("connection", (connection) => {
 });
 
 export async function migrate() {
+  const lockConn = await pool.getConnection();
+  try {
+    const [[lockRow]] = await lockConn.query(
+      "SELECT GET_LOCK('bluemoon_migrate', 30) AS acquired",
+    );
+    if (!lockRow || Number(lockRow.acquired) !== 1) {
+      throw new Error("Could not acquire database migration lock (bluemoon_migrate).");
+    }
+    await runMigrations();
+  } finally {
+    await lockConn.query("SELECT RELEASE_LOCK('bluemoon_migrate')").catch(() => {});
+    lockConn.release();
+  }
+}
+
+async function runMigrations() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -179,15 +198,110 @@ export async function migrate() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS households (
       id INT AUTO_INCREMENT PRIMARY KEY,
-      apartment_id INT NOT NULL UNIQUE,
+      apartment_id INT NOT NULL,
       head_resident_id INT NULL,
+      status ENUM('ACTIVE', 'CLOSED') NOT NULL DEFAULT 'ACTIVE',
+      active_apartment_id INT GENERATED ALWAYS AS (IF(status = 'ACTIVE', apartment_id, NULL)) STORED,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      KEY idx_households_apartment (apartment_id),
+      UNIQUE KEY uq_households_active_apartment (active_apartment_id),
       CONSTRAINT fk_households_apartment
         FOREIGN KEY (apartment_id) REFERENCES apartments(id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
     )
   `);
+  const [householdFks] = await pool.query(
+    `SELECT DISTINCT kcu.CONSTRAINT_NAME AS constraintName,
+            rc.DELETE_RULE AS deleteRule
+     FROM information_schema.key_column_usage kcu
+     JOIN information_schema.referential_constraints rc
+       ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA
+      AND rc.TABLE_NAME = kcu.TABLE_NAME
+      AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+     WHERE kcu.TABLE_SCHEMA = DATABASE()
+       AND kcu.TABLE_NAME = 'households'
+       AND kcu.COLUMN_NAME = 'apartment_id'
+       AND kcu.REFERENCED_TABLE_NAME = 'apartments'`,
+  );
+  let hasRestrictFk = false;
+  for (const fk of householdFks) {
+    if (fk.deleteRule === "RESTRICT") {
+      hasRestrictFk = true;
+    } else {
+      await pool.query(
+        `ALTER TABLE households DROP FOREIGN KEY \`${String(fk.constraintName).replace(/`/g, "``")}\``,
+      );
+    }
+  }
+  if (!hasRestrictFk) {
+    await pool.query(`
+      ALTER TABLE households
+      ADD CONSTRAINT fk_households_apartment
+      FOREIGN KEY (apartment_id) REFERENCES apartments(id)
+      ON DELETE RESTRICT
+    `);
+  }
+  const [householdStatusCol] = await pool.query(
+    `SELECT COUNT(*) AS n
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'households'
+       AND column_name = 'status'`,
+  );
+  if (householdStatusCol[0].n === 0) {
+    await pool.query(
+      "ALTER TABLE households ADD COLUMN status ENUM('ACTIVE', 'CLOSED') NOT NULL DEFAULT 'ACTIVE' AFTER head_resident_id",
+    );
+  }
+  const [householdActiveAptCol] = await pool.query(
+    `SELECT COUNT(*) AS n
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE()
+       AND table_name = 'households'
+       AND column_name = 'active_apartment_id'`,
+  );
+  if (householdActiveAptCol[0].n === 0) {
+    await pool.query(
+      "ALTER TABLE households ADD COLUMN active_apartment_id INT GENERATED ALWAYS AS (IF(status = 'ACTIVE', apartment_id, NULL)) STORED AFTER status",
+    );
+  }
+  const [householdAptNonUniqueIdx] = await pool.query(
+    `SELECT COUNT(*) AS n
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE()
+       AND table_name = 'households'
+       AND index_name = 'idx_households_apartment'`,
+  );
+  if (householdAptNonUniqueIdx[0].n === 0) {
+    await pool.query(
+      "ALTER TABLE households ADD KEY idx_households_apartment (apartment_id)",
+    );
+  }
+  const [legacyUniqueAptIdx] = await pool.query(
+    `SELECT DISTINCT index_name AS indexName
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE()
+       AND table_name = 'households'
+       AND column_name = 'apartment_id'
+       AND non_unique = 0
+       AND index_name != 'PRIMARY'`,
+  );
+  for (const row of legacyUniqueAptIdx) {
+    await pool.query(`ALTER TABLE households DROP INDEX \`${row.indexName}\``);
+  }
+  const [householdActiveUniqueIdx] = await pool.query(
+    `SELECT COUNT(*) AS n
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE()
+       AND table_name = 'households'
+       AND index_name = 'uq_households_active_apartment'`,
+  );
+  if (householdActiveUniqueIdx[0].n === 0) {
+    await pool.query(
+      "ALTER TABLE households ADD UNIQUE KEY uq_households_active_apartment (active_apartment_id)",
+    );
+  }
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS residents (

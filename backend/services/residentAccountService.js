@@ -149,7 +149,10 @@ export async function registerResidentAccount(input) {
     }
   }
   if (!resident) {
-    throw new AppError(409, "Nhân khẩu này đã có tài khoản hoặc đang chờ duyệt.");
+    throw new AppError(
+      400,
+      "Thông tin đăng ký chưa khớp hồ sơ đang cư trú hoặc không đủ điều kiện. Vui lòng kiểm tra lại hoặc liên hệ Ban quản trị.",
+    );
   }
   if (await findUserByUsername(username)) {
     throw new AppError(409, "Tên đăng nhập đã tồn tại.");
@@ -280,16 +283,47 @@ export async function resetResidentPassword(
     throw new AppError(400, "Tài khoản không hợp lệ.");
   }
 
-  const customPw =
-    typeof newPasswordInput === "string" ? newPasswordInput.trim() : "";
-  const newPassword = customPw || generateTemporaryPassword(8);
-  if (newPassword.length < 6) {
-    throw new AppError(400, "Mật khẩu đặt lại tối thiểu 6 ký tự.");
+  let newPassword;
+  if (newPasswordInput !== undefined && newPasswordInput !== null && newPasswordInput !== "") {
+    if (typeof newPasswordInput !== "string") {
+      throw new AppError(400, "Mật khẩu đặt lại không hợp lệ.");
+    }
+    const trimmed = newPasswordInput.trim();
+    if (!trimmed) {
+      throw new AppError(400, "Mật khẩu đặt lại không được chỉ gồm khoảng trắng.");
+    }
+    if (trimmed.length < 6) {
+      throw new AppError(400, "Mật khẩu đặt lại tối thiểu 6 ký tự.");
+    }
+    if (trimmed.length > 72) {
+      throw new AppError(400, "Mật khẩu đặt lại tối đa 72 ký tự.");
+    }
+    newPassword = trimmed;
+  } else {
+    newPassword = generateTemporaryPassword(8);
   }
 
   const target = await findUserById(id);
   if (!target || target.role !== "RESIDENT") {
     throw new AppError(404, "Tài khoản cư dân không tồn tại.");
+  }
+  if (target.account_status !== "ACTIVE") {
+    throw new AppError(
+      409,
+      "Chỉ được đặt lại mật khẩu cho tài khoản cư dân đã được duyệt hoạt động.",
+    );
+  }
+  const residentId = Number(target.resident_id);
+  if (!Number.isInteger(residentId) || residentId <= 0) {
+    throw new AppError(403, "Tài khoản cư dân chưa gắn nhân khẩu hợp lệ.");
+  }
+  const statusMap = await getEffectiveResidencyStatuses([residentId]);
+  const effectiveStatus = statusMap.get(residentId);
+  if (!effectiveStatus || effectiveStatus === "Chuyển đi") {
+    throw new AppError(
+      403,
+      "Nhân khẩu đã chuyển đi; không thể đặt lại mật khẩu cho tài khoản hộ cũ.",
+    );
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 10);

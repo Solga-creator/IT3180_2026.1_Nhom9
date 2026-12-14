@@ -1,6 +1,6 @@
 # Quy trình làm việc nhóm BlueMoon SE09
 
-Quy ước đề xuất cập nhật 28/11/2026 để nhóm áp dụng khi nhận việc Sprint 2. Chưa khẳng định repo đã cấu hình branch protection hay CI bắt buộc.
+Quy ước làm việc nhóm BlueMoon SE09 (cập nhật 14/12/2026). Repo đã có workflow CI tự động (`.github/workflows/ci.yml`) và deploy Vercel chỉ kích hoạt sau khi CI pass trên `main` (`.github/workflows/deploy-vercel.yml`).
 
 ## Trước khi nhận task
 
@@ -30,7 +30,7 @@ Khi conflict, đọc cả hai thay đổi và giải quyết theo hợp đồng 
 
 ## Migration và dữ liệu thử
 
-- Chỉ thử trên DB riêng; `DB_*` là cấu hình runtime hiện tại. `TEST_DB_*` và script `test:db` là đề xuất cho test S2, chưa được code hiện tại tự hỗ trợ.
+- Chỉ thử trên DB riêng; `DB_*` là cấu hình runtime, còn `TEST_DB_*` (xem `backend/.env.test.example`) được hỗ trợ trực tiếp bởi `npm run test:db` và `npm run test:perf`.
 - Migration cần kiểm tra dữ liệu cũ, chạy lại được, có đường tiếp tục khi DDL lỗi giữa chừng; MySQL DDL không rollback toàn bộ như DML.
 - Bàn giao schema trước khi các task phụ thuộc tích hợp. Không tự sửa lịch sử đã áp dụng trên DB chung; ghi migration bổ sung và kế hoạch chuyển dữ liệu để nhóm review.
 - Backup trước thao tác thật; restore chỉ trên DB thử. Không seed/reset DB demo, không đổi secret hay deploy khi chỉ được giao code task.
@@ -41,11 +41,13 @@ Chạy test liên quan nhỏ nhất có ý nghĩa trong lúc làm. Các script h
 
 | Thư mục chạy | Lệnh | Phạm vi |
 |---|---|---|
-| `backend` | `npm test` | Bộ `tests/*.test.js`, hiện dùng mock |
-| `backend` | `npm run test:e2e` | Bộ `tests/*.integration.js`, hiện dùng mock; tên e2e chưa chứng minh DB thật |
-| `frontend` | `node --test tests/api.test.mjs` | API helper |
-| `frontend` | `npm run lint` | Lint frontend |
-| `frontend` | `npm run build` | Build frontend |
+| `backend` | `npm test` | Bộ `tests/*.test.js` (87 unit/service tests) |
+| `backend` | `npm run test:e2e` | Bộ `tests/*.integration.js` (14 HTTP API integration tests) |
+| `backend` | `npm run test:db` | Bộ `tests/db/*.test.js` (kiểm thử MySQL 8 thật qua `TEST_DB_*`) |
+| `backend` | `npm run test:perf` | Benchmark hiệu năng DEC-10 (100 căn, 1.000 khoản thu) |
+| `frontend` | `npm test` | Bộ `tests/*.test.mjs` (32 unit/UI tests) |
+| `frontend` | `npm run lint` | Lint frontend (`oxlint`) |
+| `frontend` | `npm run build` | Build production bundle (`vite build`) |
 
 Các lệnh trên là lệnh hiện có, không phải yêu cầu chạy toàn bộ sau mọi sửa nhỏ. Khi tích hợp/đóng sprint, chạy bộ hồi quy và nghiệm thu DB thật theo kế hoạch. Nếu lỗi quyền khi build, ghi rõ đường dẫn và cách xác minh thay thế; không báo build mặc định đạt khi chỉ build thư mục tạm.
 

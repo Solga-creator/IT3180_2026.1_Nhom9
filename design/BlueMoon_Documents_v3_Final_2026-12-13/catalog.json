@@ -310,5 +310,18 @@
     "svg": "So_do/SVG/DEPLOY_01_Production_Local.svg",
     "png": "So_do/PNG/DEPLOY_01_Production_Local.png",
     "drawio": "So_do/Nguon_Drawio/Deployment_Diagram.drawio"
+  },
+  {
+    "source": "State_Diagrams.drawio",
+    "page": "STATE_01_Bill_And_Account_Lifecycle",
+    "category": "state",
+    "categoryLabel": "State Machine Diagram",
+    "title": "UML State Machine Diagram — Vòng đời Hóa đơn (apartment_bills) & Tài khoản (users)",
+    "subtitle": "Chu trình trạng thái PREVIEW -> ISSUED (UNPAID/PARTIAL/PAID) -> CANCELLED và PENDING -> ACTIVE (Temp/RBAC) -> LOCKED/REVOKED",
+    "width": 1400,
+    "height": 860,
+    "svg": "So_do/SVG/STATE_01_Bill_And_Account_Lifecycle.svg",
+    "png": "So_do/PNG/STATE_01_Bill_And_Account_Lifecycle.png",
+    "drawio": "So_do/Nguon_Drawio/State_Diagrams.drawio"
   }
 ]

@@ -1,8 +1,8 @@
 # Checklist Nghiệm thu Chính thức & Nhật ký Kiểm chứng — BlueMoon SE09
 
 > **Bản chính thức dùng để nghiệm thu cuối kỳ.**
-> - **Phạm vi sản phẩm:** 8 US Sprint 1 (`US-001`..`005`, `US-015`..`017`) + 11 US Sprint 2 (`US-006`..`014`, `US-018`..`019`) + Cổng Cư dân (`/`, `/my-bills`, 6 API `/api/me/*`) + Trực quan hóa Tòa nhà (`BuildingVisualizer`, `GET /api/auth/building-map`).
-> - **Phiên bản mã nguồn mới nhất:** Nhánh `main`, commit **`fa4ddbf`** (cập nhật **13/12/2026**).
+> - **Phạm vi sản phẩm:** 8 US Sprint 1 (`US-001`..`005`, `US-015`..`017`) + 11 US Sprint 2 (`US-006`..`014`, `US-018`..`019`) + Cổng Cư dân (`/`, `/my-bills`, 6 API `/api/me/*`) + Trực quan hóa Tòa nhà (`BuildingVisualizer` scale theo diện tích, `GET /api/auth/building-map`) + Dark Mode & In PDF chuẩn sáng.
+> - **Phiên bản mã nguồn mới nhất:** Nhánh `main` (cập nhật **14/12/2026** — hoàn thiện hardening bảo vệ sau `82c5375`).
 > - **Dự kiến báo cáo & nghiệm thu trên lớp:** **25/12/2026** *(chưa ký xác nhận — chờ buổi demo thực tế)*.
 > - **Nguyên tắc ghi nhận:** Tách rõ bằng chứng theo đúng ngày chạy thực tế (**08/12/2026** cho 2 log JSON ban đầu không gắn SHA, **10/12/2026** cho `597d3ff`, và **13/12/2026** cho lượt chạy lại trọn bộ MySQL DB + hiệu năng + backup/restore + 6 kịch bản smoke-test trình duyệt Chrome CDP trực tiếp trên `fa4ddbf`).
 
@@ -12,17 +12,17 @@
 
 | Bộ kiểm thử / Kiểm chứng | Lệnh / Phương thức thực thi | Mốc trước đó (`08/12` & `10/12 · 597d3ff`) | Mốc `main · fa4ddbf` (**13/12/2026 — chạy trực tiếp**) | Bằng chứng / Ghi chú |
 |---|---|---|---|---|
-| **Backend Unit Tests** | `npm --prefix backend test` | **83 / 83 PASS** (`597d3ff`) | **83 / 83 PASS** | [s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json) |
-| **Backend HTTP Integration (e2e)** | `npm --prefix backend run test:e2e` | **13 / 13 PASS** (`597d3ff`) | **13 / 13 PASS** | Đã chạy trực tiếp ngày 13/12 trên `fa4ddbf` |
-| **Backend MySQL 8.0.46 DB Suite** | `npm --prefix backend run test:db` | **27 / 27 PASS** (`597d3ff`) | **27 / 27 PASS** | MySQL 8.0.46 cô lập `bluemoon_verify_s2_test` (`7,33 s`) |
-| **Hiệu năng DEC-10 (100 căn, 1.000 thu)** | `npm --prefix backend run test:perf` | **PASS — 08/12** (`p95 13,29 ms`, sinh kỳ `73,41 ms`, Excel `37,29 ms`; log cũ không gắn SHA) | **PASS — 13/12 (`fa4ddbf`)** (`p95 = 8,01 ms`, sinh kỳ tối đa `52,20 ms`, Excel `28,57 ms`) | [s2-performance.json](evidence/s2-performance.json) (`08/12`) · [s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json) (`13/12`) |
-| **Backup & Restore 11 bảng** | `node backend/tests/db/backupRestore.mjs` | **PASS — 08/12** (`634,93 ms`, khớp 11 bảng & `486.000.000đ`; log cũ không gắn SHA) | **PASS — 13/12 (`fa4ddbf`)** (`430,85 ms`, khớp 11/11 bảng & `486.000.000đ`, login đủ 3 vai trò) | [s2-backup-restore.json](evidence/s2-backup-restore.json) (`08/12`) · [s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json) (`13/12`) |
-| **Frontend Unit & UI Tests** | `npm --prefix frontend test` | **28 / 28 PASS** (`597d3ff`) | **28 / 28 PASS** | Đã chạy trực tiếp ngày 13/12 trên `fa4ddbf` |
-| **Frontend Lint (`oxlint`)** | `npm --prefix frontend run lint` | **0 errors, 0 warnings** (`597d3ff`) | **0 errors, 0 warnings** (46 files) | Đã tách pure helpers sang `utils/buildingHelpers.js`, bọc `useMemo` ở `AuditLogsPage.jsx` và bỏ biến thừa ở `ReportsAndHistoryPage.jsx` |
-| **Frontend Build (Vite 8)** | `npm --prefix frontend run build` | **PASS** (56 modules) | **65 modules transformed** | Không lỗi cú pháp; máy local cũ bị EPERM xóa `frontend/dist/assets` (owner `CodexSandboxOffline`), build `--outDir` sạch |
+| **Backend Unit Tests** | `npm --prefix backend test` | **83 / 83 PASS** (`597d3ff`, `fa4ddbf`) | **89 / 89 PASS** (**14/12/2026**) | Thêm test `currentRate`/audit diff, `rateLimit` cap, `requireAuth` unlinked RESIDENT, reset password validation, cô lập `household_id`, tổng `priorPeriodsDebt`, DDL `ON DELETE RESTRICT` + chặn biến động hộ `CLOSED` |
+| **Backend HTTP Integration (e2e)** | `npm --prefix backend run test:e2e` | **13 / 13 PASS** (`597d3ff`, `fa4ddbf`) | **14 / 14 PASS** (**14/12/2026**) | Bổ sung kiểm RBAC `/api/resident-accounts*` & thứ tự middleware `/api/auth/password` |
+| **Backend MySQL 8.0.46 DB Suite** | `npm --prefix backend run test:db` | **27 / 27 PASS** (`597d3ff`, `fa4ddbf`) | **29 / 29 PASS** (**14/12/2026**) | MySQL 8.0.46 cô lập `bluemoon_verify_s2_test` — xác minh `ON DELETE RESTRICT` + `active_apartment_id STORED`, cô lập chuyển giao hộ & chặn `replaceBill` hộ `CLOSED` (`409`), tự phục hồi FK khi migration bị gián đoạn, tổng `priorPeriodsDebt` & xóa căn trống |
+| **Hiệu năng DEC-10 (100 căn, 1.000 thu)** | `npm --prefix backend run test:perf` | **PASS — 08/12** (`p95 13,29 ms`, sinh kỳ `73,41 ms`, Excel `37,29 ms`) | **PASS — 13/12 (`fa4ddbf`)** (`p95 = 8,01 ms`, sinh kỳ tối đa `52,20 ms`, Excel `28,57 ms`) | [s2-performance.json](evidence/s2-performance.json) (`08/12`) · [s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json) (`13/12`) |
+| **Backup & Restore 11 bảng** | `node backend/tests/db/backupRestore.mjs` | **PASS — 08/12** (`634,93 ms`, khớp 11 bảng & `486.000.000đ`) | **PASS — 13/12 (`fa4ddbf`)** (`430,85 ms`, khớp 11/11 bảng & `486.000.000đ`, login đủ 3 vai trò) | [s2-backup-restore.json](evidence/s2-backup-restore.json) (`08/12`) · [s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json) (`13/12`) |
+| **Frontend Unit & UI Tests** | `npm --prefix frontend test` | **28 / 28 PASS** (`597d3ff`, `fa4ddbf`) | **35 / 35 PASS** (**14/12/2026**) | Bổ sung test CSS/Dark-Mode print, `resolveBillingFocus` theo bộ lọc, chặn gửi form khi hỏng lưu idempotency key, `resolveFeeRateDraft` đồng nhất mô phỏng & `PUT`, thẻ `VOIDED` Cư dân, modal errors & `HomePage` rename sync |
+| **Frontend Lint (`oxlint`)** | `npm --prefix frontend run lint` | **0 errors, 0 warnings** (`597d3ff`) | **0 errors, 0 warnings** (**14/12/2026**, 47 files) | Chạy sạch toàn bộ 104 rules trên 47 file |
+| **Frontend Build (Vite 8)** | `npm --prefix frontend run build` | **PASS** (56–65 modules) | **67 modules transformed** (**14/12/2026**) | Đóng gói sạch (`vite build --outDir` 187ms; không lỗi cú pháp/import) |
 | **Xuất PDF A4/A5 trên CSS mới (`fa4ddbf`)** | Chrome Headless CDP (`Page.printToPDF`) | **PASS** trên `597d3ff` (lô 10 giấy báo A4/A5 `10/10` trang) | **PASS — 13/12 (`fa4ddbf`)**: Giấy báo A4 (`1/1` trang), A5 (`1/1` trang), Biên lai hủy A5 (`1/1` trang có dấu `Đã hủy chứng từ` + lý do hủy) | Đã đối chiếu trực quan từng trang PDF: nền trắng sạch, không dính navbar/modal, đủ số phòng `050`/`102` và dấu tiếng Việt |
 | **Smoke-test Trình duyệt E2E (6 kịch bản)** | Chrome CDP + Express 5 + Vite 8 + MySQL 8 cô lập | *(Chưa có UI Lovable & `/my-bills`)* | **6 / 6 PASS (`0` consoleErrors, `0` pageErrors)** | Bao gồm: `BuildingVisualizer`, `/fees-campaigns`, in PDF A4/A5, cắt mạng sau commit `FTC-S2-37`, lọc báo cáo/Excel `FTC-S2-44`, Cổng Cư dân E2E |
-| **4 lỗi P1/P2 Sprint 2 (`S2-BUG-001..004`)** | Regression suite | **4 / 4 FIXED** (`597d3ff`) | **4 / 4 FIXED** (hồi quy DB suite `27/27 PASS`) | Chi tiết [sprint2-open-bugs.md](sprint2-open-bugs.md) |
+| **4 lỗi P1/P2 Sprint 2 (`S2-BUG-001..004`)** | Regression suite | **4 / 4 FIXED** (`597d3ff`) | **4 / 4 FIXED** (hồi quy DB suite `29/29 PASS`) | Chi tiết [sprint2-open-bugs.md](sprint2-open-bugs.md) |
 
 ---
 
@@ -46,7 +46,7 @@
 
 ---
 
-## 3. Đối chiếu Đầy đủ 45 Ca Kiểm thử Chức năng (`FTC-S2-01`..`45`)
+## 3. Đối chiếu Đầy đủ 48 Ca Kiểm thử Chức năng (`FTC-S2-01`..`48`)
 
 | Nhóm / Mã TC | Trạng thái chốt | Cập nhật từ mốc `08/12` → `10/12` → `13/12 (fa4ddbf)` |
 |---|---|---|
@@ -55,10 +55,31 @@
 | `FTC-S2-09`..`26`, `28`..`29`, `31`..`34`, `36`, `38`..`43` | **PASS** (31/31) | Đạt hoàn toàn; sửa triệt để `S2-BUG-001`..`004` và chạy xanh toàn bộ suite trực tiếp trên `fa4ddbf` ngày 13/12 |
 | `FTC-S2-37` (Mất mạng sau commit trên trình duyệt thật) | **PASS** (1/1) | Đã diễn tập trực tiếp trên trình duyệt Chrome CDP ngày `13/12` (`fa4ddbf`): cắt response bằng `Fetch.failRequest(ConnectionReset)` sau khi server commit `100.000đ` (`201`) → UI giữ `bluemoon.pending.1.payment` → bấm `Thử lại đúng yêu cầu đang chờ` → tổng thu đúng `600.000đ`, không sinh giao dịch trùng |
 | `FTC-S2-44` (Lọc công nợ / báo cáo / Excel cùng nguồn) | **PASS** (1/1) | Đã kiểm DB suite `27/27` và kiểm trực tiếp lọc `UNPAID`/`PARTIAL`/`PAID`/`search=050` trên `/billing`, 2 chế độ báo cáo (`period` & `collection_month`) và tải `.xlsx` (`8.781` bytes) trên `/reports` `fa4ddbf` |
-| `FTC-S2-27` (Chuyển giao hộ A → B) | **Ngoài phạm vi v1.0** | Chủ động bỏ theo `DEC-03` (giữ mô hình 1 hộ/căn `UNIQUE apartment_id`) |
+| `FTC-S2-27` (Chuyển giao hộ A → B tách lịch sử & nợ) | **PASS (14/12)** | Đã nâng cấp `households.status` (`ACTIVE`/`CLOSED`), `active_apartment_id` & FK tự phục hồi — tách `household_id` khi đổi hộ, chặn `409` ghi biến động/thay hóa đơn trên hộ `CLOSED` (cô lập tuyệt đối nợ theo DEC-03) |
 | `FTC-S2-30` (Lịch sử diện tích & sinh bù kỳ quá khứ) | **Ngoài phạm vi v1.0** | Chủ động bỏ theo `DEC-02` & `DEC-01` (dùng `area_snapshot` bất biến) |
+| `FTC-S2-46` (Dark Mode + In PDF chuẩn sáng) | **PASS (14/12)** | `@media print` reset toàn bộ token tối về `#ffffff`/`#000000` (`printAndRouting.test.mjs`) |
+| `FTC-S2-47` (Scale diện tích tầng & Heatmap ô chưa phát hành) | **PASS (14/12)** | `resolveBillingFocus` giữ `focusBill = null` khi click ô chưa phát hành, tự mở bộ lọc deep-link (`billingRequests.test.mjs`) |
+| `FTC-S2-48` (`currentRate`, mô phỏng trực tiếp & diff đơn giá) | **PASS (14/12)** | `GET /api/fees/rates` trả `currentRate`, `PUT` ghi `beforeData`, UI mô phỏng trực tiếp và bỏ mục tiêu quỹ tự sinh (`sprint2Services.test.js`, `reviewHardening.test.mjs`) |
 
-- **Tổng kết 45 FTC:** **43/43** ca trong phạm vi đã kiểm **PASS** (đã khép hoàn toàn `FTC-S2-08/35/45`, `FTC-S2-37` và `FTC-S2-44` bằng smoke-test trình duyệt Chrome CDP ngày `13/12` trên `fa4ddbf`), **2** ca ngoài phạm vi v1.0 theo quyết định đã chốt (`FTC-27`, `FTC-30`).
+- **Tổng kết 48 FTC:** **47/47** ca trong phạm vi đã kiểm **PASS**; **1** ca ngoài phạm vi v1.0 theo `DEC-02` (`FTC-S2-30`).
+
+### 3.1. Ma trận Kiểm tra 14 Trang Giao diện (`UX-S2-01`)
+| Route | Trang | Điểm kiểm tra đã chốt (14/12) | Trạng thái |
+|---|---|---|---|
+| `/login` | `LoginPage.jsx` | Đăng nhập, khóa 5 lần sai, tự đăng ký cư dân (`PENDING`) | **PASS** |
+| `/` (Staff) | `OverviewPage.jsx` | KPI tổng quan, liên kết nhanh sang `/billing`, `/apartments`, `/fees-campaigns` | **PASS** |
+| `/` (Resident) | `ResidentHomePage.jsx` | Sơ đồ tòa nhà, thẻ đóng góp `VOIDED` hiện `Đã hủy`, nút CTA `.btn secondary` chuẩn | **PASS** |
+| `/apartments` | `HomePage.jsx` | `BuildingVisualizer` tỷ lệ diện tích, modal thêm đóng ngay khi lưu, đổi tên phòng sync `residentsList` & tầng | **PASS** |
+| `/residents` | `ResidentsPage.jsx` | CRUD nhân khẩu, đổi chủ hộ 1-click, lọc trạng thái VN, xuất Excel `danh-sach-nhan-khau.xlsx` | **PASS** |
+| `/resident-accounts` | `IssueResidentAccountPage.jsx` | Header `.page-header` thẳng hàng, duyệt 1-click, cấp/reset MK, chỉ `ADMIN`/`BQT` | **PASS** |
+| `/fees-campaigns` | `FeeRatesAndCampaignsPage.jsx` | Header `.page-header`, `currentRate` chuẩn ngày VN, mô phỏng trực tiếp, không có mục tiêu quỹ giả | **PASS** |
+| `/billing` | `BillingAndDebtPage.jsx` | Heatmap ô trống không fallback sai phòng, `.row-pick` bảng hóa đơn sạch, đếm `UNPAID+PARTIAL`, in A4/A5 Dark Mode sạch | **PASS** |
+| `/payments` | `PaymentsAndContributionsPage.jsx` | Header `.page-header`, thu phí/quỹ giữ `idempotencyKey` qua `401`/mất mạng, `VOID` hoàn nợ | **PASS** |
+| `/reports` | `ReportsAndHistoryPage.jsx` | Header `.page-header`, thanh tỷ trọng Quỹ tự nguyện flex không bị cắt, xuất Excel 3 sheet | **PASS** |
+| `/my-bills` | `ResidentBillsPage.jsx` | Cô lập theo hộ, giấy báo/biên lai in PDF chuẩn sáng cả khi bật Dark Mode | **PASS** |
+| `/profile` | `ProfilePage.jsx` | Header `.page-header`, ép đổi mật khẩu tạm (`mustChangePassword`) | **PASS** |
+| `/accounts` | `IssueAccountPage.jsx` | Header `.page-header`, hiển thị lỗi trong modal cấp tài khoản, đổi 5 vai trò | **PASS** |
+| `/audit-logs` | `AuditLogsPage.jsx` | Header `.page-header`, hiển thị diff giá `beforeData → afterData` khi cập nhật đơn giá | **PASS** |
 
 ---
 
@@ -72,10 +93,10 @@ Các hạng mục smoke-test UI & in ấn đã hoàn tất ngày `13/12/2026`. C
 2. **Dọn cảnh báo & hardening nhẹ (đã hoàn tất ngày 13/12/2026):**
    - [x] Dọn sạch 9 cảnh báo `oxlint` (`0 errors, 0 warnings` trên 46 file: tách `utils/buildingHelpers.js`, nội bộ hóa `getInitials`, bọc `useMemo` ở `AuditLogsPage.jsx`, bỏ biến thừa `voluntaryCol` ở `ReportsAndHistoryPage.jsx`).
    - [x] Bổ sung `app.set("trust proxy", 1)` tại `backend/app.js` và bọc `escapeLike(q)` trong `backend/services/billingQueryService.js`.
-3. **Môi trường Cloud Production & Chốt nộp:**
-   - [ ] Xác nhận Render & Vercel đã auto-deploy đúng commit mới nhất trên `main` và biến `CORS_ORIGIN` khớp domain chính thức.
+3. **Môi trường Cloud Production (`CLOUD-S2-01`) & Chốt nộp:**
+   - [ ] Sau khi push bản hardening 14/12 lên `main`, xác nhận CI pass và Render/Vercel auto-deploy đúng commit mới nhất; kiểm biến `CORS_ORIGIN`, `NODE_ENV=production`, `TRUST_PROXY_HOPS=2` (Render sau Vercel Edge).
    - [ ] Các số liệu hiệu năng (`p95 = 8,01 ms`) và backup/restore (`430,85 ms`) là kết quả đo trên MySQL 8.0.46 local (không dùng để cam kết độ trễ mạng Cloud).
-   - [ ] Commit & push toàn bộ thư mục `docs/` lên GitHub `main` và kiểm tra quyền chia sẻ Google Drive cho `vthgiang@gmail.com` khi chốt nộp.
+   - [x] Đồng bộ toàn bộ thư mục `docs/` và thư mục Google Drive `BlueMoon_Documents_v3_Final_2026-12-13` (đã dọn file thừa và bổ sung tài liệu tổng quan; chờ owner hạ quyền link công khai từ `writer` → `reader` và chia sẻ cho `vthgiang@gmail.com`).
 
 ---
 
@@ -84,6 +105,6 @@ Các hạng mục smoke-test UI & in ấn đã hoàn tất ngày `13/12/2026`. C
 | Hạng mục | Thông tin |
 |---|---|
 | Ngày báo cáo / nghiệm thu dự kiến | `25/12/2026` |
-| Phiên bản chốt kiểm chứng | Nhánh `main` — commit `fa4ddbf` (đã smoke-test đầy đủ ngày `13/12/2026`) |
+| Phiên bản chốt kiểm chứng | Nhánh `main` — chốt ngày `14/12/2026` (kế thừa smoke-test Chrome CDP `fa4ddbf` 13/12 + full automated & MySQL 8.0.46 verification `14/12`) |
 | Giảng viên / Client xác nhận | `[Chờ xác nhận buổi báo cáo 25/12/2026]` |
 | Kết luận nghiệm thu | `[Chờ kết quả buổi báo cáo 25/12/2026]` |

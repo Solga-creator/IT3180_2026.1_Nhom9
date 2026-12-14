@@ -96,12 +96,18 @@ async function source(p, c, replacesBillId = null, lock = true) {
     ),
     households = await rows(
       existing
-        ? `SELECT * FROM households WHERE apartment_id=? ORDER BY id${lockSql}`
-        : `SELECT * FROM households ORDER BY id${lockSql}`,
-      existing ? [existing.apartmentId] : [],
+        ? `SELECT * FROM households WHERE id=? ORDER BY id${lockSql}`
+        : `SELECT * FROM households WHERE status='ACTIVE' ORDER BY id${lockSql}`,
+      existing ? [existing.householdId] : [],
       c,
-    ),
-    householdIds = households.map((h) => h.id),
+    );
+  if (existing && (!households.length || households[0].status !== "ACTIVE")) {
+    throw new AppError(
+      409,
+      "Không thể phát hành thay thế hóa đơn của hộ đã đóng/chuyển đi (cô lập công nợ theo hộ).",
+    );
+  }
+  const householdIds = households.map((h) => h.id),
     residents =
       existing && householdIds.length === 0
         ? []
@@ -360,6 +366,11 @@ export async function replaceBill(billId, input, actor) {
     const b = await billById(target, c, true);
     if (!b || b.period !== original.period)
       throw new AppError(404, "Không tìm thấy hóa đơn.");
+    if (Number(data.eligible[0].householdId) !== Number(b.householdId))
+      throw new AppError(
+        409,
+        "Hóa đơn thay thế phải thuộc đúng hộ gia đình của hóa đơn gốc.",
+      );
     const latest = Number(
       (
         await one(

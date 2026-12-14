@@ -70,9 +70,18 @@ export async function getBillingSummary(targetPeriod, query = {}, actor) {
     `SELECT COALESCE(SUM(b.total_due),0) due,COALESCE(SUM(b.total_paid),0) paid,COALESCE(SUM(b.debt_amount),0) debt FROM apartment_bills b WHERE ${where}`,
     params,
   );
+  const priorFilters = billFilters(
+    {
+      apartmentId: query.apartmentId,
+      householdId: query.householdId,
+      search: query.search,
+    },
+    "old",
+  );
+  const priorWhere = `old.lifecycle_status='ISSUED' AND old.period_code<? AND old.debt_amount>0 ${priorFilters.where.length ? "AND " + priorFilters.where.join(" AND ") : ""}`;
   const prior = await one(
-    `SELECT COALESCE(SUM(old.debt_amount),0) n FROM apartment_bills old WHERE old.lifecycle_status='ISSUED' AND old.period_code<? AND old.household_id IN (SELECT b.household_id FROM apartment_bills b WHERE ${where})`,
-    [p, ...params],
+    `SELECT COALESCE(SUM(old.debt_amount),0) n FROM apartment_bills old WHERE ${priorWhere}`,
+    [p, ...priorFilters.params],
   );
   const totals = {
     totalDue: Number(sum.due),

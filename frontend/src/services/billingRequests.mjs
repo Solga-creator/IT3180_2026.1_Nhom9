@@ -24,9 +24,13 @@ function safeStorage(name) {
   return null;
 }
 
-export function defaultIntentStorage() {
-  const local = safeStorage("localStorage");
-  const session = safeStorage("sessionStorage");
+export function defaultIntentStorage(stores) {
+  const local =
+    stores && "local" in stores ? stores.local : safeStorage("localStorage");
+  const session =
+    stores && "session" in stores
+      ? stores.session
+      : safeStorage("sessionStorage");
   return {
     getItem(key) {
       try {
@@ -92,12 +96,16 @@ export function readIntent(storage, key) {
 }
 
 export function saveIntent(storage, key, intent) {
-  if (!storage || !key) return;
+  const expectedKey = intent?.payload?.idempotencyKey;
+  if (!storage || !key || typeof expectedKey !== "string" || !expectedKey.trim())
+    return false;
   try {
     storage.setItem(key, JSON.stringify(intent));
   } catch {
-    // Ignore storage write errors
+    return false;
   }
+  const persisted = readIntent(storage, key);
+  return persisted?.payload?.idempotencyKey === expectedKey;
 }
 
 export function clearIntent(storage, key) {
@@ -154,4 +162,79 @@ export function paymentAllocation(bill, amount) {
     Math.max(0, bill.serviceFee - bill.servicePaid),
   );
   return { service, management: amount - service };
+}
+
+export function resolveBillingFocus({
+  focusId,
+  heatBills = [],
+  pageItems = [],
+  heatCells = [],
+  filteredCells = null,
+  hasFilter = false,
+} = {}) {
+  const activeCells = hasFilter ? filteredCells || [] : heatCells;
+  const explicitCell =
+    focusId !== null && focusId !== undefined
+      ? activeCells.find((c) => c.id === focusId) || null
+      : null;
+
+  if (explicitCell && !explicitCell.bill) {
+    return { focusBill: null, focusCell: explicitCell };
+  }
+
+  let focusBill = null;
+  if (focusId !== null && focusId !== undefined) {
+    focusBill = hasFilter
+      ? pageItems.find((b) => b.id === focusId) || null
+      : heatBills.find((b) => b.id === focusId) ||
+        pageItems.find((b) => b.id === focusId) ||
+        null;
+  }
+
+  if (!focusBill) {
+    if (hasFilter) {
+      focusBill = pageItems[0] || null;
+    } else {
+      focusBill =
+        heatBills.find((b) => b.status !== "PAID") || heatBills[0] || null;
+    }
+  }
+
+  const focusCell =
+    (explicitCell &&
+    focusBill &&
+    explicitCell.bill &&
+    explicitCell.bill.id === focusBill.id
+      ? explicitCell
+      : null) ||
+    (focusBill
+      ? heatCells.find(
+          (c) =>
+            String(c.roomNumber).toUpperCase() ===
+            String(focusBill.roomNumberSnapshot).toUpperCase(),
+        )
+      : null) ||
+    (hasFilter ? null : heatCells.find((c) => c.status !== "PAID") || heatCells[0] || null);
+
+  return { focusBill, focusCell };
+}
+
+export function resolveFeeRateDraft({
+  currentRate = null,
+  draftService = null,
+  draftMgmt = null,
+} = {}) {
+  const activeService = Number(currentRate?.serviceUnitPrice ?? 6000);
+  const activeMgmt = Number(currentRate?.managementUnitPrice ?? 7500);
+  const serviceInput = draftService ?? String(activeService);
+  const mgmtInput = draftMgmt ?? String(activeMgmt);
+  return {
+    activeService,
+    activeMgmt,
+    serviceInput,
+    mgmtInput,
+    previewService: Number(serviceInput) || 0,
+    previewMgmt: Number(mgmtInput) || 0,
+    isSimulating: draftService !== null || draftMgmt !== null,
+  };
 }

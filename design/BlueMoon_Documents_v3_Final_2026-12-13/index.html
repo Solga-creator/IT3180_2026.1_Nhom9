@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BlueMoon SE09 — Bộ Hồ sơ Kiến trúc 5 mức, UML 2.5, ERD &amp; Tài liệu (Final v3 · 13/12/2026)</title>
+  <title>BlueMoon SE09 — Bộ Hồ sơ Kiến trúc 5 mức, UML 2.5, ERD &amp; Tài liệu (Final v3 · 14/12/2026)</title>
   <style>
     :root {
       --navy: #1E3A5F; --teal: #0F6A73; --ink: #0F172A; --sec: #334155;
@@ -54,28 +54,29 @@
   <header>
     <div class="wrap">
       <h1>BlueMoon SE09 — Bộ Hồ sơ Kiến trúc 5 mức, UML 2.5, ERD &amp; Tài liệu (Final v3)</h1>
-      <p>Đồng bộ 100% với mã nguồn Sprint 1 + Sprint 2 &amp; Lovable UI trên nhánh <code>main</code> (commit <code>fa4ddbf</code> · ngày 13/12/2026).</p>
+      <p>Đồng bộ 100% với mã nguồn Sprint 1 + Sprint 2, Cổng Cư dân &amp; bản hardening bảo vệ trên nhánh <code>main</code> (ngày 14/12/2026).</p>
       <div class="stats">
         <span class="stat">01_Kien_truc_5_Muc · Báo cáo Word &amp; MD</span>
-        <span class="stat">01_Tai_lieu · 28 tài liệu + 4 evidence</span>
-        <span class="stat">So_do · 9 Draw.io · 24 Sơ đồ (0 overlap)</span>
-        <span class="stat">Quan_ly_du_an · 8 Bảng PM + CPM &amp; Backlog</span>
+        <span class="stat">01_Tai_lieu · Hồ sơ chuẩn hóa + Kịch bản Demo 25/12</span>
+        <span class="stat">So_do · 10 Draw.io · 25 Sơ đồ (0 overlap)</span>
+        <span class="stat">Quan_ly_du_an · 18 Bảng Excel (10 W02 + 8 PM &amp; CPM)</span>
         <span class="stat">11 Bảng MySQL 8 · 14 Pages · 19 US · 5 Vai trò</span>
       </div>
     </div>
   </header>
   <main class="wrap">
     <nav class="quick-bar" aria-label="Hồ sơ nộp cuối kỳ">
-      <strong>Đọc từ đây (Bản nộp 13/12 · Demo 25/12):</strong>
+      <strong>Đọc từ đây (Bản nộp 14/12 · Demo 25/12):</strong>
       <a class="quick-link" href="01_Tai_lieu/README.md" target="_blank">Mục lục Sản phẩm</a>
       <a class="quick-link" href="01_Tai_lieu/VALIDATION.md" target="_blank">Checklist Nghiệm thu (VALIDATION)</a>
       <a class="quick-link" href="01_Tai_lieu/SPRINT-REVIEW.md" target="_blank">Báo cáo Sprint Review &amp; ROLE CHECK</a>
+      <a class="quick-link" href="01_Tai_lieu/demo-script-25-12.md" target="_blank">Kịch bản Demo 25/12</a>
       <a class="quick-link" href="01_Tai_lieu/product-vision-and-backlog.md" target="_blank">Backlog Chốt Thực tế</a>
       <a class="quick-link" href="01_Kien_truc_5_Muc/Phan_tich_Kien_truc_5_muc_BlueMoon_SE09.docx" target="_blank">Báo cáo Kiến trúc 5 mức (.docx)</a>
-      <a class="quick-link" href="Quan_ly_du_an/" target="_blank">Quan_ly_du_an (9 Excel)</a>
-      <a class="quick-link" href="https://github.com/Solga-creator/IT3180_2026.1_Nhom9" target="_blank">GitHub (main · fa4ddbf)</a>
+      <a class="quick-link" href="Quan_ly_du_an/" target="_blank">Quan_ly_du_an (18 Excel)</a>
+      <a class="quick-link" href="https://github.com/Solga-creator/IT3180_2026.1_Nhom9" target="_blank">GitHub (main)</a>
     </nav>
-    <div class="filters"><button type="button" class="pill active" data-cat="all">Tất cả (24)</button>
+    <div class="filters"><button type="button" class="pill active" data-cat="all">Tất cả (25)</button>
 <button type="button" class="pill" data-cat="overview">Tổng quan (1)</button>
 <button type="button" class="pill" data-cat="arch5">Kiến trúc 5 mức (2)</button>
 <button type="button" class="pill" data-cat="erd">ERD (2)</button>
@@ -83,6 +84,7 @@
 <button type="button" class="pill" data-cat="class">Class (3)</button>
 <button type="button" class="pill" data-cat="sequence">Sequence (6)</button>
 <button type="button" class="pill" data-cat="activity">Activity (5)</button>
+<button type="button" class="pill" data-cat="state">State (1)</button>
 <button type="button" class="pill" data-cat="architecture">Component &amp; Deployment (2)</button></div>
     <section class="grid" id="grid">
         <article class="card" data-cat="overview">
@@ -517,6 +519,24 @@
             </div>
           </div>
         </article>
+        <article class="card" data-cat="state">
+          <div class="thumb" onclick="openLightbox('So_do/SVG/STATE_01_Bill_And_Account_Lifecycle.svg', 'Sơ đồ Trạng thái Vòng đời Hóa đơn &amp; Tài khoản Cư dân (UML State Machine)', 'So_do/PNG/STATE_01_Bill_And_Account_Lifecycle.png', 'So_do/Nguon_Drawio/State_Diagrams.drawio')">
+            <img src="So_do/SVG/STATE_01_Bill_And_Account_Lifecycle.svg" alt="Sơ đồ Trạng thái Vòng đời Hóa đơn &amp; Tài khoản Cư dân" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge">State Machine</span>
+              <span class="mono dim">1600×920</span>
+            </div>
+            <h3>Sơ đồ Trạng thái Vòng đời Hóa đơn (`apartment_bills`) &amp; Tài khoản (`users`)</h3>
+            <p class="sub">Trạng thái phát hành/thu/VOID/hủy thay thế hóa đơn và vòng đời đăng ký PENDING → duyệt ACTIVE → đổi mật khẩu tạm → khóa/thu hồi phiên.</p>
+            <div class="actions">
+              <a href="So_do/SVG/STATE_01_Bill_And_Account_Lifecycle.svg" target="_blank">Mở SVG</a>
+              <a href="So_do/PNG/STATE_01_Bill_And_Account_Lifecycle.png" target="_blank">Tải PNG</a>
+              <a href="So_do/Nguon_Drawio/State_Diagrams.drawio" target="_blank">Nguồn Draw.io</a>
+            </div>
+          </div>
+        </article>
     </section>
 
     <section style="margin-top:40px">
@@ -535,12 +555,13 @@
         </article>
         <article class="card">
           <div class="card-body">
-            <div class="meta-row"><span class="badge">01_Tai_lieu</span><span class="mono dim">26 Tài liệu · 4 Evidence</span></div>
-            <h3>Đặc tả Kỹ thuật, API Contract, Quyết định &amp; Báo cáo Kiểm thử</h3>
-            <p class="sub">Đầy đủ hồ sơ Sprint 1 + Sprint 2 từ <code>docs/</code> (gồm <code>bluemoon-class.puml</code>, <code>bluemoon-usecase.drawio</code>) và bản đối soát <code>main (fa4ddbf)</code>.</p>
+            <div class="meta-row"><span class="badge">01_Tai_lieu</span><span class="mono dim">Hồ sơ S1+S2 · 6 Evidence</span></div>
+            <h3>Đặc tả Kỹ thuật, API Contract, Quyết định, Kịch bản Demo &amp; Báo cáo Kiểm thử</h3>
+            <p class="sub">Đầy đủ hồ sơ Sprint 1 + Sprint 2 chuẩn hóa từ <code>docs/</code>, kịch bản demo bảo vệ 25/12 và bằng chứng kiểm chứng bản cuối 14/12.</p>
             <div class="actions">
-              <a href="01_Tai_lieu/main-sync-and-delta-2026-12-13.md" target="_blank">Đối soát main (fa4ddbf)</a>
               <a href="01_Tai_lieu/README.md" target="_blank">Mục lục Tài liệu</a>
+              <a href="01_Tai_lieu/VALIDATION.md" target="_blank">Checklist Nghiệm thu</a>
+              <a href="01_Tai_lieu/demo-script-25-12.md" target="_blank">Kịch bản Demo 25/12</a>
               <a href="01_Tai_lieu/api-contract-s2.md" target="_blank">API Contract S2</a>
               <a href="01_Tai_lieu/test-report-s2.md" target="_blank">Test Report S2</a>
             </div>

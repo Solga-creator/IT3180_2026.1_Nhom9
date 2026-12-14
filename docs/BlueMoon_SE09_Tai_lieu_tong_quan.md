@@ -359,11 +359,11 @@ Các khóa ngoại từ chứng từ tài chính dùng `ON DELETE RESTRICT` — 
 
 | Hạng mục | Kết quả |
 |---|---|
-| Kiểm thử đơn vị backend | 83/83 đạt |
-| Kiểm thử tích hợp HTTP (end-to-end) | 13/13 đạt |
-| Kiểm thử trên MySQL 8 thật | 27/27 đạt |
-| Kiểm thử frontend + lint (oxlint) | 28/28 đạt, 0 lỗi |
-| Kịch bản nghiệm thu chức năng | 43/43 đạt |
+| Kiểm thử đơn vị backend | 89/89 đạt |
+| Kiểm thử tích hợp HTTP (end-to-end) | 14/14 đạt |
+| Kiểm thử trên MySQL 8 thật | 29/29 đạt |
+| Kiểm thử frontend + lint (oxlint) | 35/35 đạt, 0 lỗi / 0 cảnh báo |
+| Kịch bản nghiệm thu chức năng | 47/47 ca trong phạm vi đạt (1 ca ngoài phạm vi v1.0) |
 | Smoke-test trình duyệt (Chrome) | 6/6 kịch bản đạt, 0 lỗi console |
 | Hiệu năng tra cứu (100 căn, 400 nhân khẩu, 1.000 khoản thu) | p95 ≈ 8 ms (yêu cầu < 2 giây) |
 | Sao lưu / phục hồi 11 bảng | Thành công (≈ 0,4–0,6 giây) |

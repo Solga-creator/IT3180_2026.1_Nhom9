@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   createIntent,
   readIntent,
+  resolveFeeRateDraft,
 } from "../src/services/billingRequests.mjs";
 import { formatDateVN } from "../src/utils/format.js";
 
@@ -102,4 +103,95 @@ test("Review Hardening: Modals display errors inside modal and @media print hide
   assert.match(css, /dialog\.financial-modal::backdrop\s*\{\s*display:\s*none;/);
   assert.match(css, /\.printable-doc \.table-scroll\s*\{\s*overflow:\s*visible;/);
   assert.ok(!css.includes(".financial-modal button + button"));
+});
+
+test("Task 2 UI fixes: ResidentBillingPanel handles VOIDED compact card & valid CTA buttons; BillingAndDebtPage counts UNPAID+PARTIAL and opens filter list", () => {
+  const resSrc = readSrc("components/billing/ResidentBillingPanel.jsx");
+  assert.ok(
+    !resSrc.includes("Thanh toán trực tuyến"),
+    "ResidentBillingPanel must not advertise non-existent online payment",
+  );
+  assert.match(
+    resSrc,
+    /c\.status\s*===\s*["']VOIDED["']/,
+    "ResidentBillingPanel compact card must check VOIDED status instead of hardcoding positive badge",
+  );
+  assert.match(
+    resSrc,
+    /className="btn secondary"/,
+    "ResidentBillingPanel compact footer links must include .btn secondary",
+  );
+
+  const billingSrc = readSrc("pages/BillingAndDebtPage.jsx");
+  assert.match(
+    billingSrc,
+    /resolveBillingFocus/,
+    "BillingAndDebtPage must use resolveBillingFocus",
+  );
+  assert.match(
+    billingSrc,
+    /statusCounts\.UNPAID\s*\+\s*statusCounts\.PARTIAL/,
+    "BillingAndDebtPage debt counter must sum UNPAID + PARTIAL",
+  );
+});
+
+test("Task 3 UI fixes: FeeRates uses currentRate/live sim without fake goal; IssueAccount modal shows errors; HomePage closes add modal & syncs rename", () => {
+  const feeSrc = readSrc("pages/FeeRatesAndCampaignsPage.jsx");
+  assert.match(feeSrc, /rates\.data\?\.currentRate/, "must read server currentRate");
+  assert.ok(!feeSrc.includes("10_000_000"), "must not fabricate 10M fundraising goal");
+  assert.ok(!feeSrc.includes("campaignGoal"), "must remove fabricated campaignGoal helper");
+
+  const issueSrc = readSrc("pages/IssueAccountPage.jsx");
+  const modalIdx = issueSrc.indexOf('<form className="modal-card"');
+  assert.ok(modalIdx !== -1);
+  assert.match(
+    issueSrc.slice(modalIdx),
+    /error\s*&&\s*\(/,
+    "IssueAccountPage modal must display {error} inside modal-card",
+  );
+
+  const homeSrc = readSrc("pages/HomePage.jsx");
+  assert.match(
+    homeSrc,
+    /setShowAddForm\(false\)/,
+    "HomePage onSubmit must close add-apartment modal on success",
+  );
+  assert.match(
+    homeSrc,
+    /onSaveEdit[\s\S]*?setResidentsList[\s\S]*?setSelectedFloorKey/,
+    "HomePage onSaveEdit must sync residentsList and selectedFloorKey after rename",
+  );
+});
+
+test("P2 FeeRates single source of truth: dials, inputs, and PUT payload share currentRate-seeded controlled draft", () => {
+  const editedServiceOnly = resolveFeeRateDraft({
+    currentRate: { serviceUnitPrice: 6000, managementUnitPrice: 9000 },
+    draftService: "6500",
+    draftMgmt: null,
+  });
+  assert.equal(editedServiceOnly.serviceInput, "6500");
+  assert.equal(editedServiceOnly.mgmtInput, "9000");
+  assert.equal(editedServiceOnly.previewService, 6500);
+  assert.equal(editedServiceOnly.previewMgmt, 9000);
+  assert.equal(editedServiceOnly.isSimulating, true);
+
+  const untouched = resolveFeeRateDraft({
+    currentRate: { serviceUnitPrice: 6000, managementUnitPrice: 9000 },
+    draftService: null,
+    draftMgmt: null,
+  });
+  assert.equal(untouched.serviceInput, "6000");
+  assert.equal(untouched.mgmtInput, "9000");
+  assert.equal(untouched.isSimulating, false);
+
+  const feeSrc = readSrc("pages/FeeRatesAndCampaignsPage.jsx");
+  assert.ok(
+    !feeSrc.includes('defaultValue="6000"') &&
+      !feeSrc.includes('defaultValue="7500"'),
+    "FeeRatesAndCampaignsPage must not hardcode uncontrolled defaultValue 6000/7500",
+  );
+  assert.match(feeSrc, /value=\{serviceInput\}/);
+  assert.match(feeSrc, /value=\{mgmtInput\}/);
+  assert.match(feeSrc, /serviceUnitPrice:\s*Number\(serviceInput\)/);
+  assert.match(feeSrc, /managementUnitPrice:\s*Number\(mgmtInput\)/);
 });

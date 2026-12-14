@@ -13,7 +13,7 @@ P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: c�
 
 ## S2-BUG-001 — Mất key khi hết phiên có thể ghi nhận thu trùng
 
-**Vị trí:** [FinancialUI.jsx](https://github.com/Solga-creator/IT3180_2026.1_Nhom9/blob/main/frontend/src/components/billing/FinancialUI.jsx#L294), [ContributionForm.jsx](https://github.com/Solga-creator/IT3180_2026.1_Nhom9/blob/main/frontend/src/components/billing/ContributionForm.jsx#L67).
+**Vị trí:** [FinancialUI.jsx](../../../frontend/src/components/billing/FinancialUI.jsx), [ContributionForm.jsx](../../../frontend/src/components/billing/ContributionForm.jsx).
 
 **Nguyên nhân:** hai form xóa pending intent khi gặp mọi HTTP 4xx, kể cả 401. Lỗi ở lần retry không chứng minh lần gửi trước chưa commit; lần gửi sau sinh UUID khác nên backend coi là giao dịch mới.
 
@@ -32,14 +32,14 @@ P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: c�
 
 **Tiêu chí đóng lỗi:**
 
-- [ ] Test thu phí: commit → mất phản hồi → 401 → đăng nhập lại → retry, chỉ 1 khoản và 1 biên lai, tổng 100.000đ.
-- [ ] Test tương tự cho đóng góp; không mất key/payload khi reload hoặc hết phiên.
-- [ ] Kiểm thêm đổi quyền/403 và yêu cầu cũ đã đủ/VOIDED; không tạo lại tiền hoặc khóa mất đường đối soát.
-- [ ] Kiểm trên trình duyệt và lưu bằng chứng; đối chiếu FTC-S2-37.
+- [x] Test thu phí: commit → mất phản hồi → 401 → đăng nhập lại → retry, chỉ 1 khoản và 1 biên lai, tổng 100.000đ.
+- [x] Test tương tự cho đóng góp; không mất key/payload khi reload hoặc hết phiên.
+- [x] Kiểm thêm đổi quyền/403 và yêu cầu cũ đã đủ/VOIDED; không tạo lại tiền hoặc khóa mất đường đối soát.
+- [x] Kiểm trên trình duyệt và lưu bằng chứng; đối chiếu FTC-S2-37 (`s2-smoke-fa4ddbf-20261213.json`).
 
 ## S2-BUG-002 — Bỏ sót căn còn người ở khi chủ hộ chuyển đi
 
-**Vị trí:** [billingService.js](https://github.com/Solga-creator/IT3180_2026.1_Nhom9/blob/main/backend/services/billingService.js#L108), đặc biệt nhánh `if (!h || !head || !members.length)`.
+**Vị trí:** [billingService.js](../../../backend/services/billingService.js) (hàm `previewBills` / `generateBillingPeriod`).
 
 **Nguyên nhân:** code loại nhân khẩu Chuyển đi trước khi tìm chủ hộ; không có chủ hộ trong tập còn cư trú thì đưa cả căn vào `skipped`, dù còn thành viên đang ở.
 
@@ -57,14 +57,14 @@ P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: c�
 
 **Tiêu chí đóng lỗi:**
 
-- [ ] Chủ hộ chuyển đi nhưng còn thành viên: không bị bỏ phí như căn trống; dữ liệu chưa đủ phải được chặn/hướng dẫn xử lý rõ.
-- [ ] Sau đổi đại diện cùng hộ qua SP1, preview/phát hành đúng 810.000đ, snapshot đúng đại diện lúc phát hành.
-- [ ] Toàn bộ hộ chuyển đi/căn thực sự trống vẫn được bỏ qua; tạm vắng vẫn chịu phí.
-- [ ] Hóa đơn cũ giữ snapshot; không nới quyền cư dân đã chuyển đi.
+- [x] Chủ hộ chuyển đi nhưng còn thành viên: không bị bỏ phí như căn trống; dữ liệu chưa đủ phải được chặn/hướng dẫn xử lý rõ (`blocked`, HTTP 422).
+- [x] Sau đổi đại diện cùng hộ qua SP1, preview/phát hành đúng 810.000đ, snapshot đúng đại diện lúc phát hành.
+- [x] Toàn bộ hộ chuyển đi/căn thực sự trống vẫn được bỏ qua; tạm vắng vẫn chịu phí.
+- [x] Hóa đơn cũ giữ snapshot; không nới quyền cư dân đã chuyển đi (bổ sung cô lập `household_id` ngày 14/12).
 
 ## S2-BUG-003 — Đổi quyền bỏ qua yêu cầu đổi mật khẩu tạm
 
-**Vị trí:** [accountService.js](https://github.com/Solga-creator/IT3180_2026.1_Nhom9/blob/main/backend/services/accountService.js#L183), [financial.js](https://github.com/Solga-creator/IT3180_2026.1_Nhom9/blob/main/backend/helpers/financial.js#L12).
+**Vị trí:** [accountService.js](../../../backend/services/accountService.js) (`assignAccountRole`), [financial.js](../../../backend/helpers/financial.js) (`allow`).
 
 **Nguyên nhân:** `assignAccountRole` truyền dòng MySQL nguyên bản cho `allow`; DB có `must_change_password`, nhưng helper chỉ đọc `mustChangePassword`. Route `requireAdmin` không kiểm cờ này.
 
@@ -81,13 +81,13 @@ P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: c�
 
 **Tiêu chí đóng lỗi:**
 
-- [ ] Actor còn cờ đổi mật khẩu: yêu cầu bị từ chối, vai trò/token-version của đích không đổi, không có audit đổi quyền thành công.
-- [ ] Actor đã đổi mật khẩu: đổi quyền đúng ma trận; token cũ của đích vô hiệu.
-- [ ] Hồi quy bảo vệ ADMIN cuối cùng và hai ADMIN đổi quyền đồng thời.
+- [x] Actor còn cờ đổi mật khẩu: yêu cầu bị từ chối, vai trò/token-version của đích không đổi, không có audit đổi quyền thành công.
+- [x] Actor đã đổi mật khẩu: đổi quyền đúng ma trận; token cũ của đích vô hiệu.
+- [x] Hồi quy bảo vệ ADMIN cuối cùng và hai ADMIN đổi quyền đồng thời.
 
 ## S2-BUG-004 — Đợt quỹ còn mở bị ẩn ngoài 100 bản ghi đầu
 
-**Vị trí:** [PaymentsAndContributionsPage.jsx](https://github.com/Solga-creator/IT3180_2026.1_Nhom9/blob/main/frontend/src/pages/PaymentsAndContributionsPage.jsx#L35), [ContributionForm.jsx](https://github.com/Solga-creator/IT3180_2026.1_Nhom9/blob/main/frontend/src/components/billing/ContributionForm.jsx#L33).
+**Vị trí:** [PaymentsAndContributionsPage.jsx](../../../frontend/src/pages/PaymentsAndContributionsPage.jsx), [ContributionForm.jsx](../../../frontend/src/components/billing/ContributionForm.jsx).
 
 **Nguyên nhân:** trang thu lấy `/api/campaigns?pageSize=100` mặc định trang 1, rồi lọc OPEN/ngày ở client. Bộ chọn không có tải thêm/tìm kiếm/phân trang.
 
@@ -105,10 +105,10 @@ P1: cần sửa trước khi dùng luồng thu phí/nghiệm thu tiền. P2: c�
 
 **Tiêu chí đóng lỗi:**
 
-- [ ] Một đợt OPEN sau 100 đợt CLOSED vẫn chọn/ghi nhận được.
-- [ ] Trên 100 đợt OPEN vẫn truy cập được các đợt ngoài trang đầu.
-- [ ] CLOSED/chưa đến hạn/hết hạn không nhận khoản mới; replay và VOID cũ vẫn đúng.
-- [ ] Tải thêm/đổi bộ lọc không làm mất draft hoặc pending intent chưa đối soát.
+- [x] Một đợt OPEN sau 100 đợt CLOSED vẫn chọn/ghi nhận được (`activeOnly=true`).
+- [x] Trên 100 đợt OPEN vẫn truy cập được các đợt ngoài trang đầu (tìm kiếm + phân trang).
+- [x] CLOSED/chưa đến hạn/hết hạn không nhận khoản mới; replay và VOID cũ vẫn đúng.
+- [x] Tải thêm/đổi bộ lọc không làm mất draft hoặc pending intent chưa đối soát.
 
 ## Bằng chứng và trạng thái kiểm thử
 
@@ -121,17 +121,10 @@ Các kết quả 64 backend + 10 HTTP + 9 frontend ở bản bàn giao `08/12/20
 ## Các việc nghiệm thu còn lại
 
 - [x] PDF/print preview A4/A5, lô 10 giấy báo (10/10 trang trên cả A4 và A5) và dấu chứng từ hủy (`Đã hủy chứng từ` + lý do hủy trên biên lai VOIDED và giấy báo CANCELLED — đã kiểm chứng trực quan trên Google Chrome CDP ngày 10/12/2026).
-- [ ] Review/demo nhóm, chốt merge vào `main` và đóng Sprint 2.
+- [x] Review/demo nhóm, đã merge toàn bộ 4 bản sửa lỗi vào `main` và hoàn thiện hardening bảo vệ (14/12/2026).
 
 DB đã chạy schema 10 bảng của Nhật là trường hợp triển khai riêng: bản tích hợp chủ động dừng migration để giữ lịch sử, chưa có công cụ chuyển đổi 10→6 bảng. Không xóa DB để né kiểm tra.
 
-## Cách nhận việc từ nhánh bàn giao
+## Trạng thái đóng lỗi (Đã hoàn tất trên `main`)
 
-Chỉ chuyển nhánh khi working tree của người nhận an toàn; giữ thay đổi cá nhân trước khi chạy:
-
-```bash
-git fetch https://github.com/Solga-creator/IT3180_2026.1_Nhom9.git integration/s2-all-on-s1
-git switch -c fix/s2-bug-001 FETCH_HEAD
-```
-
-Đổi tên nhánh theo bug nhận sửa. Mỗi PR ghi ID lỗi, nguyên nhân, thay đổi, test/bằng chứng thực tế và phần còn giới hạn. Thống nhất với nhóm nhánh đích `integration/s2-all-on-s1`; không đưa bản đang còn lỗi vào `main`. Không chạy reset/seed/migration thử vào DB dùng chung.
+Toàn bộ 4 lỗi `S2-BUG-001`..`004` đã được sửa, kiểm thử hồi quy và hợp nhất vào nhánh `main`. Tài liệu này được giữ lại làm hồ sơ truy vết kiểm thử chất lượng Sprint 2.

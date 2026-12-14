@@ -16,7 +16,7 @@ Tài liệu này ghi nhận đầy đủ mọi cập nhật từ mốc chốt Sp
 - **Backend API (từ `dae30f8`, giữ nguyên schema 11 bảng MySQL)**:
   - `GET /api/auth/building-map` (`requireAuth`, `requirePasswordChanged` trong `backend/api/routes/authRoutes.js`): trả `{ apartments: [{ id, roomNumber, area }] }` từ `apartmentRepository.listApartments()`.
 - **Frontend SPA (cập nhật tới `fa4ddbf`)**:
-  - **14 Page components / 13 Routes** (chi tiết trong `02_Giao_dien/UI-REDESIGN-MAIN-2026-12-13.md`):
+  - **14 Page components / 13 Routes** (chi tiết trong `01_Tai_lieu/wireframes-sprint2-uiux.md`):
     - Tách trang tổng quan nhân sự `/` (`OverviewPage.jsx`) và quản lý căn hộ `/apartments` (`HomePage.jsx`).
     - Tách cổng cư dân thành `/` (`ResidentHomePage.jsx`) và `/my-bills` (`ResidentBillsPage.jsx` với guard `RequireResident`).
   - Luồng tài khoản cư dân trên giao diện: cư dân tự gửi yêu cầu đăng ký tài khoản (`PENDING`) ở màn hình đăng nhập; Ban quản trị phê duyệt yêu cầu.
@@ -37,7 +37,7 @@ Tài liệu này ghi nhận đầy đủ mọi cập nhật từ mốc chốt Sp
    - Sửa toàn bộ sai lệch tên file/route so với code thật (`AuthProvider.jsx`, `services/billingRequests.mjs`, `collectionReportExportStrategy.js`, bỏ `auditLogObserver.js` không tồn tại, cập nhật `/` + `/apartments` + `/my-bills` thay cho `/resident`).
    - Hiệu đính Bảng CSDL Mục 5.1 khớp 100% `database.js` & `sprint2Migration.js` (`DECIMAL(10,2)`, bỏ `UK cccd`/`is_head`/`ENUM` sai trên `residents`, sửa `recorded_by`, `apartment_bill_id`, `service_paid_amount`, `management_paid_amount`, `before_data`/`after_data`).
    - Nhúng lại đầy đủ **18/18 hình PNG 2x mới** đã sửa lỗi & đồng bộ `fa4ddbf` vào trong file `.docx`.
-2. **Toàn bộ 24 Sơ đồ (`03_So_do/`: 9 `.drawio`, 24 `.svg`, 24 `.png` 2x)**:
+2. **Toàn bộ 24 Sơ đồ (`So_do/`: 9 `.drawio`, 24 `.svg`, 24 `.png` 2x)**:
    - Sửa `UC_00` (mũi tên `«include»` sai đích → `US-008 → US-006`, định tuyến hành lang 0 đè chữ, đủ toàn quyền `ADMIN`), `UC_01` (tách overlap `«include»`/`«extend»`, nắn dây `RESIDENT`), `UC_02` (tách 2 cặp nhãn chồng, chuẩn hóa `US-006`/`US-007`).
    - Sửa `ERD_01` (bổ sung `created_at/updated_at` cho `apartment_bills`, đánh dấu `[UK*]` composite key), `CLASS_02` (tách overlap `routes S1`/`calls`, thêm `/building-map`), `COMP_01` (14 Pages / 13 Routes, `OverviewPage`, `ResidentBillsPage`, `BuildingVisualizer`, `Visuals`, `navigation.js`, `occupancy.js`), `DEPLOY_01` (`main · fa4ddbf`, `3306/4000 TLS`, `oxlint 0 err`).
    - Sửa overlap trên `SEQ_03`, `SEQ_04`, `SEQ_05` và sơ đồ mới `SEQ_06_Voluntary_Fund` → quét tự động xác nhận **0 overlaps trên cả 24/24 SVG**.

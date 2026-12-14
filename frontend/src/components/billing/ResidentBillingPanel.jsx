@@ -346,7 +346,11 @@ export default function ResidentBillingPanel({ compact = false }) {
                   {c.campaignNameSnapshot} · <span className="mono">{formatVnd(c.amount)}</span>
                 </strong>
               </div>
-              <StatusBadge status={c.status} label="Đã đóng góp" tone="positive" />
+              <StatusBadge
+                status={c.status}
+                label={c.status === "VOIDED" ? "Đã hủy" : "Đã đóng góp"}
+                tone={c.status === "VOIDED" ? "negative" : "positive"}
+              />
             </article>
           ))}
         </div>
@@ -354,13 +358,13 @@ export default function ResidentBillingPanel({ compact = false }) {
 
       {compact && (
         <div className="doc-footer" style={{ gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <Link to="/my-bills" className="secondary" style={{ justifyContent: "center" }}>
+          <Link to="/my-bills" className="btn secondary" style={{ justifyContent: "center" }}>
             <Icon name="wallet" size={15} />
-            <span>Thanh toán trực tuyến</span>
+            <span>Xem hóa đơn &amp; công nợ</span>
           </Link>
-          <Link to="/my-bills" className="secondary" style={{ justifyContent: "center" }}>
+          <Link to="/my-bills" className="btn secondary" style={{ justifyContent: "center" }}>
             <Icon name="download" size={15} />
-            <span>Tải biên nhận PDF</span>
+            <span>Xem biên lai &amp; đóng góp</span>
           </Link>
         </div>
       )}

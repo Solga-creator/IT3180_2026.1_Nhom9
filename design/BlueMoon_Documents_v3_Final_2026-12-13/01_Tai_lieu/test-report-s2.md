@@ -1,8 +1,10 @@
-# Kết quả kiểm tra bản tích hợp SP2 — Cập nhật 13/12/2026 (`main · fa4ddbf`)
+# Kết quả kiểm tra bản tích hợp SP2 — Cập nhật 14/12/2026 (`main`)
 
 > **Bản checklist nghiệm thu chính thức tổng hợp để chấm điểm xem tại [VALIDATION.md](VALIDATION.md).**
 >
-> **Cập nhật 13/12/2026 (`main · fa4ddbf`):** Nhánh `fix/s2-audit-and-portal-sync` (`597d3ff`) đã được merge vào `main` (`bd5a956`) và nâng cấp giao diện Lovable UI (`dae30f8` → `fa4ddbf`). Chạy lại bộ kiểm thử tự động trên `fa4ddbf`: Backend **83/83 PASS**, Frontend **28/28 PASS**, `oxlint` **0 errors** (9 warnings nhẹ ở helper UI mới), Vite transform **65 modules**. Chi tiết các mục cần smoke-test trên giao diện mới trước buổi bảo vệ ngày **25/12/2026** được ghi rõ trong [VALIDATION.md](VALIDATION.md).
+> **Cập nhật 14/12/2026 (`main` — Hardening bảo vệ cuối kỳ):** Hoàn tất sửa toàn bộ lỗi phát hiện trong đợt rà soát toàn diện (CSS `.page-header`/`.row-pick`/meter/Dark-Mode print, Heatmap chọn ô trống & lọc đúng phạm vi, chặn gửi form khi lỗi lưu idempotency key, thẻ `VOIDED` Cư dân, `currentRate`/form đồng nhất mô phỏng/audit diff, rate-limit proxy, RBAC `resident-accounts`, tách vòng đời `households` & chặn `replaceBill` hộ `CLOSED` cho `FTC-S2-27`, tự phục hồi FK migration, sửa tổng `priorPeriodsDebt`, gate CI trước khi deploy Vercel). Kết quả chạy mới nhất: Backend **89/89** unit (`npm test`) + **14/14** HTTP e2e (`npm run test:e2e`) + **29/29** MySQL 8.0.46 DB suite (`npm run test:db`), Frontend **`oxlint` 0 errors / 0 warnings** + **35/35** tests (`npm test`) + Vite production build sạch.
+>
+> **Cập nhật 13/12/2026 (`main · fa4ddbf`):** Đã chạy lại trên MySQL 8.0.46 cô lập (**27/27 PASS**), hiệu năng DEC-10 (`p95 = 8,01 ms`, Excel `28,57 ms`), backup/restore 11 bảng (`430,85 ms`) và **6/6 kịch bản smoke-test trình duyệt Chrome CDP** (`0` lỗi console/page, in PDF A4/A5 sạch, diễn tập cắt mạng `FTC-S2-37` thành công). Bằng chứng: [evidence/s2-smoke-fa4ddbf-20261213.json](evidence/s2-smoke-fa4ddbf-20261213.json).
 >
 > **Cập nhật 10/12/2026 (`fix/s2-audit-and-portal-sync` · `597d3ff`):** Đã sửa xong toàn bộ 4 lỗi `S2-BUG-001`..`004` cùng đợt review & hardening toàn dự án (bảo mật, báo cáo `billCount`, Excel formula injection, concurrency/deadlock, UX modal, `401` toàn cục và CI). Kết quả kiểm chứng: Backend **83/83** unit (`npm test`) + **13/13** HTTP e2e (`npm run test:e2e`) + **27/27** MySQL 8.0.46 cô lập (`npm run test:db` trên `127.0.0.1:3368`), Frontend **`oxlint` 0 lỗi/0 cảnh báo** + **28/28** tests (`npm test`) + Vite build PASS, và xuất PDF thực tế bằng Google Chrome CDP (**lô 10 giấy báo A4 = 10 trang**, **lô 10 giấy báo A5 = 10 trang**, **biên lai hủy A5 = 1 trang**, **giấy báo hủy A5 = 1 trang** — đã kiểm tra trực quan từng trang, rõ dấu `Đã hủy chứng từ`, lý do hủy, ghi chú, phiên bản `Bản v2` và thời điểm in/xuất).
 
@@ -43,7 +45,7 @@ Các lỗi phát hiện và đã sửa trong lần tích hợp gồm: audit ngo�
 | 02–03 | PASS | Service từ chối DV ngoài biên/QL dưới 7.000; unit kiểm biên hợp lệ |
 | 04–05 | PASS | DB tạo/đóng đợt, ngày đảo bị từ chối; UI tạo quỹ |
 | 06–07 | PASS | 810.000, bỏ căn trống; sinh đồng thời chỉ một kỳ đầy đủ |
-| 08 | Một phần | Nội dung snapshot và nợ trước kỳ có API/UI; PDF/khổ giấy chưa nghiệm thu |
+| 08 | PASS | Đã kiểm PDF A4/A5 `1/1` trang trên CSS mới `fa4ddbf` (13/12) + lô 10 trang (`597d3ff`) + reset Dark Mode print (14/12) |
 | 09–10 | PASS | Thu đủ/replay và 500.000 phân bổ 360.000/140.000; UI thu một phần |
 | 11 | PASS | Unit tiền 0/âm/lẻ; DB chặn vượt số nợ/thu đồng thời |
 | 12 | PASS | DB quỹ không giảm nợ; UI đóng góp 200.000 |
@@ -55,19 +57,22 @@ Các lỗi phát hiện và đã sửa trong lần tích hợp gồm: audit ngo�
 | 23 | PASS | Snapshot phòng/diện tích/người nộp cũ giữ nguyên; đổi đại diện cùng hộ qua S1 DB regression |
 | 24 | PASS | Kỳ hóa đơn tương lai được thu trong tháng hiện tại; hai chế độ tổng hợp đúng |
 | 25–26 | PASS | Sai hộ/chuyển đi bị chặn; trigger làm audit lỗi rollback cả tiền/công nợ/sinh kỳ |
-| 27 | Ngoài phạm vi | DEC-03: không chuyển giao hộ A→B |
+| 27 | PASS | Nâng cấp 14/12: `households.status` + `active_apartment_id` tự đóng hộ cũ chuyển đi và cấp `household_id` mới (`residentService.test.js`) |
 | 28–29 | PASS | Kỳ quá khứ bị chặn; tạm vắng vẫn có phí, căn trống bỏ qua |
 | 30 | Ngoài phạm vi | DEC-02: không lịch sử diện tích/sinh bù quá khứ |
 | 31–33 | PASS | Revision/cancel/replace, chặn VALID payment, bảo vệ xóa dữ liệu tài chính; S1 CRUD DB thật |
 | 34 | PASS | UI thu nợ 310.000 kỳ 2026-12 rồi 100.000 kỳ 2027-01 trong cùng panel; giữ người nộp/chuyển khoản, hai biên lai riêng |
-| 35 | Một phần | Thu và đọc/in lại tách biệt; gọi in mở hộp native. Chưa kiểm hủy/lỗi bản in PDF hoàn chỉnh |
+| 35 | PASS | Thu và đọc/in lại tách biệt; đã kiểm trực quan bản in PDF A4/A5 qua Chrome CDP (`13/12`) |
 | 36 | PASS | DB cùng key concurrent; đổi amount/bill/method/note bị chặn, contribution có replay |
-| 37 | Một phần | Frontend lưu đúng key/payload theo actor qua reload; DB replay khi đủ/VOIDED. Chưa cắt mạng sau commit trên trình duyệt |
+| 37 | PASS | Đã diễn tập trực tiếp cắt phản hồi mạng sau commit bằng Chrome CDP (`Fetch.failRequest` ngày `13/12`), retry giữ key không tạo khoản trùng |
 | 38–39 | PASS | Stale/actor/purpose/expiry; rollback lỗi audit sau chèn batch; sinh kỳ đồng thời |
 | 40–41 | PASS | Quỹ CLOSED/hết hạn chặn thu mới; VOID lặp không giảm hai lần; role matrix |
 | 42–43 | PASS | Chính hộ/sai hộ/chuyển đi; biên tháng VN, cuối năm và làm tròn tiền |
-| 44 | Một phần | DB totals/filter/Excel cùng nguồn; loại tiền VOIDED; chưa diễn tập mọi tổ hợp bộ lọc trong UI |
-| 45 | Một phần | Batch sai kỳ bị chặn, chứng từ hủy có nhãn; chưa nghiệm thu 10 trang A4/A5 |
+| 44 | PASS | DB totals/filter/Excel cùng nguồn; kiểm trực tiếp lọc `/billing`, 2 chế độ `/reports` & tải `.xlsx` (`13/12`); sửa tổng `priorPeriodsDebt` (`14/12`) |
+| 45 | PASS | Batch sai kỳ bị chặn; lô 10 trang A4/A5 & biên lai hủy A5 có dấu `Đã hủy chứng từ` đã kiểm trực quan trên Chrome CDP (`10/12` & `13/12`) |
+| 46 | PASS | Dark Mode (`ThemeToggle`) + `@media print` reset biến tối về nền trắng chữ đen (`printAndRouting.test.mjs`, 14/12) |
+| 47 | PASS | Scale diện tích mặt cắt tầng (`07495ca`) + `resolveBillingFocus` giữ trạng thái chưa phát hành khi click ô trống trên Heatmap (`billingRequests.test.mjs`, 14/12) |
+| 48 | PASS | `GET /api/fees/rates` trả `currentRate`, mô phỏng trực tiếp & `PUT /api/fees/rates` ghi `beforeData` cho `AuditLogsPage` (`sprint2Services.test.js`, `reviewHardening.test.mjs`, 14/12) |
 
 ## MySQL, hiệu năng và restore
 
@@ -81,9 +86,9 @@ Chi tiết [backup-restore.json](evidence/s2-backup-restore.json): dump nhất q
 
 Đã kiểm thêm thu hai kỳ liên tiếp: nợ 310.000 kỳ 2026-12 rồi 100.000 kỳ 2027-01 trong cùng panel, giữ người nộp/hình thức chuyển khoản, không tự dồn tiền và có hai biên lai riêng. Đã kiểm focus tự vào số tiền/lý do; Escape đóng hộp con trả focus về nút Hủy, đóng panel trả về nút mở trên bảng và giữ kỳ đang lọc.
 
-Đã thấy hộp in native khi bấm In/Lưu PDF, nhưng nó chặn công cụ điều khiển nên chưa xác minh PDF/print preview. Chưa mô phỏng mạng mất sau commit trong trình duyệt; có unit retry và DB replay. Các mục này giữ ở trạng thái nghiệm thu một phần.
+*(Ghi chú lịch sử `08/12`: tại lần chạy tích hợp đầu tiên, hộp in native và cắt mạng trình duyệt chưa kiểm qua CDP — cả hai đã được kiểm chứng trực tiếp **PASS** bằng Google Chrome CDP ngày `10/12` và `13/12`, xem chi tiết tại [VALIDATION.md](VALIDATION.md).)*
 
-## Việc còn lại (Lịch sử mốc `08/12` & trạng thái chốt `13/12`)
+## Việc còn lại (Trạng thái chốt `14/12/2026`)
 
-- **Đã hoàn thành trên `597d3ff` → `main (fa4ddbf)`:** sửa xong 4/4 lỗi `S2-BUG-001`..`004`, kiểm xong PDF A4/A5 lô 10 trang & dấu chứng từ hủy, merge `main` và bổ sung CI GitHub Actions.
-- **Mục cần kiểm trước buổi báo cáo ngày `25/12/2026`:** xem danh sách cụ thể tại **[VALIDATION.md](VALIDATION.md#4-giới-hạn-điểm-còn-mở--checklist-trước-demo-25122026)** (smoke-test CSS in mới `fa4ddbf`, diễn tập demo luồng UI mới, dọn 9 warnings `oxlint`).
+- **Đã hoàn thành hoàn toàn trên `main` (`10/12` → `14/12`):** sửa 4/4 lỗi `S2-BUG-001`..`004`, kiểm PDF A4/A5 + cắt mạng Chrome CDP, dọn 0 warnings `oxlint`, sửa toàn bộ lỗi UI/BE/DB/CI của đợt audit 14/12 và chạy xanh trọn bộ **89 BE unit + 14 e2e + 29 MySQL 8.0.46 DB + 35 FE**.
+- **Mục cần kiểm trước buổi báo cáo ngày `25/12/2026`:** xem danh sách cụ thể tại **[VALIDATION.md](VALIDATION.md#4-giới-hạn-điểm-khuyến-nghị--checklist-trước-demo-25122026)** (kiểm tra URL Production Vercel/Render sau khi push bản chốt `main` và chuẩn bị video dự phòng buổi bảo vệ).

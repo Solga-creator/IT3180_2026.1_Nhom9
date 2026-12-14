@@ -89,6 +89,7 @@ test("S2 HTTP returns pagination contract for allowed list endpoint", async (t) 
       success: true,
       items: [],
       pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
+      currentRate: null,
     });
   });
 });
@@ -196,7 +197,10 @@ test("S2 HTTP GET /api/me/bills/:billId/notice returns notice with priorPeriodsD
       if (uid === 1) {
         return [[{ id: 1, username: "admin", role: "ADMIN", account_status: "ACTIVE", token_version: 0 }], []];
       }
-      return [[{ id: 5, username: "cudan050", role: "RESIDENT", account_status: "ACTIVE", token_version: 0 }], []];
+      return [[{ id: 5, username: "cudan050", role: "RESIDENT", resident_id: 50, account_status: "ACTIVE", token_version: 0 }], []];
+    }
+    if (/FROM residents\s+WHERE id IN/i.test(sql)) {
+      return [[{ id: 50, current_status: "Thường trú", status_start_date: null, status_end_date: null }], []];
     }
     if (/FROM apartment_bills WHERE id=\?/i.test(sql)) {
       return [[{
@@ -248,5 +252,45 @@ test("S2 HTTP GET /api/me/bills/:billId/notice returns notice with priorPeriodsD
       headers: { Authorization: "Bearer " + adminToken },
     });
     assert.equal(forbidden.status, 403);
+  });
+});
+
+test("Task 4 HTTP RBAC: GET /api/resident-accounts* rejects ACCOUNTANT/TREASURER with 403 and allows BQT; POST /api/auth/password checks auth before rate limit", async (t) => {
+  t.mock.method(pool, "query", async (sql, params = []) => {
+    if (/FROM users\s+WHERE id = \?/i.test(sql) || /FROM users WHERE id=\?/i.test(sql)) {
+      const uid = Number(params[0]);
+      if (uid === 2) return [[{ id: 2, username: "acc", role: "ACCOUNTANT", account_status: "ACTIVE", token_version: 0 }], []];
+      if (uid === 3) return [[{ id: 3, username: "tre", role: "TREASURER", account_status: "ACTIVE", token_version: 0 }], []];
+      return [[{ id: 4, username: "bqt", role: "BQT", account_status: "ACTIVE", token_version: 0 }], []];
+    }
+    return [[], []];
+  });
+
+  await server(async (base) => {
+    const accToken = signToken({ id: 2, username: "acc", role: "ACCOUNTANT", token_version: 0 });
+    const treToken = signToken({ id: 3, username: "tre", role: "TREASURER", token_version: 0 });
+    const bqtToken = signToken({ id: 4, username: "bqt", role: "BQT", token_version: 0 });
+
+    const r1 = await fetch(base + "/api/resident-accounts", {
+      headers: { Authorization: "Bearer " + accToken },
+    });
+    assert.equal(r1.status, 403);
+
+    const r2 = await fetch(base + "/api/resident-accounts/candidates", {
+      headers: { Authorization: "Bearer " + treToken },
+    });
+    assert.equal(r2.status, 403);
+
+    const r3 = await fetch(base + "/api/resident-accounts", {
+      headers: { Authorization: "Bearer " + bqtToken },
+    });
+    assert.equal(r3.status, 200);
+
+    const unauthPw = await fetch(base + "/api/auth/password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword: "a", newPassword: "b" }),
+    });
+    assert.equal(unauthPw.status, 401);
   });
 });

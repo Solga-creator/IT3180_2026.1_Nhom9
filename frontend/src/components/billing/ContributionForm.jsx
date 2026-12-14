@@ -162,7 +162,12 @@ export default function ContributionForm({
           note: note.trim(),
         });
       }
-      saveIntent(storage, storageKey, next);
+      if (!saveIntent(storage, storageKey, next)) {
+        setError(
+          "Trình duyệt không thể lưu mã chống ghi trùng vào bộ nhớ cục bộ. Vui lòng bật lưu trữ trình duyệt hoặc giải phóng dung lượng rồi thử lại.",
+        );
+        return;
+      }
       setIntent(next);
       const data = await api("/api/contributions", {
         method: "POST",

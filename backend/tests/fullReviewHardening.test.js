@@ -10,7 +10,9 @@ import {
   approveResidentAccount,
   getMyResidence,
   registerResidentAccount,
+  resetResidentPassword,
 } from "../services/residentAccountService.js";
+import { resetStaffPassword } from "../services/accountService.js";
 import { getBillNotice } from "../services/billingService.js";
 import { getCampaigns } from "../services/campaignService.js";
 import { addResident, editResident } from "../services/residentService.js";
@@ -322,4 +324,148 @@ test("Review Hardening: Excel formula neutralization, LIKE escaping, campaign fi
   limiter(req, res, () => { passed += 1; });
   assert.equal(passed, 2);
   assert.equal(blockedStatus, 429);
+});
+
+test("Task 4 Security: rateLimit caps buckets, requireAuth blocks unlinked RESIDENT, password resets enforce 72-char/non-blank/active residency, registerResidentAccount hides DOB 409 oracle", async (t) => {
+  // 1. rateLimit caps maxBuckets by evicting oldest key
+  const bounded = createRateLimiter({
+    windowMs: 60_000,
+    max: 1,
+    maxBuckets: 2,
+    forceInTest: true,
+  });
+  const makeRes = () => ({
+    statusCode: 200,
+    set() {},
+    status(c) { this.statusCode = c; return this; },
+    json() { return this; },
+  });
+  let k1SecondPassed = false;
+  bounded({ ip: "1.1.1.1" }, makeRes(), () => {});
+  bounded({ ip: "2.2.2.2" }, makeRes(), () => {});
+  bounded({ ip: "3.3.3.3" }, makeRes(), () => {}); // evicts 1.1.1.1
+  bounded({ ip: "1.1.1.1" }, makeRes(), () => { k1SecondPassed = true; });
+  assert.equal(k1SecondPassed, true, "oldest bucket should have been evicted at maxBuckets");
+
+  // 2. requireAuth blocks RESIDENT with resident_id = null
+  const token = signToken({ id: 77, username: "orphan", role: "RESIDENT", token_version: 0 });
+  t.mock.method(pool, "query", async (sql) => {
+    if (/FROM users\s+WHERE id = \?/i.test(sql)) {
+      return [[{ id: 77, username: "orphan", role: "RESIDENT", resident_id: null, account_status: "ACTIVE", token_version: 0 }], []];
+    }
+    return [[], []];
+  });
+  const orphanRes = makeRes();
+  let orphanNext = false;
+  await requireAuth(
+    { headers: { authorization: `Bearer ${token}` } },
+    orphanRes,
+    () => { orphanNext = true; },
+  );
+  assert.equal(orphanNext, false);
+  assert.equal(orphanRes.statusCode, 403);
+
+  // 3. resetStaffPassword / resetResidentPassword reject >72 chars & whitespace-only
+  await assert.rejects(
+    resetStaffPassword(2, "   ", { id: 1, role: "ADMIN" }),
+    { statusCode: 400 },
+  );
+  await assert.rejects(
+    resetStaffPassword(2, "a".repeat(73), { id: 1, role: "ADMIN" }),
+    { statusCode: 400 },
+  );
+  await assert.rejects(
+    resetResidentPassword(88, "   ", { id: 1, role: "ADMIN" }),
+    { statusCode: 400 },
+  );
+  await assert.rejects(
+    resetResidentPassword(88, "a".repeat(73), { id: 1, role: "ADMIN" }),
+    { statusCode: 400 },
+  );
+
+  // 4. resetResidentPassword rejects PENDING and moved-out residents
+  t.mock.method(pool, "query", async (sql) => {
+    if (/FROM users\s+WHERE id = \?/i.test(sql)) {
+      return [[{ id: 88, username: "pending_res", role: "RESIDENT", resident_id: 10, account_status: "PENDING" }], []];
+    }
+    return [[], []];
+  });
+  await assert.rejects(
+    resetResidentPassword(88, "ValidPass1", { id: 1, role: "ADMIN" }),
+    { statusCode: 409 },
+  );
+
+  t.mock.method(pool, "query", async (sql) => {
+    if (/FROM users\s+WHERE id = \?/i.test(sql)) {
+      return [[{ id: 89, username: "moved_res", role: "RESIDENT", resident_id: 11, account_status: "ACTIVE" }], []];
+    }
+    if (/FROM residents\s+WHERE id IN/i.test(sql)) {
+      return [[{ id: 11, current_status: "Chuyển đi", status_start_date: null, status_end_date: null }], []];
+    }
+    if (/FROM residency_events/i.test(sql)) return [[], []];
+    return [[], []];
+  });
+  await assert.rejects(
+    resetResidentPassword(89, "ValidPass1", { id: 1, role: "ADMIN" }),
+    { statusCode: 403 },
+  );
+
+  // 5. registerResidentAccount returns generic 400 (not 409) when active resident already has account
+  t.mock.method(pool, "query", async (sql) => {
+    if (/LOWER\(TRIM\(a\.room_number\)\)/i.test(sql)) {
+      return [[{ id: 10, full_name: "Nguyễn Văn An", birth_date: "1985-05-15", room_number: "050" }], []];
+    }
+    if (/FROM residents\s+WHERE id IN/i.test(sql)) {
+      return [[{ id: 10, current_status: "Thường trú", status_start_date: null, status_end_date: null }], []];
+    }
+    if (/FROM residency_events/i.test(sql)) return [[], []];
+    if (/WHERE resident_id = \?/i.test(sql)) {
+      return [[{ id: 500, username: "existing" }], []];
+    }
+    return [[], []];
+  });
+  await assert.rejects(
+    registerResidentAccount({
+      roomNumber: "050",
+      fullName: "Nguyễn Văn An",
+      birthDate: "1985-05-15",
+      username: "probe_user",
+      password: "password123",
+    }),
+    { statusCode: 400 },
+  );
+});
+
+test("Final Review Fix #1: households STORED generated column uses ON DELETE RESTRICT (MySQL 8 compatible) and empty apartment delete clears empty households", async () => {
+  const fs = await import("node:fs");
+  const dbSrc = fs.readFileSync(new URL("../config/database.js", import.meta.url), "utf8");
+  const householdsCreate = dbSrc.match(/CREATE TABLE IF NOT EXISTS households[\s\S]*?\)\s*`/);
+  assert.ok(householdsCreate, "households CREATE TABLE block must exist");
+  assert.ok(
+    !/ON DELETE CASCADE/i.test(householdsCreate[0]),
+    "households CREATE TABLE must not combine STORED generated active_apartment_id with ON DELETE CASCADE (MySQL 8 ERROR 3104)",
+  );
+  assert.match(
+    householdsCreate[0],
+    /ON DELETE RESTRICT/i,
+    "fk_households_apartment must use ON DELETE RESTRICT",
+  );
+  const fkMigrateIdx = dbSrc.indexOf("fk_households_apartment");
+  const fkUpgradeIdx = dbSrc.indexOf("DELETE_RULE");
+  const addColIdx = dbSrc.indexOf("ADD COLUMN active_apartment_id");
+  assert.ok(fkMigrateIdx !== -1 && fkUpgradeIdx !== -1 && addColIdx !== -1);
+  assert.ok(
+    fkUpgradeIdx < addColIdx,
+    "fk_households_apartment CASCADE->RESTRICT upgrade must run before ADD COLUMN active_apartment_id STORED",
+  );
+
+  const aptRepoSrc = fs.readFileSync(
+    new URL("../repositories/apartmentRepository.js", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    aptRepoSrc,
+    /DELETE FROM households\s+WHERE apartment_id = \?[\s\S]*DELETE FROM apartments/,
+    "deleteEmptyApartmentById must delete empty household rows before DELETE FROM apartments under ON DELETE RESTRICT",
+  );
 });
