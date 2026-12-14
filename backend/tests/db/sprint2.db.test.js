@@ -1399,7 +1399,7 @@ test("Sprint 2 — real isolated MySQL journey and regressions", async (t) => {
     },
   );
   await t.test(
-    "Task 5 + Final Review DB verification: ON DELETE RESTRICT + active_apartment_id STORED, tenant turnover isolation, CLOSED household guard, priorPeriodsDebt scope & empty apartment delete",
+    "Task 5 + Final Review DB verification: ON DELETE RESTRICT + active_apartment_id VIRTUAL, tenant turnover isolation, CLOSED household guard, priorPeriodsDebt scope & empty apartment delete",
     async () => {
       await setup();
       // 1. Verify fk_households_apartment is RESTRICT and active_apartment_id is STORED generated column
@@ -1419,7 +1419,7 @@ test("Sprint 2 — real isolated MySQL journey and regressions", async (t) => {
            AND table_name = 'households'
            AND column_name = 'active_apartment_id'`,
       );
-      assert.match(String(genCol?.extra || ""), /STORED GENERATED/i);
+      assert.match(String(genCol?.extra || ""), /VIRTUAL GENERATED/i);
 
       // 2. Issue period p (room 050 owes 810,000, room 101 owes 1,215,000) & record voluntary contribution for room 050
       const periodPGen = await generate(p);

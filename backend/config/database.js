@@ -201,7 +201,7 @@ async function runMigrations() {
       apartment_id INT NOT NULL,
       head_resident_id INT NULL,
       status ENUM('ACTIVE', 'CLOSED') NOT NULL DEFAULT 'ACTIVE',
-      active_apartment_id INT GENERATED ALWAYS AS (IF(status = 'ACTIVE', apartment_id, NULL)) STORED,
+      active_apartment_id INT GENERATED ALWAYS AS (IF(status = 'ACTIVE', apartment_id, NULL)) VIRTUAL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       KEY idx_households_apartment (apartment_id),
@@ -263,7 +263,7 @@ async function runMigrations() {
   );
   if (householdActiveAptCol[0].n === 0) {
     await pool.query(
-      "ALTER TABLE households ADD COLUMN active_apartment_id INT GENERATED ALWAYS AS (IF(status = 'ACTIVE', apartment_id, NULL)) STORED AFTER status",
+      "ALTER TABLE households ADD COLUMN active_apartment_id INT GENERATED ALWAYS AS (IF(status = 'ACTIVE', apartment_id, NULL)) VIRTUAL AFTER status",
     );
   }
   const [householdAptNonUniqueIdx] = await pool.query(

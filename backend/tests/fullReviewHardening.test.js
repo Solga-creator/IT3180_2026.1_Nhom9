@@ -456,7 +456,12 @@ test("Final Review Fix #1: households STORED generated column uses ON DELETE RES
   assert.ok(fkMigrateIdx !== -1 && fkUpgradeIdx !== -1 && addColIdx !== -1);
   assert.ok(
     fkUpgradeIdx < addColIdx,
-    "fk_households_apartment CASCADE->RESTRICT upgrade must run before ADD COLUMN active_apartment_id STORED",
+    "fk_households_apartment CASCADE->RESTRICT upgrade must run before ADD COLUMN active_apartment_id",
+  );
+  assert.match(
+    dbSrc,
+    /ADD COLUMN active_apartment_id[\s\S]*?VIRTUAL/i,
+    "ALTER TABLE ADD COLUMN active_apartment_id must use VIRTUAL (TiDB Cloud rejects ALTER TABLE ADD STORED generated column with errno 3106)",
   );
 
   const aptRepoSrc = fs.readFileSync(
