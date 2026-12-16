@@ -63,12 +63,16 @@ File `.env` là cấu hình riêng của từng máy (mỗi người đặt mậ
 cd backend
 npm ci
 npm run seed
+node scripts/seedTestCases.mjs   # Tùy chọn: nạp bộ dữ liệu mở rộng để demo đầy đủ
 npm run dev
 ```
 
 Nếu mọi thứ ổn, terminal sẽ báo `BlueMoon SE09 API http://127.0.0.1:3001`. Bạn có thể mở trình duyệt vào `http://127.0.0.1:3001/api/health`, thấy trả về `{"ok":true}` là backend đã chạy bình thường.
 
-Một điểm cần biết về `npm run seed`: ngoài tài khoản quản trị `admin` / `admin123`, script còn tự động khởi tạo bộ dữ liệu mẫu thực tế gồm tài khoản BQT (`bqt01` / `123456`, `bqt02` / `123456`), tài khoản cư dân đã duyệt (`cudan050` / `123456`), tài khoản cư dân chờ duyệt (`cudan102` / `123456`), 6 căn hộ mẫu và 10 nhân khẩu có đủ CCCD cùng lịch sử cư trú để bạn kiểm thử ngay. Script chạy an toàn nhiều lần (chỉ tạo mới nếu dữ liệu chưa tồn tại).
+Một điểm cần biết về hai script dữ liệu mẫu (cả hai đều an toàn khi chạy lại nhiều lần, chỉ tạo mới nếu dữ liệu chưa tồn tại):
+
+- **`npm run seed` (dữ liệu nền bắt buộc):** ngoài tài khoản quản trị `admin` / `admin123`, script tự động khởi tạo tài khoản BQT (`bqt01` / `123456`, `bqt02` / `123456`), tài khoản cư dân đã duyệt (`cudan050` / `123456`), tài khoản cư dân chờ duyệt (`cudan102` / `123456`), **6 căn hộ mẫu** và **10 nhân khẩu** có đủ CCCD cùng lịch sử cư trú để bạn kiểm thử ngay.
+- **`node scripts/seedTestCases.mjs` (dữ liệu mở rộng phục vụ demo, chạy sau `npm run seed`):** mở rộng tòa nhà lên **50 căn hộ** (từ tầng trệt `050` đến tầng `12A` — `12A01`, diện tích `44–110 m²`, gồm 1 căn trống `105`), **49 hộ gia đình** và **91 nhân khẩu** với đủ các trạng thái cư trú; bổ sung **10 tài khoản nhân sự** (`bqt_lan`, `bqt_hoa`, `bqt_minh`, `bqt_khoa`, `kt_nhi`, `kt_phuong`, `kt_dat`, `tq_son`, `tq_ha`, `tq_long`) và **8 tài khoản cư dân đã duyệt** (`cudan101`, `cudan201`, `cudan301`, `cudan401`, `cudan701`, `cudan801`, `cudan1001`, `cudan1202`) với mật khẩu chung `demo1234`; chốt đơn giá mẫu (`10.000` + `7.000 đ/m²`), phát hành sẵn **2 kỳ bảng thu** (`2026-12` và `2027-01`, **46 hóa đơn/kỳ** — tổng **92 hóa đơn**), **10 giao dịch thu phí** (nộp đủ & nộp một phần) cùng **3 đợt quỹ tự nguyện** (*Quỹ vì người nghèo*, *Quỹ khuyến học*, *Quỹ từ thiện*) và **6 khoản đóng góp**.
 
 ## Bước 4: Cài thư viện và chạy frontend
 

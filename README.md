@@ -61,10 +61,11 @@ backend/
   services/       Nghiệp vụ S1 + S2 (căn hộ, cư dân, đơn giá, bảng thu, thu tiền, quỹ, báo cáo, audit)
   strategies/     Strategy tính phí & xuất báo cáo Excel (`feeCalculationStrategy.js`, `collectionReportExportStrategy.js`)
   validators/     Kiểm tra dữ liệu đầu vào
+  scripts/        Script nạp bộ dữ liệu mở rộng phục vụ demo (`seedTestCases.mjs`)
   tests/          Unit tests (`*.test.js`), HTTP integration (`*.integration.js`), MySQL DB & perf (`db/`)
   app.js          Khởi tạo Express, security headers, CORS, `trust proxy`
   index.js        Migration có `GET_LOCK` và khởi động HTTP server
-  seed.js         Khởi tạo tài khoản & dữ liệu mẫu
+  seed.js         Khởi tạo tài khoản & dữ liệu mẫu nền
 shared/
   businessDate.mjs  Ngày nghiệp vụ theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh`)
 frontend/
@@ -172,6 +173,7 @@ Các lệnh dưới đây giả định terminal bắt đầu tại thư mục g
    cd backend
    npm ci
    npm run seed
+   node scripts/seedTestCases.mjs   # Tùy chọn: nạp bộ dữ liệu mở rộng để demo đầy đủ
    npm run dev
    ```
 
@@ -187,12 +189,17 @@ Các lệnh dưới đây giả định terminal bắt đầu tại thư mục g
 
    Vite chạy tại `http://localhost:5174` và proxy `/api` sang backend. Giữ terminal này mở và truy cập địa chỉ đó để dùng web.
 
-Tài khoản mẫu được tạo sẵn bởi `npm run seed`:
+Tài khoản & dữ liệu mẫu nền được tạo sẵn bởi `npm run seed`:
 - **ADMIN:** `admin` / `admin123` (nếu dùng giá trị mặc định trong `.env.example`).
 - **Thành viên BQT:** `bqt01` / `123456`, `bqt02` / `123456`.
 - **Cư dân đã duyệt (`ACTIVE`):** `cudan050` / `123456` (Chủ hộ phòng `050`).
 - **Cư dân chờ duyệt (`PENDING`):** `cudan102` / `123456` (Chủ hộ phòng `102` — dùng để demo BQT bấm duyệt 1-click).
 - Kèm theo **6 căn hộ mẫu** (`050`, `101`, `102`, `201`, `202`, `301`) và **10 nhân khẩu mẫu** có sẵn số CCCD và lịch sử biến động cư trú (`Thường trú`, `Tạm trú`, `Tạm vắng`, `Chuyển đi`).
+
+Bộ dữ liệu mở rộng phục vụ demo được nạp thêm bằng `node scripts/seedTestCases.mjs` (chạy sau `npm run seed`, an toàn khi chạy lại nhiều lần):
+- Mở rộng tòa nhà lên **50 căn hộ** (từ tầng trệt `050` đến tầng `12A` — `12A01`, diện tích `44–110 m²`, gồm 1 căn trống `105`), **49 hộ gia đình** và **91 nhân khẩu** với đủ các trạng thái `Thường trú`, `Tạm trú`, `Tạm vắng`, `Chuyển đi`.
+- Bổ sung **10 tài khoản nhân sự** (4 `BQT`: `bqt_lan`, `bqt_hoa`, `bqt_minh`, `bqt_khoa`; 3 `ACCOUNTANT`: `kt_nhi`, `kt_phuong`, `kt_dat`; 3 `TREASURER`: `tq_son`, `tq_ha`, `tq_long`) và **8 tài khoản cư dân `ACTIVE`** (`cudan101`, `cudan201`, `cudan301`, `cudan401`, `cudan701`, `cudan801`, `cudan1001`, `cudan1202`) — mật khẩu chung: `demo1234`.
+- Chốt đơn giá mẫu (**10.000 đ/m²** phí dịch vụ + **7.000 đ/m²** phí quản lý), phát hành sẵn **2 kỳ bảng thu** (`2026-12` và `2027-01`, **46 hóa đơn/kỳ** — tổng **92 hóa đơn**, tự động bỏ qua căn trống và hộ đã chuyển đi), ghi nhận **10 giao dịch thu phí** (tiền mặt & chuyển khoản; nộp đủ & nộp một phần) cùng **3 đợt quỹ tự nguyện** (*Quỹ vì người nghèo*, *Quỹ khuyến học*, *Quỹ từ thiện*) và **6 khoản đóng góp**.
 
 ## Một số lỗi thường gặp
 
