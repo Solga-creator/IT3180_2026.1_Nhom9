@@ -71,8 +71,49 @@ const households = [
   { room: "602", area: 52, head: "Ông Văn Thành", birth: "1980-11-29", event: { status: "Chuyển đi", startDate: "2026-11-20", endDate: "2026-11-20" } },
 ];
 
+const extraHouseholds = [
+  { room: "050", area: 58, head: "Đỗ Văn Khôi", birth: "1972-04-16", spouse: "Đỗ Thị Hạnh", spouseBirth: "1975-08-09" },
+  { room: "101", area: 70, head: "Phan Quốc Việt", birth: "1986-01-23", spouse: "Ngô Thu Hà", spouseBirth: "1988-09-30", child: "Phan Gia Bảo", childBirth: "2016-02-14" },
+  { room: "102", area: 66, head: "Lý Thành Trung", birth: "1992-07-07", spouse: "Trịnh Mỹ Linh", spouseBirth: "1994-03-18" },
+  { room: "103", area: 52, head: "Hồ Đức Thắng", birth: "1987-11-11", event: { status: "Tạm trú", startDate: "2026-12-01", endDate: "2026-12-31" } },
+  { room: "104", area: 81, head: "Mai Xuân Trường", birth: "1979-05-05", spouse: "Mai Ngọc Diệp", spouseBirth: "1982-10-21", child: "Mai Khánh Vy", childBirth: "2011-06-19" },
+  { room: "105", area: 44, vacant: true },
+  { room: "304", area: 63, head: "Tống Minh Quân", birth: "1985-02-28", spouse: "Tống Lan Anh", spouseBirth: "1988-12-02" },
+  { room: "403", area: 74, head: "Đặng Hoàng Long", birth: "1981-09-09", spouse: "Phạm Thanh Vân", spouseBirth: "1984-01-15" },
+  { room: "404", area: 91, head: "Nguyễn Đức Huy", birth: "1973-03-03", spouse: "Nguyễn Thị Yến", spouseBirth: "1976-07-27", child: "Nguyễn Hà My", childBirth: "2008-04-12" },
+  { room: "503", area: 57, head: "Trịnh Công Danh", birth: "1993-06-06" },
+  { room: "504", area: 84, head: "Vương Thế Vinh", birth: "1980-08-08", spouse: "Vương Thuý Nga", spouseBirth: "1983-02-02" },
+  { room: "603", area: 69, head: "Lâm Quốc Khánh", birth: "1988-10-10", spouse: "Lâm Hồng Đào", spouseBirth: "1990-05-17" },
+  { room: "604", area: 47, head: "Bạch Văn Nam", birth: "1996-01-30", event: { status: "Tạm vắng", startDate: "2026-12-10", endDate: "2026-12-28" } },
+  { room: "701", area: 88, head: "Cù Đình Phúc", birth: "1977-04-04", spouse: "Cù Thị Mơ", spouseBirth: "1980-09-19", child: "Cù Bảo Nam", childBirth: "2013-03-03" },
+  { room: "702", area: 61, head: "Dương Minh Tuấn", birth: "1991-12-12", spouse: "Dương Thuý Hằng", spouseBirth: "1993-07-07" },
+  { room: "703", area: 54, head: "Kha Văn Lợi", birth: "1989-09-29" },
+  { room: "704", area: 76, head: "Ông Đình Toàn", birth: "1982-02-14", spouse: "Ông Ngọc Mai", spouseBirth: "1986-06-26" },
+  { room: "801", area: 102, head: "La Thành Công", birth: "1971-11-20", spouse: "La Thị Bích", spouseBirth: "1974-01-08", child: "La Gia Hân", childBirth: "2009-08-18" },
+  { room: "802", area: 73, head: "Sử Đức Trí", birth: "1984-05-15", spouse: "Sử Phương Liên", spouseBirth: "1987-03-23" },
+  { room: "803", area: 59, head: "Tạ Quang Huy", birth: "1994-04-04" },
+  { room: "804", area: 67, head: "Uông Văn Hải", birth: "1986-08-28", spouse: "Uông Thuỳ Chi", spouseBirth: "1989-12-12" },
+  { room: "805", area: 45, head: "Vưu Minh Khang", birth: "1997-07-19", event: { status: "Tạm trú", startDate: "2026-12-05", endDate: "2027-01-05" } },
+  { room: "901", area: 85, head: "Diệp Anh Tuấn", birth: "1978-06-16", spouse: "Diệp Kim Liên", spouseBirth: "1981-10-01" },
+  { room: "902", area: 62, head: "Giáp Văn Sơn", birth: "1990-03-30", spouse: "Giáp Thu Ngân", spouseBirth: "1992-11-11" },
+  { room: "903", area: 71, head: "Hứa Đình Khoa", birth: "1983-01-01", spouse: "Hứa Mỹ Duyên", spouseBirth: "1985-05-05", child: "Hứa Bảo Trâm", childBirth: "2015-09-09" },
+  { room: "904", area: 50, head: "Kiều Văn Đạt", birth: "1995-02-02" },
+  { room: "1001", area: 98, head: "Lục Thành Danh", birth: "1970-12-25", spouse: "Lục Thị Hoa", spouseBirth: "1973-04-14", child: "Lục Gia Linh", childBirth: "2006-06-06" },
+  { room: "1002", area: 77, head: "Mạc Quốc Bảo", birth: "1981-07-21", spouse: "Mạc Ngọc Anh", spouseBirth: "1984-08-08" },
+  { room: "1003", area: 64, head: "Nông Văn Thiện", birth: "1988-03-13" },
+  { room: "1004", area: 56, head: "Phùng Đức Mạnh", birth: "1992-09-09", event: { status: "Tạm vắng", startDate: "2026-12-12", endDate: "2026-12-26" } },
+  { room: "1101", area: 92, head: "Quách Minh Đức", birth: "1975-05-19", spouse: "Quách Thu Hà", spouseBirth: "1978-02-28", child: "Quách Khánh Linh", childBirth: "2010-10-10" },
+  { room: "1102", area: 68, head: "Sầm Văn Hùng", birth: "1987-08-17", spouse: "Sầm Thị Nhung", spouseBirth: "1989-01-29" },
+  { room: "1103", area: 53, head: "Thân Quốc Việt", birth: "1993-11-23" },
+  { room: "1104", area: 49, head: "Từ Văn Bình", birth: "1980-10-02", event: { status: "Chuyển đi", startDate: "2026-11-02", endDate: "2026-11-02" } },
+  { room: "1202", area: 79, head: "Ung Hoàng Nam", birth: "1982-12-07", spouse: "Ung Bích Ngọc", spouseBirth: "1985-06-18" },
+  { room: "1203", area: 61, head: "Võ Đình Phong", birth: "1991-04-27", spouse: "Võ Thu Trang", spouseBirth: "1993-09-03" },
+  { room: "1204", area: 88, head: "Xa Thành Tín", birth: "1976-07-07", spouse: "Xa Thị Mai", spouseBirth: "1979-03-15", child: "Xa Gia Huy", childBirth: "2012-01-20" },
+  { room: "12A01", area: 110, head: "Yên Đức Anh", birth: "1969-09-09", spouse: "Yên Kim Oanh", spouseBirth: "1972-12-01" },
+];
+
 const roomIds = new Map();
-for (const home of households) {
+async function ensureHome(home) {
   let apt = await findApartmentByRoomNumber(home.room);
   if (!apt) {
     const id = await createApartment({ roomNumber: home.room, area: home.area });
@@ -80,6 +121,7 @@ for (const home of households) {
     console.info("apartment", home.room);
   }
   roomIds.set(home.room, apt.id);
+  if (home.vacant) return;
 
   const [existingHeads] = await pool.query(
     `SELECT r.id
@@ -89,7 +131,7 @@ for (const home of households) {
      LIMIT 1`,
     [apt.id],
   );
-  if (existingHeads[0]) continue;
+  if (existingHeads[0]) return;
 
   const head = await createResident(
     {
@@ -106,7 +148,7 @@ for (const home of households) {
     await createResidencyEvent(head.resident.id, home.event, admin.id);
   }
   if (home.spouse) {
-    await createResident(
+    const spouse = await createResident(
       {
         apartmentId: apt.id,
         fullName: home.spouse,
@@ -116,9 +158,10 @@ for (const home of households) {
       },
       admin.id,
     );
+    if (!spouse.resident) throw new Error(`Không tạo được vợ/chồng ${home.room}: ${spouse.reason}`);
   }
   if (home.child) {
-    await createResident(
+    const child = await createResident(
       {
         apartmentId: apt.id,
         fullName: home.child,
@@ -128,14 +171,23 @@ for (const home of households) {
       },
       admin.id,
     );
+    if (!child.resident) throw new Error(`Không tạo được con ${home.room}: ${child.reason}`);
   }
   console.info("household", home.room, home.head);
+}
+for (const home of [...households, ...extraHouseholds]) {
+  await ensureHome(home);
 }
 
 const residentLogins = [
   { room: "201", username: "cudan201" },
   { room: "301", username: "cudan301" },
   { room: "401", username: "cudan401" },
+  { room: "101", username: "cudan101" },
+  { room: "701", username: "cudan701" },
+  { room: "801", username: "cudan801" },
+  { room: "1001", username: "cudan1001" },
+  { room: "1202", username: "cudan1202" },
 ];
 for (const login of residentLogins) {
   if (await findUserByUsername(login.username)) continue;
@@ -300,13 +352,127 @@ if (!contrib[0]) {
   console.info("contribution 201 -> QUY_NGHEO");
 }
 
+const NEXT_PERIOD = "2027-01";
+const [nextIssued] = await pool.query(
+  `SELECT id FROM apartment_bills WHERE period_code = ? LIMIT 1`,
+  [NEXT_PERIOD],
+);
+if (!nextIssued[0]) {
+  const preview = await previewBills({ period: NEXT_PERIOD }, adminActor);
+  if (preview.blocked?.length) {
+    throw new Error(
+      `Kỳ ${NEXT_PERIOD} bị chặn: ${preview.blocked.map((b) => b.roomNumber).join(", ")}`,
+    );
+  }
+  await generateBillingPeriod(
+    { period: NEXT_PERIOD, previewToken: preview.previewToken },
+    adminActor,
+  );
+  console.info(
+    "issued",
+    NEXT_PERIOD,
+    "eligible",
+    preview.totals.eligibleCount,
+    "skipped",
+    preview.totals.skippedCount,
+  );
+}
+
+const [nextBills] = await pool.query(
+  `SELECT id, room_number_snapshot AS room, total_due, payer_name_snapshot AS payer, status
+   FROM apartment_bills
+   WHERE period_code = ? AND lifecycle_status = 'ISSUED'`,
+  [NEXT_PERIOD],
+);
+const nextBillByRoom = new Map(nextBills.map((bill) => [bill.room, bill]));
+const nextPayments = [
+  { room: "101", portion: 1, method: "CASH", key: "a1000001-0000-4000-8000-000000000001" },
+  { room: "701", portion: 0.5, method: "BANK_TRANSFER", key: "a1000001-0000-4000-8000-000000000002" },
+  { room: "801", portion: 1, method: "BANK_TRANSFER", key: "a1000001-0000-4000-8000-000000000003" },
+  { room: "901", portion: 0.3, method: "CASH", key: "a1000001-0000-4000-8000-000000000004" },
+  { room: "1001", portion: 1, method: "CASH", key: "a1000001-0000-4000-8000-000000000005" },
+  { room: "1202", portion: 0.5, method: "BANK_TRANSFER", key: "a1000001-0000-4000-8000-000000000006" },
+  { room: "12A01", portion: 1, method: "CASH", key: "a1000001-0000-4000-8000-000000000007" },
+];
+for (const item of nextPayments) {
+  const bill = nextBillByRoom.get(item.room);
+  if (!bill || bill.status === "PAID") continue;
+  const [paidRows] = await pool.query(
+    `SELECT id FROM fee_payments WHERE idempotency_key = ? LIMIT 1`,
+    [item.key],
+  );
+  if (paidRows[0]) continue;
+  const due = Math.round(Number(bill.total_due));
+  const amount = Math.max(1, Math.min(due, Math.round(due * item.portion)));
+  await recordFeePayment(
+    {
+      billId: bill.id,
+      amount,
+      paymentMethod: item.method,
+      payerName: bill.payer,
+      note: item.portion === 1 ? "Nộp đủ kỳ 2027-01" : "Nộp một phần kỳ 2027-01",
+      idempotencyKey: item.key,
+    },
+    treasurerActor,
+  );
+  console.info("payment", NEXT_PERIOD, item.room, item.portion);
+}
+
+if (!campaignByCode.has("QUY_TU_THIEN")) {
+  const created = await createCampaign(
+    {
+      name: "Quỹ từ thiện",
+      fundCode: "QUY_TU_THIEN",
+      description: "Ủng hộ đột xuất cho cư dân khó khăn trong toà nhà.",
+      startDate: "2026-12-01",
+      endDate: "2027-02-28",
+    },
+    bqtActor,
+  );
+  campaignByCode.set("QUY_TU_THIEN", created.campaign.id);
+  console.info("campaign QUY_TU_THIEN");
+}
+
+const moreContributions = [
+  { room: "101", code: "QUY_KHUYENHOC", amount: 200000, name: "Phan Quốc Việt", key: "b2000001-0000-4000-8000-000000000001" },
+  { room: "801", code: "QUY_NGHEO", amount: 300000, name: "La Thành Công", key: "b2000001-0000-4000-8000-000000000002" },
+  { room: "1001", code: "QUY_KHUYENHOC", amount: 150000, name: "Lục Thành Danh", key: "b2000001-0000-4000-8000-000000000003" },
+  { room: "1202", code: "QUY_NGHEO", amount: 1000000, name: "Ung Hoàng Nam", key: "b2000001-0000-4000-8000-000000000004" },
+  { room: "701", code: "QUY_TU_THIEN", amount: 250000, name: "Cù Đình Phúc", key: "b2000001-0000-4000-8000-000000000005" },
+];
+for (const item of moreContributions) {
+  const [existing] = await pool.query(
+    `SELECT id FROM voluntary_contributions WHERE idempotency_key = ? LIMIT 1`,
+    [item.key],
+  );
+  if (existing[0]) continue;
+  const apartmentId = roomIds.get(item.room) || (await findApartmentByRoomNumber(item.room))?.id;
+  await recordContribution(
+    {
+      campaignId: campaignByCode.get(item.code),
+      apartmentId,
+      amount: item.amount,
+      paymentMethod: "CASH",
+      payerName: item.name,
+      note: "Ủng hộ đợt mẫu mở rộng",
+      idempotencyKey: item.key,
+    },
+    treasurerActor,
+  );
+  console.info("contribution", item.room, item.code, item.amount);
+}
+
 const [summary] = await pool.query(
   `SELECT
+     (SELECT COUNT(*) FROM apartments) AS apartments,
      (SELECT COUNT(*) FROM households) AS households,
+     (SELECT COUNT(*) FROM residents) AS residents,
+     (SELECT COUNT(*) FROM users WHERE role = 'RESIDENT') AS residentLogins,
      (SELECT COUNT(*) FROM users WHERE role IN ('BQT','ACCOUNTANT','TREASURER')) AS staff,
-     (SELECT COUNT(*) FROM apartment_bills WHERE period_code = '2026-12') AS bills,
+     (SELECT COUNT(*) FROM apartment_bills WHERE lifecycle_status = 'ISSUED') AS bills,
      (SELECT COUNT(*) FROM fee_payments WHERE status = 'VALID') AS payments,
-     (SELECT COUNT(*) FROM voluntary_campaigns) AS campaigns`,
+     (SELECT COUNT(*) FROM voluntary_campaigns) AS campaigns,
+     (SELECT COUNT(*) FROM voluntary_contributions WHERE status = 'VALID') AS contributions`,
 );
 console.info("summary", summary[0]);
 console.info(`Mật khẩu các tài khoản mới: ${PASSWORD}`);
