@@ -140,6 +140,7 @@ function mapResident(
   return {
     id: row.id,
     householdId: row.household_id,
+    householdStatus: row.household_status || "ACTIVE",
     apartmentId: row.apartment_id,
     roomNumber: row.room_number,
     fullName: row.full_name,
@@ -170,6 +171,7 @@ async function getResidentById(
       r.household_id,
       h.apartment_id,
       h.head_resident_id,
+      h.status AS household_status,
       head_r.full_name AS head_full_name,
       a.room_number,
       r.full_name,
@@ -261,6 +263,7 @@ export async function listResidents(searchInput = "", options = {}) {
       r.household_id,
       h.apartment_id,
       h.head_resident_id,
+      h.status AS household_status,
       head_r.full_name AS head_full_name,
       a.room_number,
       r.full_name,
@@ -707,13 +710,16 @@ export async function updateResidentById(residentId, input, actorId = null) {
     }
 
     const [households] = await connection.query(
-      `SELECT id, head_resident_id
+      `SELECT id, head_resident_id, status
        FROM households
        WHERE id = ?
        FOR UPDATE`,
       [peekRows[0].household_id],
     );
     const household = households[0];
+    if (household?.status === "CLOSED") {
+      return { __rollback: true, value: { reason: "HOUSEHOLD_CLOSED" } };
+    }
 
     const [residents] = await connection.query(
       `SELECT id, household_id, relationship_to_head, full_name,

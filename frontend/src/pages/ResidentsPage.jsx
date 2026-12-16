@@ -702,11 +702,21 @@ export default function ResidentsPage() {
 
   const householdsMap = new Map();
   for (const r of residents) {
-    const key = r.roomNumber || "—";
+    if (
+      r.householdStatus === "CLOSED" &&
+      activeStatus !== "Chuyển đi" &&
+      !activeSearch
+    ) {
+      continue;
+    }
+    const room = r.roomNumber || "—";
+    const key = r.householdId ? String(r.householdId) : room;
     if (!householdsMap.has(key)) {
       householdsMap.set(key, {
-        roomNumber: key,
+        key,
+        roomNumber: room,
         apartmentId: r.apartmentId,
+        householdStatus: r.householdStatus || "ACTIVE",
         members: [],
         headName: null,
       });
@@ -717,14 +727,17 @@ export default function ResidentsPage() {
       bucket.headName = r.fullName;
     }
   }
-  const householdCards = Array.from(householdsMap.values()).sort((a, b) =>
-    String(a.roomNumber).localeCompare(String(b.roomNumber), "vi", {
-      numeric: true,
-    }),
+  const householdCards = Array.from(householdsMap.values()).sort(
+    (a, b) =>
+      String(a.roomNumber).localeCompare(String(b.roomNumber), "vi", {
+        numeric: true,
+      }) || (a.householdStatus === "CLOSED") - (b.householdStatus === "CLOSED"),
   );
 
   const focusedHousehold =
-    householdCards.find((h) => h.roomNumber === focusedRoom) ||
+    householdCards.find(
+      (h) => h.key === focusedRoom || h.roomNumber === focusedRoom,
+    ) ||
     householdCards.find(
       (h) => activeRoomLabel && h.roomNumber === activeRoomLabel,
     ) ||
@@ -796,12 +809,13 @@ export default function ResidentsPage() {
         </span>
       );
     }
+    const canMutate = canEdit && resident.householdStatus !== "CLOSED";
     return (
       <span className="row-actions member-actions">
         <button
           type="button"
           className="link"
-          disabled={!canEdit}
+          disabled={!canMutate}
           onClick={() => openResidencyModal(resident)}
         >
           <Icon name="refresh" size={13} />
@@ -810,7 +824,7 @@ export default function ResidentsPage() {
         <button
           type="button"
           className="link"
-          disabled={!canEdit}
+          disabled={!canMutate}
           onClick={() => startEditResident(resident)}
         >
           <Icon name="edit" size={13} />
@@ -839,7 +853,7 @@ export default function ResidentsPage() {
                   <button
                     type="button"
                     className="link"
-                    disabled={!canEdit || busy}
+                    disabled={!canMutate || busy}
                     onClick={() => {
                       setOpenMenuId(null);
                       setActionFilterKey(filterKey);
@@ -861,7 +875,7 @@ export default function ResidentsPage() {
                 <button
                   type="button"
                   className="link"
-                  disabled={!canEdit}
+                  disabled={!canMutate}
                   onClick={() =>
                     navigate(
                       `/resident-accounts?residentId=${resident.id}&room=${encodeURIComponent(resident.roomNumber)}`,
@@ -875,7 +889,7 @@ export default function ResidentsPage() {
               <button
                 type="button"
                 className="link danger-text"
-                disabled={!canEdit}
+                disabled={!canMutate}
                 onClick={() => {
                   setOpenMenuId(null);
                   setActionFilterKey(filterKey);
@@ -1075,15 +1089,14 @@ export default function ResidentsPage() {
                 );
                 const shownStatus =
                   head?.currentStatus || household.members[0]?.currentStatus;
-                const selected =
-                  focusedHousehold?.roomNumber === household.roomNumber;
+                const selected = focusedHousehold?.key === household.key;
                 return (
                   <button
-                    key={household.roomNumber}
+                    key={household.key}
                     type="button"
                     className={`doorplate-card lift${selected ? " is-selected" : ""}`}
                     aria-pressed={selected}
-                    onClick={() => setFocusedRoom(household.roomNumber)}
+                    onClick={() => setFocusedRoom(household.key)}
                   >
                     <span className="metal-plate-wrap" aria-hidden="true">
                       <span className="metal-plate">{household.roomNumber}</span>
@@ -1125,7 +1138,7 @@ export default function ResidentsPage() {
 
         <div
           className="card household-panel"
-          key={focusedHousehold?.roomNumber || "none"}
+          key={focusedHousehold?.key || "none"}
         >
           {!focusedHousehold ? (
             <div className="empty-state">
@@ -1179,7 +1192,7 @@ export default function ResidentsPage() {
                   </div>
                 </div>
                 <div className="row-actions">
-                  {canEdit && (
+                  {canEdit && focusedHousehold.householdStatus !== "CLOSED" && (
                     <button
                       type="button"
                       className="secondary sm"
@@ -1342,7 +1355,9 @@ export default function ResidentsPage() {
                 style={{ marginBottom: "var(--space-5)" }}
               >
                 <h3 style={{ margin: 0 }}>Lịch sử cư trú &amp; Biến động</h3>
-                {canEdit && (focusedHead || focusedActive[0]) && (
+                {canEdit &&
+                  focusedHousehold.householdStatus !== "CLOSED" &&
+                  (focusedHead || focusedActive[0]) && (
                   <button
                     type="button"
                     className="teal sm"

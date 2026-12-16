@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getNavGroups } from "../src/layouts/navigation.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const srcRoot = path.resolve(__dirname, "../src");
@@ -113,5 +114,21 @@ test("Task 1 CSS: defines .page-header, .page-header-title-row, .row-pick, .is-f
     printBlock,
     /\.printable-doc[\s\S]*?color:\s*#000000/i,
     "@media print must enforce black text on .printable-doc",
+  );
+});
+
+test("RBAC nav & routing: /resident-accounts is restricted to ADMIN and BQT", () => {
+  const routesFor = (role) =>
+    getNavGroups(role).flatMap((g) => g.items.map((i) => i.to));
+  assert.ok(routesFor("ADMIN").includes("/resident-accounts"));
+  assert.ok(routesFor("BQT").includes("/resident-accounts"));
+  assert.ok(!routesFor("ACCOUNTANT").includes("/resident-accounts"));
+  assert.ok(!routesFor("TREASURER").includes("/resident-accounts"));
+
+  const appSource = fs.readFileSync(path.join(srcRoot, "App.jsx"), "utf8");
+  assert.match(
+    appSource,
+    /path="\/resident-accounts"[\s\S]*?<RequireStaff\s+roles=\{\["ADMIN",\s*"BQT"\]\}>/,
+    "/resident-accounts route must require ADMIN or BQT",
   );
 });

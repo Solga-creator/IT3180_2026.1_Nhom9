@@ -107,13 +107,17 @@ function getStaffGroups(role) {
           icon: "users",
           domainClass: "dom-res",
         },
-        {
-          to: "/resident-accounts",
-          label: "Tài khoản cư dân",
-          desc: "Duyệt đăng ký & cấp thẻ truy cập cho hộ",
-          icon: "key",
-          domainClass: "dom-res",
-        },
+        ...(["ADMIN", "BQT"].includes(role)
+          ? [
+              {
+                to: "/resident-accounts",
+                label: "Tài khoản cư dân",
+                desc: "Duyệt đăng ký & cấp thẻ truy cập cho hộ",
+                icon: "key",
+                domainClass: "dom-res",
+              },
+            ]
+          : []),
       ],
     },
     {

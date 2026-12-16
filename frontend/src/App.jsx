@@ -70,11 +70,12 @@ function RequireAuth({ children }) {
   return children;
 }
 
-function RequireStaff({ children }) {
+function RequireStaff({ children, roles }) {
   const { user, ready } = useAuth();
   if (!ready) return <p className="muted">Đang tải…</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (user.role === "RESIDENT") return <Navigate to="/" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
   return children;
 }
 
@@ -176,7 +177,7 @@ export default function App() {
         <Route
           path="/resident-accounts"
           element={
-            <RequireStaff>
+            <RequireStaff roles={["ADMIN", "BQT"]}>
               <IssueResidentAccountPage />
             </RequireStaff>
           }

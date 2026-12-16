@@ -912,7 +912,7 @@ tr.is-focused td {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(148, 163, 184, 0.2);
 }
 
 .filter-chip:hover:not(:disabled) {
@@ -932,10 +932,10 @@ tr.is-focused td {
   color: #fff;
 }
 
-.filter-chip.tone-positive { --chip-ink: var(--tone-positive-text); --chip-bg: #f0fdf4; --chip-border: rgba(16, 185, 129, 0.3); }
-.filter-chip.tone-info { --chip-ink: var(--tone-info-text); --chip-bg: #f0f9ff; --chip-border: rgba(14, 165, 233, 0.3); }
-.filter-chip.tone-warning { --chip-ink: var(--tone-warning-text); --chip-bg: #fffbeb; --chip-border: rgba(245, 158, 11, 0.35); }
-.filter-chip.tone-danger { --chip-ink: var(--tone-danger-text); --chip-bg: #fff1f2; --chip-border: rgba(244, 63, 94, 0.3); }
+.filter-chip.tone-positive { --chip-ink: var(--tone-positive-text); --chip-bg: var(--tone-positive-bg); --chip-border: rgba(16, 185, 129, 0.35); }
+.filter-chip.tone-info { --chip-ink: var(--tone-info-text); --chip-bg: var(--tone-info-bg); --chip-border: rgba(14, 165, 233, 0.35); }
+.filter-chip.tone-warning { --chip-ink: var(--tone-warning-text); --chip-bg: var(--tone-warning-bg); --chip-border: rgba(245, 158, 11, 0.38); }
+.filter-chip.tone-danger { --chip-ink: var(--tone-danger-text); --chip-bg: var(--tone-danger-bg); --chip-border: rgba(244, 63, 94, 0.35); }
 
 /* Search field with icon */
 .search-field {

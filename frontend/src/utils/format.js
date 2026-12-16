@@ -58,9 +58,12 @@ export function formatBillStatus(status) {
 
 const FUND_NAMES = {
   KHUYEN_HOC: "Quỹ Khuyến học",
+  QUY_KHUYENHOC: "Quỹ Khuyến học",
   VI_NGUOI_NGHEO: "Quỹ Vì người nghèo",
+  QUY_NGHEO: "Quỹ Vì người nghèo",
   BIEN_DAO: "Quỹ Vì biển đảo",
   TU_THIEN: "Quỹ Từ thiện",
+  QUY_TU_THIEN: "Quỹ Từ thiện",
   NGUOI_CAO_TUOI: "Quỹ Chăm sóc người cao tuổi",
 };
 

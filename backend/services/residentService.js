@@ -129,6 +129,12 @@ export async function editResident(residentIdInput, input, actorId = null) {
   if (result.reason === "RESIDENT_NOT_FOUND") {
     throw new AppError(404, "Không tìm thấy nhân khẩu.");
   }
+  if (result.reason === "HOUSEHOLD_CLOSED") {
+    throw new AppError(
+      409,
+      "Hộ gia đình này đã đóng sau khi chuyển đi; không thể chỉnh sửa nhân khẩu.",
+    );
+  }
   if (result.reason === "CANNOT_DEMOTE_HEAD_DIRECTLY") {
     throw new AppError(
       400,

@@ -474,3 +474,31 @@ test("Final Review Fix #1: households STORED generated column uses ON DELETE RES
     "deleteEmptyApartmentById must delete empty household rows before DELETE FROM apartments under ON DELETE RESTRICT",
   );
 });
+
+test("Tenant turnover guard: editResident rejects residents in CLOSED households with 409", async (t) => {
+  t.mock.method(pool, "getConnection", async () => ({
+    beginTransaction: async () => {},
+    rollback: async () => {},
+    commit: async () => {},
+    release: () => {},
+    query: async (sql) => {
+      if (/SELECT id, household_id, relationship_to_head/i.test(sql)) {
+        return [[{ id: 301, household_id: 30, relationship_to_head: "Chủ hộ" }], []];
+      }
+      if (/SELECT id, head_resident_id/i.test(sql)) {
+        return [[{ id: 30, head_resident_id: 301, status: "CLOSED" }], []];
+      }
+      return [[], []];
+    },
+  }));
+
+  await assert.rejects(
+    editResident(301, {
+      fullName: "Hộ Cũ",
+      birthDate: "1980-01-01",
+      cccd: "",
+      relationship: "Chủ hộ",
+    }),
+    { statusCode: 409 },
+  );
+});

@@ -235,9 +235,12 @@ test("Task 5 Financial pages: URL search is source of truth, blocked active coun
 
 test("Resident portal campaigns: formatFundName maps fund codes and ResidentBillingPanel displays /api/campaigns", () => {
   assert.equal(formatFundName("KHUYEN_HOC"), "Quỹ Khuyến học");
+  assert.equal(formatFundName("QUY_KHUYENHOC"), "Quỹ Khuyến học");
   assert.equal(formatFundName("VI_NGUOI_NGHEO"), "Quỹ Vì người nghèo");
+  assert.equal(formatFundName("QUY_NGHEO"), "Quỹ Vì người nghèo");
   assert.equal(formatFundName("BIEN_DAO"), "Quỹ Vì biển đảo");
   assert.equal(formatFundName("TU_THIEN"), "Quỹ Từ thiện");
+  assert.equal(formatFundName("QUY_TU_THIEN"), "Quỹ Từ thiện");
   assert.equal(formatFundName("NGUOI_CAO_TUOI"), "Quỹ Chăm sóc người cao tuổi");
   assert.equal(formatFundName("CUSTOM_FUND"), "CUSTOM_FUND");
 
